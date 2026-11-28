@@ -9,95 +9,245 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f5faf6;color:#14532d}
 header{background:#14532d;color:white;padding:20px;text-align:center}
-header h2{margin:0}
-.container{padding:16px;max-width:700px;margin:auto}
-.login-box,.panel{background:white;padding:20px;border:1px solid #b7dfc5;border-radius:12px;margin:18px 0}
-label{display:block;margin-top:12px;font-weight:bold}
-input{width:100%;padding:12px;margin-top:7px;border:1px solid #b7dfc5;border-radius:7px}
-button{padding:12px;background:#198754;color:white;border:0;border-radius:7px;margin:7px 5px 0 0;font-size:15px}
+.container{max-width:750px;margin:auto;padding:16px}
+.panel{background:white;padding:18px;border:1px solid #b7dfc5;border-radius:12px;margin:18px 0}
+input{width:100%;padding:13px;margin:10px 0;border:1px solid #b7dfc5;border-radius:7px}
+button{padding:11px 15px;background:#198754;color:white;border:0;border-radius:7px;margin:5px 5px 5px 0;font-size:15px}
 .reject{background:#b42318}
 .logout{background:#555}
-.card{border:1px solid #b7dfc5;border-radius:9px;padding:14px;margin-top:12px}
+.card{border:1px solid #b7dfc5;border-radius:9px;padding:14px;margin:12px 0}
+.notice{background:#e9f7ee;padding:12px;border-radius:8px;margin:12px 0}
 .hidden{display:none}
-.notice{background:#e9f7ee;padding:12px;border-radius:8px;font-size:14px}
+.small{font-size:13px;color:#52705d}
+#message{white-space:pre-wrap}
 </style>
 </head>
 <body>
 <header>
 <h2>🛡️ BANDEL CONNECT</h2>
-<p>Admin Dashboard</p>
+<p>Main Admin Dashboard</p>
 </header>
 
 <div class="container">
 
-<div class="login-box" id="loginBox">
+<div class="panel" id="loginBox">
 <h3>Admin Login</h3>
-<label>Admin Password</label>
-<input type="password" id="adminPassword" placeholder="Enter demo password">
-<button onclick="adminLogin()">Login</button>
+<p>Apne registered admin email par login link mangwayein.</p>
+<input type="email" id="email" placeholder="Admin email address">
+<button id="loginBtn" onclick="sendLoginLink()">Send Login Link</button>
 <p id="loginMessage"></p>
 </div>
 
 <div id="dashboard" class="hidden">
 <h2>Welcome, Main Admin 👑</h2>
+<p id="adminName"></p>
 <button class="logout" onclick="logout()">Logout</button>
 
 <div class="notice">
-This is a front-end demo dashboard. User records and approvals are not connected to a database.
+Yahan Bandel ke naye members ki requests check karke approve ya reject kar sakte hain.
 </div>
 
 <div class="panel">
-<h3>👥 User Management</h3>
-<p>Pending user requests</p>
-<div id="users">
-<p>No real user requests connected yet.</p>
-</div>
+<h3>⏳ Pending Member Requests</h3>
+<div id="pendingUsers">Loading...</div>
 </div>
 
 <div class="panel">
-<h3>📰 Post Management</h3>
-<p>News, photos and videos approval</p>
-<div id="posts">
-<p>No real posts connected yet.</p>
+<h3>👥 Approved Members</h3>
+<div id="approvedUsers">Loading...</div>
 </div>
 </div>
 
-<div class="panel">
-<h3>👨‍💼 Sub Admin Management</h3>
-<p>Main Admin can manage two Sub Admin accounts.</p>
-<div class="card">
-<strong>Sub Admin 1</strong>
-<p>Not connected</p>
-</div>
-<div class="card">
-<strong>Sub Admin 2</strong>
-<p>Not connected</p>
-</div>
+<p id="message"></p>
 </div>
 
-<div class="panel">
-<h3>⚙️ Admin Settings</h3>
-<p>Main Admin has full control over the website.</p>
-</div>
-
-</div>
-</div>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-function adminLogin(){
-const password=document.getElementById("adminPassword").value;
-if(password==="BandelDemo2026"){
-document.getElementById("loginBox").classList.add("hidden");
-document.getElementById("dashboard").classList.remove("hidden");
-}else{
-document.getElementById("loginMessage").textContent="Incorrect demo password.";
+const SUPABASE_URL = "https://khehpylzvawykhqypuhe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+
+const supabase = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const redirectUrl = window.location.origin + window.location.pathname;
+
+function showMessage(message){
+  document.getElementById("message").textContent = message;
 }
+
+async function sendLoginLink(){
+  const email = document.getElementById("email").value.trim();
+  const msg = document.getElementById("loginMessage");
+
+  if(!email){
+    msg.textContent = "Please enter your admin email.";
+    return;
+  }
+
+  document.getElementById("loginBtn").disabled = true;
+  msg.textContent = "Sending login link...";
+
+  const {error} = await supabase.auth.signInWithOtp({
+    email: email,
+    options: {
+      shouldCreateUser: false,
+      emailRedirectTo: redirectUrl
+    }
+  });
+
+  document.getElementById("loginBtn").disabled = false;
+
+  if(error){
+    msg.textContent = error.message;
+  }else{
+    msg.textContent = "Login link sent! Email kholkar link par tap karein.";
+  }
 }
-function logout(){
-document.getElementById("dashboard").classList.add("hidden");
-document.getElementById("loginBox").classList.remove("hidden");
-document.getElementById("adminPassword").value="";
+
+async function checkAdmin(){
+  const {data:{session}} = await supabase.auth.getSession();
+
+  if(!session){
+    document.getElementById("loginBox").classList.remove("hidden");
+    document.getElementById("dashboard").classList.add("hidden");
+    return;
+  }
+
+  const {data:profile,error} = await supabase
+    .from("profiles")
+    .select("full_name,village,role,account_status")
+    .eq("id",session.user.id)
+    .maybeSingle();
+
+  if(error || !profile ||
+     profile.role !== "admin" ||
+     profile.account_status !== "approved" ||
+     profile.village !== "Bandel"){
+
+    await supabase.auth.signOut();
+    document.getElementById("loginBox").classList.remove("hidden");
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("loginMessage").textContent =
+      "Access denied. Approved Main Admin account required.";
+    return;
+  }
+
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("adminName").textContent =
+    "Logged in as: " + profile.full_name;
+
+  loadUsers();
 }
+
+async function loadUsers(){
+  const pending = document.getElementById("pendingUsers");
+  const approved = document.getElementById("approvedUsers");
+
+  pending.textContent = "Loading...";
+  approved.textContent = "Loading...";
+
+  const {data:users,error} = await supabase
+    .from("profiles")
+    .select("id,full_name,village,language,account_status,role,created_at")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    pending.textContent = "Could not load members: " + error.message;
+    approved.textContent = "";
+    return;
+  }
+
+  const pendingList = users.filter(u =>
+    u.account_status === "pending" && u.role === "user"
+  );
+
+  const approvedList = users.filter(u =>
+    u.account_status === "approved" && u.role === "user"
+  );
+
+  pending.innerHTML = "";
+  approved.innerHTML = "";
+
+  if(pendingList.length === 0){
+    pending.textContent = "No pending requests.";
+  }else{
+    pendingList.forEach(user => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      const name = document.createElement("strong");
+      name.textContent = user.full_name || "Name not provided";
+
+      const details = document.createElement("p");
+      details.textContent =
+        "Village: " + user.village + " | Language: " + user.language;
+
+      const approve = document.createElement("button");
+      approve.textContent = "Approve";
+      approve.onclick = () => updateStatus(user.id,"approved");
+
+      const reject = document.createElement("button");
+      reject.textContent = "Reject";
+      reject.className = "reject";
+      reject.onclick = () => updateStatus(user.id,"rejected");
+
+      card.append(name,details,approve,reject);
+      pending.appendChild(card);
+    });
+  }
+
+  if(approvedList.length === 0){
+    approved.textContent = "No approved members yet.";
+  }else{
+    approvedList.forEach(user => {
+      const card = document.createElement("div");
+      card.className = "card";
+      card.textContent =
+        (user.full_name || "Name not provided") +
+        " — " + user.village + " — " + user.language;
+      approved.appendChild(card);
+    });
+  }
+}
+
+async function updateStatus(userId,status){
+  const action = status === "approved" ? "approve" : "reject";
+
+  if(!confirm("Are you sure you want to " + action + " this member?")){
+    return;
+  }
+
+  const {error} = await supabase
+    .from("profiles")
+    .update({account_status:status})
+    .eq("id",userId)
+    .eq("role","user")
+    .eq("village","Bandel")
+    .eq("account_status","pending");
+
+  if(error){
+    showMessage("Update failed: " + error.message);
+  }else{
+    showMessage("Member " + action + "d successfully.");
+    loadUsers();
+  }
+}
+
+async function logout(){
+  await supabase.auth.signOut();
+  location.reload();
+}
+
+supabase.auth.onAuthStateChange((event,session) => {
+  if(event === "SIGNED_IN" || event === "INITIAL_SESSION"){
+    setTimeout(checkAdmin,0);
+  }
+});
+
+checkAdmin();
 </script>
 </body>
 </html>

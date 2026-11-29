@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bandel Village Videos</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#14532d}
+header{background:#14532d;color:white;text-align:center;padding:22px}
+main{max-width:750px;margin:20px auto;padding:15px}
+.card{border:1px solid #b7dfc5;border-radius:12px;padding:16px;margin:15px 0}
+input,button{width:100%;padding:12px;margin:8px 0;border-radius:7px}
+input{border:1px solid #b7dfc5}
+button{background:#198754;color:white;border:0;font-weight:bold}
+video{width:100%;max-height:400px;background:#111;border-radius:9px}
+.small{font-size:13px;color:#47745a}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h2>🌿 BANDEL CONNECT</h2>
+<h3>🎥 Bandel Village Videos</h3>
+</header>
+
+<main>
+<div class="card" id="loginBox">
+<h3>Member Login</h3>
+<p class="small">Approved Bandel members apne registered email se login karein.</p>
+<input type="email" id="email" placeholder="Registered email address">
+<button onclick="sendLink()">Send Login Link</button>
+<p id="loginMsg"></p>
+</div>
+
+<div id="memberArea" class="hidden">
+<div class="card">
+<h3 id="welcome"></h3>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div class="card hidden" id="uploadBox">
+<h3>Upload Village Video</h3>
+<input type="text" id="caption" placeholder="Video caption">
+<input type="file" id="videoFile" accept="video/mp4,video/webm,video/quicktime">
+<button onclick="uploadVideo()">Upload Video</button>
+<p id="uploadMsg"></p>
+</div>
+
+<h3>📹 Bandel Village Gallery</h3>
+<div id="gallery">Loading videos...</div>
+</div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://khehpylzvawykhqypuhe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function sendLink(){
+ const email=document.getElementById("email").value.trim();
+ const msg=document.getElementById("loginMsg");
+ if(!email){msg.textContent="Email enter karein.";return;}
+ msg.textContent="Sending...";
+ const {error}=await db.auth.signInWithOtp({
+  email,
+  options:{
+   shouldCreateUser:false,
+   emailRedirectTo:location.origin+location.pathname
+  }
+ });
+ msg.textContent=error?error.message:"Login link email par bhej diya gaya hai.";
+}
+
+async function checkMember(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session)return;
+
+ const {data:profile,error}=await db.from("profiles")
+  .select("full_name,village,account_status,role")
+  .eq("id",session.user.id).maybeSingle();
+
+ if(error){alert(error.message);return;}
+ if(!profile || profile.village!=="Bandel" || profile.account_status!=="approved"){
+  await db.auth.signOut();
+  alert("Aapka Bandel Connect account approved nahi hai.");
+  return;
+ }
+
+ document.getElementById("loginBox").classList.add("hidden");
+ document.getElementById("memberArea").classList.remove("hidden");
+ document.getElementById("welcome").textContent="Welcome, "+profile.full_name;
+
+ if(profile.role==="admin" || profile.role==="sub_admin"){
+  document.getElementById("uploadBox").classList.remove("hidden");
+ }
+ loadVideos();
+}
+
+async function uploadVideo(){
+ const file=document.getElementById("videoFile").files[0];
+ const caption=document.getElementById("caption").value.trim();
+ const msg=document.getElementById("uploadMsg");
+
+ if(!file){msg.textContent="Video select karein.";return;}
+ if(file.size>50*1024*1024){msg.textContent="Video 50 MB se chhota hona chahiye.";return;}
+ if(!["video/mp4","video/webm","video/quicktime"].includes(file.type)){
+  msg.textContent="Sirf MP4, WebM ya MOV video upload karein.";return;
+ }
+
+ msg.textContent="Uploading...";
+ const {data:{user}}=await db.auth.getUser();
+ const path=user.id+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+ const {error:uploadError}=await db.storage.from("bandel-videos").upload(path,file);
+ if(uploadError){msg.textContent=uploadError.message;return;}
+
+ const {error:insertError}=await db.from("videos").insert({
+  video_path:path,
+  caption:caption,
+  uploaded_by:user.id
+ });
+
+ if(insertError){
+  await db.storage.from("bandel-videos").remove([path]);
+  msg.textContent=insertError.message;return;
+ }
+
+ msg.textContent="Video uploaded successfully!";
+ document.getElementById("caption").value="";
+ document.getElementById("videoFile").value="";
+ loadVideos();
+}
+
+async function loadVideos(){
+ const gallery=document.getElementById("gallery");
+ gallery.textContent="Loading videos...";
+
+ const {data,error}=await db.from("videos")
+  .select("*").order("created_at",{ascending:false});
+
+ if(error){gallery.textContent=error.message;return;}
+ if(!data.length){gallery.textContent="Abhi koi video upload nahi hua.";return;}
+
+ gallery.innerHTML="";
+ for(const item of data){
+  const {data:signed,error:signedError}=await db.storage
+   .from("bandel-videos").createSignedUrl(item.video_path,3600);
+
+  if(signedError)continue;
+
+  const card=document.createElement("div");
+  card.className="card";
+
+  const video=document.createElement("video");
+  video.controls=true;
+  video.preload="metadata";
+  video.src=signed.signedUrl;
+
+  const text=document.createElement("p");
+  text.textContent=item.caption || "Bandel Village Video";
+
+  const date=document.createElement("p");
+  date.className="small";
+  date.textContent=new Date(item.created_at).toLocaleString("en-IN");
+
+  card.append(video,text,date);
+  gallery.append(card);
+ }
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(session)setTimeout(checkMember,0);
+});
+
+checkMember();
+</script>
+</body>
+</html>

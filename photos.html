@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandel Connect Photos</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5faf6;color:#14532d}
+header{background:#14532d;color:white;padding:20px;text-align:center}
+main{max-width:800px;margin:auto;padding:16px}
+.panel,.photo{background:white;border:1px solid #b7dfc5;border-radius:12px;padding:15px;margin:15px 0}
+input{width:100%;padding:12px;margin:10px 0;border:1px solid #b7dfc5;border-radius:7px}
+button{padding:12px 18px;background:#198754;color:white;border:0;border-radius:7px;cursor:pointer}
+button:disabled{opacity:.6}
+.photo img{width:100%;max-height:450px;object-fit:contain;border-radius:8px}
+.hidden{display:none}
+#message{white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header>
+<h2>🌿 BANDEL CONNECT</h2>
+<h3>📸 Bandel Village Photos</h3>
+</header>
+
+<main>
+<div class="panel" id="loginBox">
+<h3>Member Login</h3>
+<p>Approved Bandel members apne registered email se login karein.</p>
+<input type="email" id="email" placeholder="Registered email">
+<button id="loginBtn" onclick="sendLogin()">Send Login Link</button>
+<p id="loginMessage"></p>
+</div>
+
+<div id="app" class="hidden">
+<div class="panel">
+<h3>📸 Upload Village Photo</h3>
+<input type="file" id="photoFile" accept="image/*">
+<input type="text" id="caption" placeholder="Photo ke baare mein likhein">
+<button id="uploadBtn" onclick="uploadPhoto()">Upload Photo</button>
+<p id="uploadMessage"></p>
+</div>
+
+<h3>🌿 Bandel Photo Gallery</h3>
+<div id="gallery">Loading photos...</div>
+</div>
+
+<p id="message"></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const URL="https://khehpylzvawykhqypuhe.supabase.co";
+const KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+const db=window.supabase.createClient(URL,KEY);
+
+async function sendLogin(){
+ const email=document.getElementById("email").value.trim();
+ const msg=document.getElementById("loginMessage");
+ const btn=document.getElementById("loginBtn");
+ if(!email){msg.textContent="Email enter karein.";return;}
+ btn.disabled=true;
+ msg.textContent="Login link bheja ja raha hai...";
+ try{
+  const {error}=await db.auth.signInWithOtp({
+   email,
+   options:{shouldCreateUser:false,emailRedirectTo:location.href.split("?")[0]}
+  });
+  if(error)throw error;
+  msg.textContent="Email check karein aur login link open karein.";
+ }catch(e){msg.textContent="Error: "+e.message;}
+ finally{btn.disabled=false;}
+}
+
+async function checkMember(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("app").classList.add("hidden");
+  return;
+ }
+ const {data:p,error}=await db.from("profiles")
+  .select("full_name,village,account_status")
+  .eq("id",session.user.id).maybeSingle();
+ if(error||!p||p.village!=="Bandel"||p.account_status!=="approved"){
+  await db.auth.signOut();
+  document.getElementById("loginMessage").textContent="Sirf approved Bandel members access kar sakte hain.";
+  return;
+ }
+ document.getElementById("loginBox").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ await loadPhotos();
+}
+
+async function uploadPhoto(){
+ const file=document.getElementById("photoFile").files[0];
+ const caption=document.getElementById("caption").value.trim();
+ const msg=document.getElementById("uploadMessage");
+ const btn=document.getElementById("uploadBtn");
+ if(!file){msg.textContent="Pehle gallery se photo select karein.";return;}
+ if(!file.type.startsWith("image/")){msg.textContent="Sirf image upload karein.";return;}
+ if(file.size>5*1024*1024){msg.textContent="Photo 5 MB se chhoti honi chahiye.";return;}
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){msg.textContent="Dobara login karein.";return;}
+ btn.disabled=true;
+ msg.textContent="Photo upload ho rahi hai...";
+ try{
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path=session.user.id+"/"+Date.now()+"-"+safeName;
+  const {error:uploadError}=await db.storage.from("bandel-photos").upload(path,file,{upsert:false});
+  if(uploadError)throw uploadError;
+  const {error:insertError}=await db.from("photos").insert({
+   image_path:path,
+   caption:caption||null,
+   uploaded_by:session.user.id
+  });
+  if(insertError){
+   await db.storage.from("bandel-photos").remove([path]);
+   throw insertError;
+  }
+  msg.textContent="Photo successfully upload ho gayi! 🎉";
+  document.getElementById("photoFile").value="";
+  document.getElementById("caption").value="";
+  await loadPhotos();
+ }catch(e){msg.textContent="Upload error: "+e.message;}
+ finally{btn.disabled=false;}
+}
+
+async function loadPhotos(){
+ const gallery=document.getElementById("gallery");
+ gallery.textContent="Loading photos...";
+ const {data:photos,error}=await db.from("photos")
+  .select("id,image_path,caption,uploaded_by,created_at")
+  .order("created_at",{ascending:false});
+ if(error){gallery.textContent="Photos load nahi hui: "+error.message;return;}
+ gallery.replaceChildren();
+ if(!photos||!photos.length){gallery.textContent="Abhi koi photo upload nahi hui hai.";return;}
+ for(const photo of photos){
+  const {data:profile}=await db.from("profiles")
+   .select("full_name").eq("id",photo.uploaded_by).maybeSingle();
+  const {data:imageData,error:imageError}=await db.storage
+   .from("bandel-photos").createSignedUrl(photo.image_path,3600);
+  const card=document.createElement("div");card.className="photo";
+  if(!imageError&&imageData){
+   const img=document.createElement("img");
+   img.src=imageData.signedUrl;img.alt="Bandel village photo";
+   card.appendChild(img);
+  }else{
+   const errorText=document.createElement("p");
+   errorText.textContent="Photo display nahi ho paayi.";
+   card.appendChild(errorText);
+  }
+  const caption=document.createElement("p");
+  caption.textContent=photo.caption||"Bandel Village Photo";
+  const uploader=document.createElement("small");
+  uploader.textContent="Uploaded by: "+(profile?.full_name||"Bandel Member");
+  card.append(caption,uploader);
+  gallery.appendChild(card);
+ }
+}
+
+db.auth.onAuthStateChange((event)=>{
+ if(event==="SIGNED_IN"||event==="INITIAL_SESSION")setTimeout(checkMember,0);
+});
+checkMember();
+</script>
+</body>
+</html>

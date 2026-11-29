@@ -4,58 +4,146 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bandel Connect</title>
+<title>BANDEL CONNECT - Apna Gaon, Apne Log</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#174d32}
-header{background:#14532d;color:white;padding:25px 12px;text-align:center}
-header h1{margin:0;font-size:27px}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#ffffff;
+  color:#14532d;
+}
+header{
+  background:#14532d;
+  color:white;
+  text-align:center;
+  padding:30px 15px;
+}
+header h1{margin:0;font-size:30px}
 header p{margin:10px 0 0}
-.welcome{text-align:center;padding:25px 12px}
-.welcome h2{font-size:27px;margin-bottom:10px}
-.actions{display:flex;justify-content:center;gap:12px;padding:10px 15px 25px}
-.actions a{background:#198754;color:white;text-decoration:none;padding:14px 28px;border-radius:8px;font-weight:bold}
-.actions a:hover{background:#14532d}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;padding:12px}
-.item{display:block;border:1px solid #b7dfc5;border-radius:12px;padding:25px 8px;text-align:center;color:#14532d;background:white;font-size:17px;font-weight:bold;text-decoration:none}
-.item:hover{background:#f0fff4}
-.item span{display:block;font-size:32px;margin-bottom:10px}
-footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
+.auth{
+  margin-top:20px;
+}
+.auth a{
+  display:inline-block;
+  background:white;
+  color:#14532d;
+  padding:11px 22px;
+  margin:5px;
+  border-radius:7px;
+  text-decoration:none;
+  font-weight:bold;
+}
+.container{
+  max-width:950px;
+  margin:auto;
+  padding:18px;
+}
+h2{
+  color:#14532d;
+  text-align:center;
+}
+.news{
+  border:1px solid #b7e4c7;
+  background:#f5fff5;
+  border-radius:12px;
+  padding:20px;
+  margin:20px 0;
+  text-align:center;
+}
+.news a{
+  color:#16803d;
+  font-weight:bold;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:13px;
+  margin-top:20px;
+}
+.item{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:85px;
+  padding:15px 8px;
+  background:#f0fff4;
+  border:1px solid #a7d9b5;
+  border-radius:12px;
+  color:#14532d;
+  text-decoration:none;
+  font-size:17px;
+  font-weight:bold;
+  text-align:center;
+}
+.item:hover{
+  background:#d9fbe5;
+}
+footer{
+  text-align:center;
+  padding:25px;
+  color:#47745a;
+  font-size:14px;
+}
+@media(min-width:650px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>🌿 BANDEL CONNECT</h1>
-<p>Apna gaon, apne log, apni community.</p>
+  <h1>🌿 BANDEL CONNECT</h1>
+  <p>Apna gaon, apne log, apni community.</p>
+  <h2 style="color:white">Welcome to Bandel</h2>
+
+  <div class="auth">
+    <a href="register.html">Register</a>
+    <a href="login.html">Login</a>
+  </div>
 </header>
 
-<section class="welcome">
-<h2>Welcome to Bandel</h2>
-<p>Connect with your village and your people.</p>
-</section>
+<div class="container">
 
-<div class="actions">
-<a href="register.html">Register</a>
-<a href="login.html">Login</a>
+  <section class="news">
+    <h2>📰 Gaon Ki Latest News</h2>
+    <p>Abhi koi Gaon ki News publish nahi hui hai.</p>
+    <a href="news.html">View Village News</a>
+  </section>
+
+  <h2>🌿 Explore Bandel</h2>
+
+  <div class="grid">
+
+    <a class="item" href="news.html">📰 News</a>
+
+    <a class="item" href="photos.html">📸 Photos</a>
+
+    <a class="item" href="videos.html">🎥 Videos</a>
+
+    <a class="item" href="events.html">🎉 Events</a>
+
+    <a class="item" href="jobs.html">💼 Village Jobs</a>
+
+    <div class="item">💬 Chat</div>
+
+    <div class="item">🏪 Local Business</div>
+
+    <div class="item">🛒 Buy & Sell</div>
+
+    <div class="item">👤 My Profile</div>
+
+    <div class="item">🌐 English & Odia</div>
+
+  </div>
+
 </div>
 
-<main class="grid">
-<a class="item" href="news.html"><span>📰</span>News</a>
-<a class="item" href="photos.html"><span>📸</span>Photos</a>
-<a class="item" href="videos.html"><span>🎥</span>Videos</a>
-<a class="item" href="events.html"><span>🎉</span>Events</a>
-<div class="item"><span>💼</span>Village Jobs</div>
-<div class="item"><span>💬</span>Chat</div>
-<div class="item"><span>🏪</span>Local Business</div>
-<div class="item"><span>🛒</span>Buy & Sell</div>
-<div class="item"><span>👤</span>My Profile</div>
-<div class="item"><span>🌐</span>English & Odia</div>
-</main>
-
 <footer>
-© 2026 Bandel Connect
-<p>Made with ❤️ for Bandel</p>
+  © 2026 BANDEL CONNECT
+  <p>Apna Gaon, Apni Pehchaan ❤️</p>
 </footer>
 
 </body>

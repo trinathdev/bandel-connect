@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile - Bandel Connect</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5faf5;color:#14532d;font-family:Arial,sans-serif}
+header{background:#14532d;color:white;text-align:center;padding:22px}
+main{max-width:600px;margin:22px auto;padding:12px}
+.card{background:white;border:1px solid #b7e4c7;border-radius:12px;padding:20px}
+h2{margin-top:0}
+input,select{width:100%;padding:12px;margin:8px 0 16px;border:1px solid #b7d9bd;border-radius:8px;font-size:15px}
+button{background:#15803d;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;margin:5px 5px 5px 0}
+#photoPreview{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid #b7e4c7;display:block;margin:12px auto}
+#message{white-space:pre-wrap;margin-top:12px}
+.small{color:#64748b;font-size:13px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🌿 BANDEL CONNECT</h2>
+<p>👤 My Profile</p>
+</header>
+
+<main>
+<div class="card">
+<h2>Member Login</h2>
+<p class="small">Apne registered email se login karein.</p>
+
+<input type="email" id="email" placeholder="Registered email">
+<button id="loginBtn" onclick="sendLogin()">Send Login Link</button>
+<button id="logoutBtn" class="hidden" onclick="logout()">Logout</button>
+
+<div id="message"></div>
+</div>
+
+<div id="profileSection" class="card hidden" style="margin-top:18px">
+<h2>👤 My Profile</h2>
+
+<img id="photoPreview"
+src="https://placehold.co/120x120?text=Profile"
+alt="Profile photo">
+
+<label>Change Profile Photo</label>
+<input type="file" id="photo" accept="image/jpeg,image/png,image/webp">
+<p class="small">JPG, PNG or WEBP. Maximum 5 MB.</p>
+
+<label>Full Name</label>
+<input type="text" id="fullName" maxlength="100">
+
+<label>Registered Email</label>
+<input type="email" id="profileEmail" disabled>
+
+<label>Village</label>
+<input type="text" value="Bandel" disabled>
+
+<label>Language</label>
+<select id="language">
+<option value="English">English</option>
+<option value="Odia">Odia</option>
+</select>
+
+<p class="small" id="accountStatus"></p>
+
+<button id="saveBtn" onclick="saveProfile()">Save Profile</button>
+<button onclick="logout()">Logout</button>
+</div>
+</main>
+
+<script>
+const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
+const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null;
+let profile=null;
+
+function showMessage(text){
+ document.getElementById("message").textContent=text;
+}
+
+async function sendLogin(){
+ const email=document.getElementById("email").value.trim();
+ if(!email){showMessage("Email enter karein.");return;}
+
+ const btn=document.getElementById("loginBtn");
+ btn.disabled=true;
+ showMessage("Login link bheja ja raha hai...");
+
+ const {error}=await db.auth.signInWithOtp({
+  email,
+  options:{emailRedirectTo:window.location.href}
+ });
+
+ btn.disabled=false;
+ showMessage(error?"Error: "+error.message:"Login link email par bhej diya gaya. Email check karein.");
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+async function loadProfile(){
+ const section=document.getElementById("profileSection");
+
+ if(!currentUser){
+  section.classList.add("hidden");
+  document.getElementById("loginBtn").classList.remove("hidden");
+  document.getElementById("logoutBtn").classList.add("hidden");
+  return;
+ }
+
+ document.getElementById("loginBtn").classList.add("hidden");
+ document.getElementById("logoutBtn").classList.remove("hidden");
+
+ const {data,error}=await db.from("profiles")
+  .select("full_name,village,language,avatar_url,account_status")
+  .eq("id",currentUser.id)
+  .maybeSingle();
+
+ if(error){
+  showMessage("Profile error: "+error.message);
+  return;
+ }
+
+ if(!data){
+  showMessage("Profile record nahi mila.");
+  return;
+ }
+
+ profile=data;
+
+ if(data.village!=="Bandel" || data.account_status!=="approved"){
+  showMessage("Aapka account abhi approved nahi hai.");
+  section.classList.add("hidden");
+  return;
+ }
+
+ section.classList.remove("hidden");
+ document.getElementById("fullName").value=data.full_name||"";
+ document.getElementById("profileEmail").value=currentUser.email||"";
+ document.getElementById("language").value=data.language||"English";
+ document.getElementById("accountStatus").textContent="Account Status: Approved Bandel Member";
+
+ if(data.avatar_url){
+  const {data:imageData,error:imageError}=await db.storage
+   .from("bandel-photos")
+   .createSignedUrl(data.avatar_url,3600);
+
+  if(!imageError && imageData){
+   document.getElementById("photoPreview").src=imageData.signedUrl;
+  }
+ }
+}
+
+async function saveProfile(){
+ if(!currentUser || !profile)return;
+
+ const btn=document.getElementById("saveBtn");
+ btn.disabled=true;
+ btn.textContent="Saving...";
+
+ try{
+  const name=document.getElementById("fullName").value.trim();
+  const language=document.getElementById("language").value;
+
+  if(!name)throw new Error("Full Name enter karein.");
+
+  let avatarPath=profile.avatar_url;
+
+  const photo=document.getElementById("photo").files[0];
+
+  if(photo){
+   if(photo.size>5*1024*1024)throw new Error("Photo 5 MB se chhoti honi chahiye.");
+   if(!["image/jpeg","image/png","image/webp"].includes(photo.type)){
+    throw new Error("JPG, PNG ya WEBP photo select karein.");
+   }
+
+   const ext=photo.name.split(".").pop().toLowerCase();
+   const path=currentUser.id+"/profile-"+crypto.randomUUID()+"."+ext;
+
+   const {error:uploadError}=await db.storage
+    .from("bandel-photos")
+    .upload(path,photo,{contentType:photo.type});
+
+   if(uploadError)throw uploadError;
+   avatarPath=path;
+  }
+
+  const {data,error}=await db.from("profiles")
+   .update({
+    full_name:name,
+    language:language,
+    avatar_url:avatarPath
+   })
+   .eq("id",currentUser.id)
+   .select("full_name,village,language,avatar_url,account_status")
+   .single();
+
+  if(error)throw error;
+
+  profile=data;
+  showMessage("✅ Profile successfully updated!");
+
+  document.getElementById("photo").value="";
+  await loadProfile();
+
+ }catch(error){
+  showMessage("Error: "+error.message);
+ }finally{
+  btn.disabled=false;
+  btn.textContent="Save Profile";
+ }
+}
+
+async function start(){
+ const {data:{session}}=await db.auth.getSession();
+ currentUser=session?session.user:null;
+ await loadProfile();
+}
+
+db.auth.onAuthStateChange((_event,session)=>{
+ currentUser=session?session.user:null;
+ setTimeout(()=>loadProfile(),0);
+});
+
+start();
+</script>
+
+</body>
+</html>

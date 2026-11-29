@@ -3,490 +3,267 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bandel Connect - Main Admin Dashboard</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandel Connect Admin</title>
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f5faf6;
-  color:#14532d;
-}
-header{
-  background:#14532d;
-  color:white;
-  padding:20px;
-  text-align:center;
-}
+body{margin:0;font-family:Arial;background:#f5faf6;color:#14532d}
+header{background:#14532d;color:white;text-align:center;padding:20px}
 .container{max-width:800px;margin:auto;padding:16px}
-.panel{
-  background:white;
-  padding:18px;
-  border:1px solid #b7dfc5;
-  border-radius:12px;
-  margin:18px 0;
-}
-input,textarea{
-  width:100%;
-  padding:13px;
-  margin:10px 0;
-  border:1px solid #b7dfc5;
-  border-radius:7px;
-  font-size:15px;
-}
-textarea{min-height:120px;resize:vertical}
-button{
-  padding:11px 15px;
-  background:#198754;
-  color:white;
-  border:0;
-  border-radius:7px;
-  margin:5px 5px 5px 0;
-  font-size:15px;
-  cursor:pointer;
-}
+.panel,.card{background:white;border:1px solid #b7dfc5;border-radius:12px;padding:16px;margin:16px 0}
+input,textarea{width:100%;padding:13px;margin:10px 0;border:1px solid #b7dfc5;border-radius:7px;font-size:15px}
+textarea{min-height:120px}
+button{padding:11px 15px;background:#198754;color:white;border:0;border-radius:7px;margin:5px;cursor:pointer}
 button:disabled{opacity:.6}
-.reject{background:#b42318}
+.reject,.remove{background:#b42318}
 .logout{background:#555}
-.remove{background:#b42318}
-.card{
-  border:1px solid #b7dfc5;
-  border-radius:9px;
-  padding:14px;
-  margin:12px 0;
-  background:#fff;
-}
-.notice{
-  background:#e9f7ee;
-  padding:12px;
-  border-radius:8px;
-  margin:12px 0;
-}
 .hidden{display:none}
-#message,#newsMessage{white-space:pre-wrap}
+.notice{background:#e9f7ee;padding:12px;border-radius:8px}
 </style>
 </head>
-
 <body>
 
 <header>
-  <h2>🛡️ BANDEL CONNECT</h2>
-  <p>Main Admin Dashboard 👑</p>
+<h2>🛡️ BANDEL CONNECT</h2>
+<p>Main Admin Dashboard 👑</p>
 </header>
 
 <div class="container">
 
-  <div class="panel" id="loginBox">
-    <h3>Admin Login</h3>
-    <p>Apne registered admin email par login link mangwayein.</p>
-    <input type="email" id="email" placeholder="Admin email address">
-    <button id="loginBtn" onclick="sendLoginLink()">Send Login Link</button>
-    <p id="loginMessage"></p>
-  </div>
+<div class="panel" id="loginBox">
+<h3>Admin Login</h3>
+<p>Apne registered admin email par login link mangwayein.</p>
+<input type="email" id="email" placeholder="Admin email address">
+<button id="loginBtn" onclick="sendLoginLink()">Send Login Link</button>
+<p id="loginMessage"></p>
+</div>
 
-  <div id="dashboard" class="hidden">
+<div id="dashboard" class="hidden">
+<h2>Welcome, Main Admin 👑</h2>
+<p id="adminName"></p>
+<button class="logout" onclick="logout()">Logout</button>
 
-    <h2>Welcome, Main Admin 👑</h2>
-    <p id="adminName"></p>
-    <button class="logout" onclick="logout()">Logout</button>
+<div class="notice">Bandel members ki registration requests yahan manage karein.</div>
 
-    <div class="notice">
-      Yahan Bandel ke naye members ki requests approve ya reject karein.
-    </div>
+<div class="panel">
+<h3>⏳ Pending Member Requests</h3>
+<div id="pendingUsers">Loading...</div>
+</div>
 
-    <div class="panel">
-      <h3>⏳ Pending Member Requests</h3>
-      <div id="pendingUsers">Loading...</div>
-    </div>
+<div class="panel">
+<h3>👥 Approved Members</h3>
+<div id="approvedUsers">Loading...</div>
+</div>
 
-    <div class="panel">
-      <h3>👥 Approved Members</h3>
-      <div id="approvedUsers">Loading...</div>
-    </div>
+<div class="panel">
+<h3>🛡️ Sub Admin Management</h3>
+<div id="subAdminUsers">Loading...</div>
+<p>Aap sirf ek approved Bandel member ko Sub Admin bana sakte hain.</p>
+</div>
 
-    <div class="panel">
-      <h3>🛡️ Sub Admin Management</h3>
-      <div id="subAdminUsers">Loading...</div>
-      <p class="small">
-        Aap sirf ek approved Bandel member ko Sub Admin bana sakte hain.
-      </p>
-    </div>
+<div class="panel">
+<h3>📰 Publish Village News</h3>
+<input id="newsTitle" placeholder="News ka Title">
+<textarea id="newsContent" placeholder="News ki Details"></textarea>
+<input type="url" id="newsImage" placeholder="Photo URL (Optional)">
+<button id="publishBtn" onclick="publishNews()">Publish News</button>
+<p id="newsMessage"></p>
+</div>
+</div>
 
-    <div class="panel">
-      <h3>📰 Publish Village News</h3>
-      <p>Bandel gaon ki news yahan se publish karein.</p>
-
-      <input
-        type="text"
-        id="newsTitle"
-        placeholder="News ka Title"
-      >
-
-      <textarea
-        id="newsContent"
-        placeholder="News ki poori Details likhein..."
-      ></textarea>
-
-      <input
-        type="url"
-        id="newsImage"
-        placeholder="Photo URL (Optional)"
-      >
-
-      <button id="publishBtn" onclick="publishNews()">
-        Publish News
-      </button>
-
-      <p id="newsMessage"></p>
-    </div>
-
-  </div>
-
-  <p id="message"></p>
+<p id="message"></p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <script>
-const SUPABASE_URL = "https://khehpylzvawykhqypuhe.supabase.co";
+const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
+const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
 
-const SUPABASE_KEY = "sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const redirectUrl=window.location.origin+window.location.pathname;
 
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-const redirectUrl = window.location.origin + window.location.pathname;
-
-function showMessage(message){
-  document.getElementById("message").textContent = message;
+function showMessage(t){
+ document.getElementById("message").textContent=t;
 }
 
 async function sendLoginLink(){
-  const email = document.getElementById("email").value.trim();
-  const msg = document.getElementById("loginMessage");
-  const btn = document.getElementById("loginBtn");
+ const email=document.getElementById("email").value.trim();
+ const msg=document.getElementById("loginMessage");
+ const btn=document.getElementById("loginBtn");
 
-  if(!email){
-    msg.textContent = "Please enter your admin email.";
-    return;
-  }
+ if(!email){msg.textContent="Admin email enter karein.";return;}
 
-  btn.disabled = true;
-  msg.textContent = "Sending login link...";
+ btn.disabled=true;
+ msg.textContent="Login link bheja ja raha hai...";
 
-  const {error} = await supabase.auth.signInWithOtp({
-    email: email,
-    options: {
-      shouldCreateUser: false,
-      emailRedirectTo: redirectUrl
-    }
+ try{
+  const {error}=await db.auth.signInWithOtp({
+   email:email,
+   options:{
+    shouldCreateUser:false,
+    emailRedirectTo:redirectUrl
+   }
   });
-
-  btn.disabled = false;
-
-  if(error){
-    msg.textContent = error.message;
-  }else{
-    msg.textContent =
-      "Login link sent! Email kholkar link par tap karein.";
-  }
+  if(error) throw error;
+  msg.textContent="Login link email par bhej diya gaya hai. Inbox aur Spam check karein.";
+ }catch(e){
+  msg.textContent="Error: "+e.message;
+ }finally{
+  btn.disabled=false;
+ }
 }
 
 async function checkAdmin(){
-  const {data:{session}} = await supabase.auth.getSession();
+ const {data:{session}}=await db.auth.getSession();
 
-  if(!session){
-    document.getElementById("loginBox").classList.remove("hidden");
-    document.getElementById("dashboard").classList.add("hidden");
-    return;
-  }
+ if(!session){
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
+  return;
+ }
 
-  const {data:profile,error} = await supabase
-    .from("profiles")
-    .select("full_name,village,role,account_status")
-    .eq("id",session.user.id)
-    .maybeSingle();
+ const {data:p,error}=await db.from("profiles")
+  .select("full_name,village,role,account_status")
+  .eq("id",session.user.id).maybeSingle();
 
-  if(error || !profile ||
-     profile.role !== "admin" ||
-     profile.account_status !== "approved" ||
-     profile.village !== "Bandel"){
+ if(error||!p||p.role!=="admin"||p.account_status!=="approved"||p.village!=="Bandel"){
+  await db.auth.signOut();
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("loginMessage").textContent="Access denied. Approved Main Admin account required.";
+  return;
+ }
 
-    await supabase.auth.signOut();
-
-    document.getElementById("loginBox").classList.remove("hidden");
-    document.getElementById("dashboard").classList.add("hidden");
-
-    document.getElementById("loginMessage").textContent =
-      "Access denied. Approved Main Admin account required.";
-
-    return;
-  }
-
-  document.getElementById("loginBox").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
-
-  document.getElementById("adminName").textContent =
-    "Logged in as: " + profile.full_name;
-
-  loadUsers();
+ document.getElementById("loginBox").classList.add("hidden");
+ document.getElementById("dashboard").classList.remove("hidden");
+ document.getElementById("adminName").textContent="Logged in as: "+p.full_name;
+ await loadUsers();
 }
 
 async function loadUsers(){
-  const pending = document.getElementById("pendingUsers");
-  const approved = document.getElementById("approvedUsers");
-  const subAdmins = document.getElementById("subAdminUsers");
+ const pending=document.getElementById("pendingUsers");
+ const approved=document.getElementById("approvedUsers");
+ const subs=document.getElementById("subAdminUsers");
 
-  pending.textContent = "Loading...";
-  approved.textContent = "Loading...";
-  subAdmins.textContent = "Loading...";
+ const {data:users,error}=await db.from("profiles")
+  .select("id,full_name,village,language,account_status,role,created_at")
+  .order("created_at",{ascending:false});
 
-  const {data:users,error} = await supabase
-    .from("profiles")
-    .select("id,full_name,village,language,account_status,role,created_at")
-    .order("created_at",{ascending:false});
+ if(error){pending.textContent=error.message;return;}
 
-  if(error){
-    pending.textContent = "Could not load members: " + error.message;
-    approved.textContent = "";
-    subAdmins.textContent = "";
-    return;
+ const list=users||[];
+ const pendingList=list.filter(u=>u.village==="Bandel"&&u.role==="user"&&u.account_status==="pending");
+ const approvedList=list.filter(u=>u.village==="Bandel"&&u.role==="user"&&u.account_status==="approved");
+ const subList=list.filter(u=>u.village==="Bandel"&&u.role==="sub_admin"&&u.account_status==="approved");
+
+ pending.replaceChildren();
+ approved.replaceChildren();
+ subs.replaceChildren();
+
+ if(!pendingList.length) pending.textContent="No pending requests.";
+ pendingList.forEach(u=>{
+  const c=makeCard(u);
+  const a=makeButton("Approve",()=>updateStatus(u.id,"approved"));
+  const r=makeButton("Reject",()=>updateStatus(u.id,"rejected"),"reject");
+  c.append(a,r);pending.append(c);
+ });
+
+ if(!approvedList.length) approved.textContent="No approved members.";
+ approvedList.forEach(u=>{
+  const c=makeCard(u);
+  if(!subList.length){
+   c.append(makeButton("Make Sub Admin",()=>makeSubAdmin(u.id)));
   }
+  approved.append(c);
+ });
 
-  const pendingList = users.filter(u =>
-    u.account_status === "pending" &&
-    u.role === "user" &&
-    u.village === "Bandel"
-  );
-
-  const approvedList = users.filter(u =>
-    u.account_status === "approved" &&
-    u.role === "user" &&
-    u.village === "Bandel"
-  );
-
-  const subAdminList = users.filter(u =>
-    u.account_status === "approved" &&
-    u.role === "sub_admin" &&
-    u.village === "Bandel"
-  );
-
-  pending.innerHTML = "";
-  approved.innerHTML = "";
-  subAdmins.innerHTML = "";
-
-  if(pendingList.length === 0){
-    pending.textContent = "No pending requests.";
-  }else{
-    pendingList.forEach(user => {
-      const card = document.createElement("div");
-      card.className = "card";
-
-      const name = document.createElement("strong");
-      name.textContent = user.full_name || "Name not provided";
-
-      const details = document.createElement("p");
-      details.textContent =
-        user.village + " | " + user.language;
-
-      const approve = document.createElement("button");
-      approve.textContent = "Approve";
-      approve.onclick = () => updateStatus(user.id,"approved");
-
-      const reject = document.createElement("button");
-      reject.textContent = "Reject";
-      reject.className = "reject";
-      reject.onclick = () => updateStatus(user.id,"rejected");
-
-      card.append(name,details,approve,reject);
-      pending.appendChild(card);
-    });
-  }
-
-  if(approvedList.length === 0){
-    approved.textContent = "No approved members yet.";
-  }else{
-    approvedList.forEach(user => {
-      const card = document.createElement("div");
-      card.className = "card";
-
-      const name = document.createElement("strong");
-      name.textContent = user.full_name || "Name not provided";
-
-      const details = document.createElement("p");
-      details.textContent =
-        user.village + " | " + user.language;
-
-      card.append(name,details);
-
-      if(subAdminList.length === 0){
-        const makeButton = document.createElement("button");
-        makeButton.textContent = "Make Sub Admin";
-        makeButton.onclick = () => makeSubAdmin(user.id);
-        card.appendChild(makeButton);
-      }
-
-      approved.appendChild(card);
-    });
-  }
-
-  if(subAdminList.length === 0){
-    subAdmins.textContent = "Abhi koi Sub Admin appointed nahi hai.";
-  }else{
-    subAdminList.forEach(user => {
-      const card = document.createElement("div");
-      card.className = "card";
-
-      const name = document.createElement("strong");
-      name.textContent = user.full_name || "Sub Admin";
-
-      const details = document.createElement("p");
-      details.textContent =
-        user.village + " | " + user.language;
-
-      const removeButton = document.createElement("button");
-      removeButton.textContent = "Remove Sub Admin";
-      removeButton.className = "remove";
-      removeButton.onclick = () => removeSubAdmin(user.id);
-
-      card.append(name,details,removeButton);
-      subAdmins.appendChild(card);
-    });
-  }
+ if(!subList.length) subs.textContent="Abhi koi Sub Admin appointed nahi hai.";
+ subList.forEach(u=>{
+  const c=makeCard(u);
+  c.append(makeButton("Remove Sub Admin",()=>removeSubAdmin(u.id),"remove"));
+  subs.append(c);
+ });
 }
 
-async function updateStatus(userId,status){
-  const action = status === "approved" ? "approve" : "reject";
-
-  if(!confirm("Are you sure you want to " + action + " this member?")){
-    return;
-  }
-
-  const {error} = await supabase
-    .from("profiles")
-    .update({account_status:status})
-    .eq("id",userId)
-    .eq("role","user")
-    .eq("village","Bandel")
-    .eq("account_status","pending");
-
-  if(error){
-    showMessage("Update failed: " + error.message);
-  }else{
-    showMessage("Member " + action + "d successfully.");
-    loadUsers();
-  }
+function makeCard(u){
+ const c=document.createElement("div");c.className="card";
+ const n=document.createElement("strong");n.textContent=u.full_name||"Member";
+ const p=document.createElement("p");p.textContent=u.village+" | "+u.language;
+ c.append(n,p);return c;
 }
 
-async function makeSubAdmin(userId){
-  if(!confirm("Is member ko Sub Admin banana hai?")){
-    return;
-  }
-
-  const {data,error} = await supabase.rpc(
-    "assign_sub_admin",
-    {target_user_id:userId}
-  );
-
-  if(error){
-    showMessage("Sub Admin assignment failed: " + error.message);
-  }else{
-    showMessage(data || "Sub Admin appointed successfully.");
-    loadUsers();
-  }
+function makeButton(label,fn,cls=""){
+ const b=document.createElement("button");b.textContent=label;
+ if(cls)b.className=cls;b.onclick=fn;return b;
 }
 
-async function removeSubAdmin(userId){
-  if(!confirm("Is Sub Admin ko remove karna hai?")){
-    return;
-  }
+async function updateStatus(id,status){
+ if(!confirm("Member ko "+status+" karna hai?"))return;
+ const {error}=await db.from("profiles").update({account_status:status})
+  .eq("id",id).eq("role","user").eq("village","Bandel").eq("account_status","pending");
+ if(error)showMessage(error.message);
+ else{showMessage("Member "+status+" successfully.");await loadUsers();}
+}
 
-  const {data,error} = await supabase.rpc(
-    "remove_sub_admin",
-    {target_user_id:userId}
-  );
+async function makeSubAdmin(id){
+ if(!confirm("Is member ko Sub Admin banana hai?"))return;
+ const {data,error}=await db.rpc("assign_sub_admin",{target_user_id:id});
+ if(error)showMessage(error.message);
+ else{showMessage(data||"Sub Admin appointed successfully.");await loadUsers();}
+}
 
-  if(error){
-    showMessage("Removal failed: " + error.message);
-  }else{
-    showMessage(data || "Sub Admin removed successfully.");
-    loadUsers();
-  }
+async function removeSubAdmin(id){
+ if(!confirm("Sub Admin ko remove karna hai?"))return;
+ const {data,error}=await db.rpc("remove_sub_admin",{target_user_id:id});
+ if(error)showMessage(error.message);
+ else{showMessage(data||"Sub Admin removed successfully.");await loadUsers();}
 }
 
 async function publishNews(){
-  const title = document.getElementById("newsTitle").value.trim();
-  const content = document.getElementById("newsContent").value.trim();
-  const imageUrl = document.getElementById("newsImage").value.trim();
-  const msg = document.getElementById("newsMessage");
-  const btn = document.getElementById("publishBtn");
+ const title=document.getElementById("newsTitle").value.trim();
+ const content=document.getElementById("newsContent").value.trim();
+ const imageUrl=document.getElementById("newsImage").value.trim();
+ const msg=document.getElementById("newsMessage");
+ const btn=document.getElementById("publishBtn");
 
-  if(!title || !content){
-    msg.textContent = "News ka Title aur Details zaroor likhein.";
-    return;
-  }
+ if(!title||!content){msg.textContent="Title aur Details zaroor likhein.";return;}
 
-  if(imageUrl){
-    try{
-      const parsedUrl = new URL(imageUrl);
-      if(parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:"){
-        throw new Error("Invalid URL");
-      }
-    }catch(e){
-      msg.textContent = "Photo URL sahi nahi hai.";
-      return;
-    }
-  }
+ if(imageUrl){
+  try{
+   const u=new URL(imageUrl);
+   if(!["https:","http:"].includes(u.protocol))throw new Error();
+  }catch(e){msg.textContent="Photo URL sahi nahi hai.";return;}
+ }
 
-  const {data:{session}} = await supabase.auth.getSession();
+ const {data:{session}}=await db.auth.getSession();
+ if(!session){msg.textContent="Please login again.";return;}
 
-  if(!session){
-    msg.textContent = "Please login again.";
-    return;
-  }
-
-  btn.disabled = true;
-  msg.textContent = "Publishing news...";
-
-  const {error} = await supabase
-    .from("news")
-    .insert({
-      title: title,
-      content: content,
-      image_url: imageUrl || null,
-      created_by: session.user.id
-    });
-
-  btn.disabled = false;
-
-  if(error){
-    msg.textContent = "News publish nahi hui: " + error.message;
-  }else{
-    msg.textContent = "News successfully publish ho gayi! 🎉";
-
-    document.getElementById("newsTitle").value = "";
-    document.getElementById("newsContent").value = "";
-    document.getElementById("newsImage").value = "";
-  }
+ btn.disabled=true;msg.textContent="Publishing...";
+ try{
+  const {error}=await db.from("news").insert({
+   title:title,content:content,image_url:imageUrl||null,created_by:session.user.id
+  });
+  if(error)throw error;
+  msg.textContent="News successfully publish ho gayi! 🎉";
+  document.getElementById("newsTitle").value="";
+  document.getElementById("newsContent").value="";
+  document.getElementById("newsImage").value="";
+ }catch(e){msg.textContent="Error: "+e.message;}
+ finally{btn.disabled=false;}
 }
 
 async function logout(){
-  await supabase.auth.signOut();
-  location.reload();
+ await db.auth.signOut();
+ location.reload();
 }
 
-supabase.auth.onAuthStateChange((event,session) => {
-  if(event === "SIGNED_IN" || event === "INITIAL_SESSION"){
-    setTimeout(checkAdmin,0);
-  }
+db.auth.onAuthStateChange((event)=>{
+ if(event==="SIGNED_IN"||event==="INITIAL_SESSION"){
+  setTimeout(checkAdmin,0);
+ }
 });
 
 checkAdmin();
 </script>
-
 </body>
 </html>

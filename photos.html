@@ -4,475 +4,317 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bandel Connect - Photos</title>
-
+<title>Bandel Connect - Village Photos</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #ffffff;
-  color: #174d2b;
-}
-
-header {
-  background: #14532d;
-  color: white;
-  text-align: center;
-  padding: 22px 12px;
-}
-
-header h1 {
-  margin: 0;
-  font-size: 25px;
-}
-
-header p {
-  margin: 8px 0 0;
-}
-
-.container {
-  max-width: 700px;
-  margin: 25px auto;
-  padding: 15px;
-}
-
-.card {
-  background: #f5fff6;
-  border: 1px solid #b7e4c0;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 20px;
-}
-
-h2 {
-  margin-top: 0;
-  color: #14532d;
-}
-
-input, textarea {
-  width: 100%;
-  padding: 13px;
-  margin: 9px 0;
-  border: 1px solid #a7d7b0;
-  border-radius: 7px;
-  font-size: 16px;
-}
-
-button {
-  background: #15803d;
-  color: white;
-  border: none;
-  padding: 13px 18px;
-  border-radius: 7px;
-  font-size: 16px;
-  cursor: pointer;
-  margin-top: 8px;
-}
-
-button:hover {
-  background: #166534;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.message {
-  margin-top: 12px;
-  overflow-wrap: anywhere;
-  font-size: 14px;
-}
-
-#memberArea {
-  display: none;
-}
-
-.photo-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.photo-item {
-  border: 1px solid #b7e4c0;
-  border-radius: 9px;
-  overflow: hidden;
-  background: white;
-}
-
-.photo-item img {
-  width: 100%;
-  height: 180px;
-  object-fit: cover;
-  display: block;
-}
-
-.caption {
-  padding: 9px;
-  font-size: 14px;
-  overflow-wrap: anywhere;
-}
-
-.small {
-  font-size: 13px;
-  color: #42664c;
-}
-
-.home-link {
-  display: inline-block;
-  color: #ffffff;
-  margin-top: 12px;
-}
-
-@media(max-width: 420px) {
-  .photo-grid {
-    grid-template-columns: 1fr;
-  }
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#fff;color:#174d2b}
+header{background:#14532d;color:white;text-align:center;padding:22px 10px}
+header h1{margin:0}
+header a{color:white}
+.container{max-width:700px;margin:25px auto;padding:15px}
+.card{background:#f5fff6;border:1px solid #b7e4c0;border-radius:12px;padding:20px;margin-bottom:20px}
+h2{color:#14532d;margin-top:0}
+input,textarea{width:100%;padding:13px;margin:9px 0;border:1px solid #a7d7b0;border-radius:7px;font-size:16px}
+button{background:#15803d;color:white;border:0;padding:13px 18px;border-radius:7px;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6}
+#memberArea{display:none}
+.message{margin-top:12px;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.photo{border:1px solid #b7e4c0;border-radius:9px;overflow:hidden;background:white}
+.photo img{width:100%;height:180px;object-fit:cover;display:block}
+.caption{padding:9px;font-size:14px}
+@media(max-width:420px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 
 <body>
-
 <header>
-  <h1>🌿 BANDEL CONNECT</h1>
-  <p>📸 Bandel Village Photos</p>
-  <a class="home-link" href="index.html">← Back to Home</a>
+<h1>🌿 BANDEL CONNECT</h1>
+<p>📸 Bandel Village Photos</p>
+<a href="index.html">← Back to Home</a>
 </header>
 
 <div class="container">
 
-  <section class="card" id="loginArea">
-    <h2>Member Login</h2>
-    <p>Approved Bandel members apne registered email se login karein.</p>
+<section class="card" id="loginArea">
+<h2>Member Login</h2>
+<p>Approved Bandel members apne registered email se login karein.</p>
+<form id="loginForm">
+<input type="email" id="email" placeholder="Enter your registered email" required>
+<button type="submit" id="loginButton">Send Login Link</button>
+</form>
+<div class="message" id="loginMessage"></div>
+</section>
 
-    <form id="loginForm">
-      <input
-        type="email"
-        id="email"
-        placeholder="Enter your registered email"
-        required
-      >
-      <button type="submit" id="loginButton">Send Login Link</button>
-    </form>
+<section id="memberArea">
 
-    <div class="message" id="loginMessage"></div>
-  </section>
+<div class="card">
+<h2>Welcome to Bandel Photos! 📸</h2>
+<p id="memberEmail"></p>
+<button id="logoutButton" type="button">Logout</button>
+</div>
 
-  <section id="memberArea">
+<div class="card">
+<h2>Upload Village Photo</h2>
+<form id="uploadForm">
+<label>Select Photo</label>
+<input type="file" id="photoFile" accept="image/*" required>
+<label>Photo Caption</label>
+<textarea id="photoCaption" rows="3" placeholder="Write photo caption..."></textarea>
+<button type="submit" id="uploadButton">Upload Photo</button>
+</form>
+<div class="message" id="uploadMessage"></div>
+<p>Maximum photo size: 5 MB</p>
+</div>
 
-    <div class="card">
-      <h2>Welcome to Bandel Photos! 📸</h2>
-      <p id="memberEmail"></p>
-      <button type="button" id="logoutButton">Logout</button>
-    </div>
+<div class="card">
+<h2>🌿 Bandel Village Gallery</h2>
+<div id="photoGallery" class="grid"></div>
+<div class="message" id="galleryMessage"></div>
+</div>
 
-    <div class="card">
-      <h2>Upload Village Photo</h2>
-
-      <form id="uploadForm">
-        <label>Select Photo</label>
-        <input
-          type="file"
-          id="photoFile"
-          accept="image/*"
-          required
-        >
-
-        <label>Photo Caption</label>
-        <textarea
-          id="photoCaption"
-          rows="3"
-          placeholder="Write something about this photo..."
-        ></textarea>
-
-        <button type="submit" id="uploadButton">Upload Photo</button>
-      </form>
-
-      <div class="message" id="uploadMessage"></div>
-      <p class="small">Maximum photo size: 5 MB</p>
-    </div>
-
-    <div class="card">
-      <h2>🌿 Bandel Village Gallery</h2>
-      <div id="photoGallery" class="photo-grid"></div>
-      <div class="message" id="galleryMessage"></div>
-    </div>
-
-  </section>
+</section>
 </div>
 
 <script>
-/* SUPABASE INITIALIZATION */
-const SUPABASE_URL = "https://khehpylzvawykhqypuhe.supabase.co";
+/* SUPABASE CONNECTION */
+const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
+const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
 
-const SUPABASE_KEY = "sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const loginArea=document.getElementById("loginArea");
+const memberArea=document.getElementById("memberArea");
+const loginMessage=document.getElementById("loginMessage");
+const uploadMessage=document.getElementById("uploadMessage");
+const galleryMessage=document.getElementById("galleryMessage");
 
-const loginArea = document.getElementById("loginArea");
-const memberArea = document.getElementById("memberArea");
-const loginMessage = document.getElementById("loginMessage");
-const uploadMessage = document.getElementById("uploadMessage");
-const galleryMessage = document.getElementById("galleryMessage");
+let currentUser=null;
+let checking=false;
 
-let currentUser = null;
+/* CHECK LOGIN AND APPROVAL */
+async function checkMember(){
+ if(checking)return;
+ checking=true;
 
-/* CHECK MEMBER APPROVAL */
-async function checkMember() {
-  const { data, error } = await db.auth.getSession();
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
 
-  if (error) {
-    loginMessage.textContent = "Error: " + error.message;
-    return;
+  const session=data.session;
+
+  if(!session){
+   currentUser=null;
+   loginArea.style.display="block";
+   memberArea.style.display="none";
+   return;
   }
 
-  const session = data.session;
+  currentUser=session.user;
 
-  if (!session) {
-    currentUser = null;
-    loginArea.style.display = "block";
-    memberArea.style.display = "none";
-    return;
+  const {data:profile,error:profileError}=await db
+   .from("profiles")
+   .select("full_name,village,account_status,role")
+   .eq("id",currentUser.id)
+   .maybeSingle();
+
+  if(profileError)throw profileError;
+
+  if(!profile || profile.village!=="Bandel" || profile.account_status!=="approved"){
+   loginArea.style.display="block";
+   memberArea.style.display="none";
+   loginMessage.textContent="Aapka account abhi approved nahi hai. Main Admin se contact karein.";
+   return;
   }
 
-  currentUser = session.user;
-
-  const { data: profile, error: profileError } = await db
-    .from("profiles")
-    .select("full_name,village,account_status,role")
-    .eq("id", currentUser.id)
-    .maybeSingle();
-
-  if (profileError || !profile) {
-    loginMessage.textContent =
-      "Your member profile could not be found. Please contact the Main Admin.";
-    loginArea.style.display = "block";
-    memberArea.style.display = "none";
-    return;
-  }
-
-  if (
-    profile.village !== "Bandel" ||
-    profile.account_status !== "approved"
-  ) {
-    loginMessage.textContent =
-      "Your account is not approved yet. Only approved Bandel members can access photos.";
-
-    loginArea.style.display = "block";
-    memberArea.style.display = "none";
-    return;
-  }
-
-  loginArea.style.display = "none";
-  memberArea.style.display = "block";
-
-  document.getElementById("memberEmail").textContent =
-    "Logged in as: " + currentUser.email;
+  loginArea.style.display="none";
+  memberArea.style.display="block";
+  document.getElementById("memberEmail").textContent="Logged in as: "+currentUser.email;
 
   await loadPhotos();
+
+ }catch(error){
+  loginMessage.textContent="Error: "+error.message;
+ }finally{
+  checking=false;
+ }
 }
 
-/* SEND LOGIN LINK */
-document.getElementById("loginForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
+/* EMAIL LOGIN */
+document.getElementById("loginForm").addEventListener("submit",async function(e){
+ e.preventDefault();
 
-  const email = document.getElementById("email").value.trim();
-  const button = document.getElementById("loginButton");
+ const email=document.getElementById("email").value.trim();
+ const button=document.getElementById("loginButton");
 
-  button.disabled = true;
-  button.textContent = "Sending...";
-  loginMessage.textContent = "";
+ button.disabled=true;
+ button.textContent="Sending...";
+ loginMessage.textContent="";
 
-  const { error } = await db.auth.signInWithOtp({
-    email: email,
-    options: {
-      shouldCreateUser: false,
-      emailRedirectTo: "https://trinathdev.github.io/bandel-connect/photos.html"
-    }
+ try{
+  const {error}=await db.auth.signInWithOtp({
+   email:email,
+   options:{
+    shouldCreateUser:false,
+    emailRedirectTo:"https://trinathdev.github.io/bandel-connect/photos.html"
+   }
   });
 
-  button.disabled = false;
-  button.textContent = "Send Login Link";
+  if(error)throw error;
 
-  if (error) {
-    loginMessage.textContent = "Error: " + error.message;
-  } else {
-    loginMessage.textContent =
-      "Login link sent! Apna email inbox check karein.";
-  }
+  loginMessage.textContent="Login link sent! Apna email inbox check karein.";
+
+ }catch(error){
+  loginMessage.textContent="Error: "+error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent="Send Login Link";
+ }
 });
 
 /* UPLOAD PHOTO */
-document.getElementById("uploadForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
+document.getElementById("uploadForm").addEventListener("submit",async function(e){
+ e.preventDefault();
 
-  if (!currentUser) {
-    uploadMessage.textContent = "Please login first.";
-    return;
-  }
+ if(!currentUser){
+  uploadMessage.textContent="Please login first.";
+  return;
+ }
 
-  const file = document.getElementById("photoFile").files[0];
-  const caption = document.getElementById("photoCaption").value.trim();
-  const button = document.getElementById("uploadButton");
+ const file=document.getElementById("photoFile").files[0];
+ const caption=document.getElementById("photoCaption").value.trim();
+ const button=document.getElementById("uploadButton");
 
-  if (!file) {
-    uploadMessage.textContent = "Please select a photo.";
-    return;
-  }
+ if(!file)return;
 
-  if (!file.type.startsWith("image/")) {
-    uploadMessage.textContent = "Please select a valid image.";
-    return;
-  }
+ if(!file.type.startsWith("image/")){
+  uploadMessage.textContent="Please select an image.";
+  return;
+ }
 
-  if (file.size > 5 * 1024 * 1024) {
-    uploadMessage.textContent = "Photo size must be below 5 MB.";
-    return;
-  }
+ if(file.size>5*1024*1024){
+  uploadMessage.textContent="Photo 5 MB se chhoti honi chahiye.";
+  return;
+ }
 
-  button.disabled = true;
-  button.textContent = "Uploading...";
-  uploadMessage.textContent = "";
+ button.disabled=true;
+ button.textContent="Uploading...";
+ uploadMessage.textContent="";
 
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-  const filePath = currentUser.id + "/" + Date.now() + "-" + safeName;
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const filePath=currentUser.id+"/"+Date.now()+"-"+safeName;
 
-  const { error: storageError } = await db.storage
-    .from("bandel-photos")
-    .upload(filePath, file, {
-      contentType: file.type,
-      upsert: false
-    });
+ try{
+  const {error:storageError}=await db.storage
+   .from("bandel-photos")
+   .upload(filePath,file,{contentType:file.type});
 
-  if (storageError) {
-    uploadMessage.textContent = "Upload error: " + storageError.message;
-    button.disabled = false;
-    button.textContent = "Upload Photo";
-    return;
-  }
+  if(storageError)throw storageError;
 
-  const { error: insertError } = await db
-    .from("photos")
-    .insert({
-      image_path: filePath,
-      caption: caption,
-      uploaded_by: currentUser.id
-    });
+  const {error:insertError}=await db.from("photos").insert({
+   image_path:filePath,
+   caption:caption,
+   uploaded_by:currentUser.id
+  });
 
-  if (insertError) {
-    uploadMessage.textContent =
-      "Photo uploaded but saving details failed: " + insertError.message;
-  } else {
-    uploadMessage.textContent = "Photo uploaded successfully! 🌿";
-    document.getElementById("uploadForm").reset();
-    await loadPhotos();
-  }
+  if(insertError)throw insertError;
 
-  button.disabled = false;
-  button.textContent = "Upload Photo";
+  uploadMessage.textContent="Photo uploaded successfully! 🌿";
+  document.getElementById("uploadForm").reset();
+  await loadPhotos();
+
+ }catch(error){
+  uploadMessage.textContent="Upload error: "+error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent="Upload Photo";
+ }
 });
 
-/* LOAD PHOTO GALLERY */
-async function loadPhotos() {
-  const gallery = document.getElementById("photoGallery");
+/* PHOTO GALLERY */
+async function loadPhotos(){
+ const gallery=document.getElementById("photoGallery");
+ gallery.innerHTML="";
+ galleryMessage.textContent="Loading photos...";
 
-  gallery.innerHTML = "";
-  galleryMessage.textContent = "Loading photos...";
+ try{
+  const {data:photos,error}=await db.from("photos")
+   .select("id,image_path,caption,created_at")
+   .order("created_at",{ascending:false});
 
-  const { data: photos, error } = await db
-    .from("photos")
-    .select("id,image_path,caption,created_at")
-    .order("created_at", { ascending: false });
+  if(error)throw error;
 
-  if (error) {
-    galleryMessage.textContent = "Gallery error: " + error.message;
-    return;
+  if(!photos || photos.length===0){
+   galleryMessage.textContent="Abhi koi photo upload nahi hui hai.";
+   return;
   }
 
-  if (!photos || photos.length === 0) {
-    galleryMessage.textContent = "Abhi koi photo upload nahi hui hai.";
-    return;
+  galleryMessage.textContent="";
+
+  for(const photo of photos){
+   const {data,error:signedError}=await db.storage
+    .from("bandel-photos")
+    .createSignedUrl(photo.image_path,3600);
+
+   if(signedError || !data)continue;
+
+   const item=document.createElement("div");
+   item.className="photo";
+
+   const img=document.createElement("img");
+   img.src=data.signedUrl;
+   img.alt=photo.caption || "Bandel Village Photo";
+   img.loading="lazy";
+
+   const caption=document.createElement("div");
+   caption.className="caption";
+   caption.textContent=photo.caption || "Bandel Village";
+
+   item.appendChild(img);
+   item.appendChild(caption);
+   gallery.appendChild(item);
   }
 
-  galleryMessage.textContent = "";
-
-  for (const photo of photos) {
-    const { data: signedData, error: signedError } = await db.storage
-      .from("bandel-photos")
-      .createSignedUrl(photo.image_path, 3600);
-
-    if (signedError || !signedData) {
-      continue;
-    }
-
-    const item = document.createElement("div");
-    item.className = "photo-item";
-
-    const img = document.createElement("img");
-    img.src = signedData.signedUrl;
-    img.alt = photo.caption || "Bandel village photo";
-    img.loading = "lazy";
-
-    const caption = document.createElement("div");
-    caption.className = "caption";
-    caption.textContent = photo.caption || "Bandel Village";
-
-    item.appendChild(img);
-    item.appendChild(caption);
-    gallery.appendChild(item);
+  if(!gallery.children.length){
+   galleryMessage.textContent="Photos load nahi ho pa rahi hain.";
   }
 
-  if (!gallery.children.length) {
-    galleryMessage.textContent =
-      "Photos load nahi ho pa rahi hain. Please refresh karein.";
-  }
+ }catch(error){
+  galleryMessage.textContent="Gallery error: "+error.message;
+ }
 }
 
 /* LOGOUT */
-document.getElementById("logoutButton").addEventListener("click", async function() {
-  const { error } = await db.auth.signOut();
+document.getElementById("logoutButton").addEventListener("click",async function(){
+ const {error}=await db.auth.signOut();
 
-  if (error) {
-    alert("Logout error: " + error.message);
-    return;
-  }
+ if(error){
+  alert(error.message);
+  return;
+ }
 
-  currentUser = null;
-  memberArea.style.display = "none";
-  loginArea.style.display = "block";
-  loginMessage.textContent = "You have logged out successfully.";
+ currentUser=null;
+ memberArea.style.display="none";
+ loginArea.style.display="block";
+ loginMessage.textContent="Logout successful.";
 });
 
-/* AUTH SESSION LISTENER */
-db.auth.onAuthStateChange(function(event, session) {
-  if (event === "SIGNED_IN" || event === "INITIAL_SESSION") {
-    setTimeout(function() {
-      checkMember();
-    }, 100);
-  }
-
-  if (event === "SIGNED_OUT") {
-    currentUser = null;
-    memberArea.style.display = "none";
-    loginArea.style.display = "block";
-  }
+/* AUTH SESSION */
+db.auth.onAuthStateChange(function(event,session){
+ if(event==="SIGNED_IN" || event==="INITIAL_SESSION"){
+  setTimeout(checkMember,100);
+ }
+ if(event==="SIGNED_OUT"){
+  currentUser=null;
+  memberArea.style.display="none";
+  loginArea.style.display="block";
+ }
 });
 
-/* INITIAL PAGE CHECK */
+/* INITIAL CHECK */
 checkMember();
-
 </script>
-
 </body>
 </html>

@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bandel Connect - Village News</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:white;color:#174d32}
+header{background:#14532d;color:white;text-align:center;padding:22px 10px}
+header h1{margin:0}
+header a{color:white}
+.container{max-width:750px;margin:20px auto;padding:15px}
+.card{background:#f5fff6;border:1px solid #b7e4c0;border-radius:12px;padding:18px;margin-bottom:16px}
+h2{color:#14532d}
+input{width:100%;padding:13px;margin:10px 0;border:1px solid #a7d7b0;border-radius:7px;font-size:16px}
+button{background:#15803d;color:white;border:0;padding:13px 18px;border-radius:7px;font-size:16px;cursor:pointer}
+.news-item{background:white;border:1px solid #cce5d2;border-radius:10px;padding:15px;margin:15px 0}
+.news-item h3{margin-top:0;color:#14532d}
+.news-item img{width:100%;max-height:350px;object-fit:cover;border-radius:8px}
+.date{font-size:12px;color:#67836d;margin-bottom:12px}
+.content{white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}
+#newsArea{display:none}
+.message{overflow-wrap:anywhere;margin-top:12px}
+</style>
+</head>
+
+<body>
+<header>
+<h1>🌿 BANDEL CONNECT</h1>
+<p>📰 Bandel Village News</p>
+<a href="index.html">← Back to Home</a>
+</header>
+
+<div class="container">
+
+<section class="card" id="loginArea">
+<h2>Member Login</h2>
+<p>Approved Bandel members apne registered email se login karein.</p>
+<form id="loginForm">
+<input type="email" id="email" placeholder="Registered email address" required>
+<button type="submit" id="loginButton">Send Login Link</button>
+</form>
+<div class="message" id="loginMessage"></div>
+</section>
+
+<section id="newsArea">
+<div class="card">
+<h2>🌿 Gaon Ki Latest News</h2>
+<p id="memberInfo"></p>
+<button id="logoutButton">Logout</button>
+<div id="newsList"></div>
+<div id="newsMessage" class="message"></div>
+</div>
+</section>
+
+</div>
+
+<script>
+const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
+const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const loginArea=document.getElementById("loginArea");
+const newsArea=document.getElementById("newsArea");
+const loginMessage=document.getElementById("loginMessage");
+const newsMessage=document.getElementById("newsMessage");
+
+let checking=false;
+
+async function checkMember(){
+ if(checking)return;
+ checking=true;
+
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+
+  if(!data.session){
+   loginArea.style.display="block";
+   newsArea.style.display="none";
+   return;
+  }
+
+  const user=data.session.user;
+
+  const {data:profile,error:profileError}=await db
+   .from("profiles")
+   .select("full_name,village,account_status")
+   .eq("id",user.id)
+   .maybeSingle();
+
+  if(profileError)throw profileError;
+
+  if(!profile || profile.village!=="Bandel" || profile.account_status!=="approved"){
+   loginArea.style.display="block";
+   newsArea.style.display="none";
+   loginMessage.textContent="Aapka account abhi approved nahi hai.";
+   return;
+  }
+
+  loginArea.style.display="none";
+  newsArea.style.display="block";
+  document.getElementById("memberInfo").textContent=
+   "Welcome, "+(profile.full_name || user.email);
+
+  await loadNews();
+
+ }catch(error){
+  loginMessage.textContent="Error: "+error.message;
+ }finally{
+  checking=false;
+ }
+}
+
+document.getElementById("loginForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ const button=document.getElementById("loginButton");
+ button.disabled=true;
+ button.textContent="Sending...";
+ loginMessage.textContent="";
+
+ try{
+  const {error}=await db.auth.signInWithOtp({
+   email:document.getElementById("email").value.trim(),
+   options:{
+    shouldCreateUser:false,
+    emailRedirectTo:"https://trinathdev.github.io/bandel-connect/news.html"
+   }
+  });
+
+  if(error)throw error;
+  loginMessage.textContent="Login link sent! Apna email inbox check karein.";
+
+ }catch(error){
+  loginMessage.textContent="Error: "+error.message;
+ }finally{
+  button.disabled=false;
+  button.textContent="Send Login Link";
+ }
+});
+
+async function loadNews(){
+ const list=document.getElementById("newsList");
+ list.innerHTML="";
+ newsMessage.textContent="Loading news...";
+
+ try{
+  const {data:news,error}=await db
+   .from("news")
+   .select("id,title,content,image_url,created_at")
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+
+  if(!news || news.length===0){
+   newsMessage.textContent="Abhi koi village news publish nahi hui hai.";
+   return;
+  }
+
+  newsMessage.textContent="";
+
+  news.forEach(item=>{
+   const article=document.createElement("article");
+   article.className="news-item";
+
+   const title=document.createElement("h3");
+   title.textContent=item.title;
+
+   const date=document.createElement("div");
+   date.className="date";
+   date.textContent=new Date(item.created_at).toLocaleString("en-IN");
+
+   const content=document.createElement("div");
+   content.className="content";
+   content.textContent=item.content;
+
+   article.appendChild(title);
+   article.appendChild(date);
+
+   if(item.image_url){
+    const img=document.createElement("img");
+    img.src=item.image_url;
+    img.alt=item.title;
+    img.loading="lazy";
+    article.appendChild(img);
+   }
+
+   article.appendChild(content);
+   list.appendChild(article);
+  });
+
+ }catch(error){
+  newsMessage.textContent="News error: "+error.message;
+ }
+}
+
+document.getElementById("logoutButton").addEventListener("click",async()=>{
+ const {error}=await db.auth.signOut();
+ if(error){
+  alert(error.message);
+  return;
+ }
+ newsArea.style.display="none";
+ loginArea.style.display="block";
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_IN" || event==="INITIAL_SESSION"){
+  setTimeout(checkMember,100);
+ }
+ if(event==="SIGNED_OUT"){
+  newsArea.style.display="none";
+  loginArea.style.display="block";
+ }
+});
+
+checkMember();
+</script>
+</body>
+</html>

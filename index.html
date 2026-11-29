@@ -8,23 +8,34 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
   margin:0;
   font-family:Arial,sans-serif;
   background:#ffffff;
   color:#14532d;
 }
+
 header{
   background:#14532d;
   color:white;
   text-align:center;
   padding:30px 15px;
 }
-header h1{margin:0;font-size:30px}
-header p{margin:10px 0 0}
+
+header h1{
+  margin:0;
+  font-size:30px;
+}
+
+header p{
+  margin:10px 0 0;
+}
+
 .auth{
   margin-top:20px;
 }
+
 .auth a{
   display:inline-block;
   background:white;
@@ -35,15 +46,18 @@ header p{margin:10px 0 0}
   text-decoration:none;
   font-weight:bold;
 }
+
 .container{
   max-width:950px;
   margin:auto;
   padding:18px;
 }
+
 h2{
   color:#14532d;
   text-align:center;
 }
+
 .news{
   border:1px solid #b7e4c7;
   background:#f5fff5;
@@ -52,16 +66,19 @@ h2{
   margin:20px 0;
   text-align:center;
 }
+
 .news a{
   color:#16803d;
   font-weight:bold;
 }
+
 .grid{
   display:grid;
   grid-template-columns:repeat(2,1fr);
   gap:13px;
   margin-top:20px;
 }
+
 .item{
   display:flex;
   align-items:center;
@@ -77,17 +94,22 @@ h2{
   font-weight:bold;
   text-align:center;
 }
+
 .item:hover{
   background:#d9fbe5;
 }
+
 footer{
   text-align:center;
   padding:25px;
   color:#47745a;
   font-size:14px;
 }
+
 @media(min-width:650px){
-  .grid{grid-template-columns:repeat(3,1fr)}
+  .grid{
+    grid-template-columns:repeat(3,1fr);
+  }
 }
 </style>
 </head>
@@ -109,7 +131,7 @@ footer{
 
   <section class="news">
     <h2>📰 Gaon Ki Latest News</h2>
-    <p>Abhi koi Gaon ki News publish nahi hui hai.</p>
+    <p>Gaon ki latest news yahan dekhein.</p>
     <a href="news.html">View Village News</a>
   </section>
 
@@ -127,15 +149,13 @@ footer{
 
     <a class="item" href="jobs.html">💼 Village Jobs</a>
 
-    <div class="item">💬 Chat</div>
+    <a class="item" href="chat.html">💬 Chat</a>
 
-     
+    <a class="item" href="buy-sell.html">🛒 Buy & Sell</a>
 
-    <div class="item">🛒 Buy & Sell</div>
+    <a class="item" href="profile.html">👤 My Profile</a>
 
-    <div class="item">👤 My Profile</div>
-
-    <div class="item">🌐 English & Odia</div>
+    <a class="item" href="login.html">🌐 English & Odia</a>
 
   </div>
 

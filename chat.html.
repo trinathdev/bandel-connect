@@ -1,0 +1,359 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandel Connect - Village Chat</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f5fff5;color:#14532d}
+header{background:#14532d;color:white;text-align:center;padding:20px}
+.container{max-width:750px;margin:20px auto;padding:12px}
+.card{background:white;border:1px solid #b7e4c7;border-radius:12px;padding:16px;margin-bottom:15px}
+input{width:100%;padding:12px;border:1px solid #a7c9ae;border-radius:7px;margin:8px 0}
+button{background:#16803d;color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer;margin:4px}
+button:disabled{opacity:.5}
+.tabs{display:flex;gap:8px}
+.tabs button{flex:1}
+.active{background:#14532d}
+.messages{height:350px;overflow-y:auto;background:#f4fff5;border:1px solid #cce5d3;padding:12px;border-radius:8px}
+.message{background:white;border:1px solid #d6eadb;padding:10px;margin:8px 0;border-radius:9px;max-width:85%;overflow-wrap:anywhere}
+.mine{margin-left:auto;background:#dcfce7}
+.small{font-size:12px;color:#64746a}
+.hidden{display:none}
+.sendrow{display:flex;gap:5px}
+.sendrow input{flex:1;min-width:0}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🌿 BANDEL CONNECT</h2>
+<h3>💬 Village Chat</h3>
+<p>Apne Gaon Ke Logon Se Judein</p>
+</header>
+
+<div class="container">
+
+<div class="card" id="loginBox">
+<h3>Member Login</h3>
+<p>Approved Bandel members login karein.</p>
+<input type="email" id="email" placeholder="Registered Email">
+<button onclick="sendLogin()">Send Login Link</button>
+<p id="loginMsg"></p>
+</div>
+
+<div id="mainBox" class="hidden">
+
+<div class="card">
+<span id="welcome"></span>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div class="card">
+<div class="tabs">
+<button id="groupTab" class="active" onclick="showGroup()">💬 Group Chat</button>
+<button id="privateTab" onclick="showPrivate()">🔒 Private Chat</button>
+</div>
+</div>
+
+<div class="card" id="groupBox">
+<h3>🌿 Bandel Village Group</h3>
+<div class="messages" id="groupMessages"></div>
+<div class="sendrow">
+<input id="groupInput" placeholder="Message likhein...">
+<button id="groupSend" onclick="sendGroup()">Send</button>
+</div>
+</div>
+
+<div class="card hidden" id="privateBox">
+<h3>🔒 Private Chat</h3>
+<label>Select Bandel Member</label>
+<select id="memberSelect" style="width:100%;padding:12px;border:1px solid #a7c9ae;border-radius:7px">
+<option value="">Select Member</option>
+</select>
+<div class="messages" id="privateMessages">
+Pehle member select karein.
+</div>
+<div class="sendrow">
+<input id="privateInput" placeholder="Private message..." disabled>
+<button id="privateSend" onclick="sendPrivate()" disabled>Send</button>
+</div>
+</div>
+
+<p class="small">Only approved Bandel members can use this chat.</p>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://khehpylzvawykhqypuhe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+
+const client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null;
+let members=[];
+let realtimeChannel=null;
+let refreshTimer=null;
+
+const $ = id => document.getElementById(id);
+
+async function sendLogin(){
+  const email=$("email").value.trim();
+  if(!email){alert("Email enter karein");return;}
+
+  const {error}=await client.auth.signInWithOtp({
+    email,
+    options:{emailRedirectTo:window.location.href}
+  });
+
+  $("loginMsg").textContent=error
+    ? error.message
+    : "Login link email par bhej diya gaya hai.";
+}
+
+async function logout(){
+  if(realtimeChannel) await client.removeChannel(realtimeChannel);
+  await client.auth.signOut();
+  location.reload();
+}
+
+function showGroup(){
+  $("groupBox").classList.remove("hidden");
+  $("privateBox").classList.add("hidden");
+  $("groupTab").classList.add("active");
+  $("privateTab").classList.remove("active");
+  loadGroup();
+}
+
+function showPrivate(){
+  $("groupBox").classList.add("hidden");
+  $("privateBox").classList.remove("hidden");
+  $("groupTab").classList.remove("active");
+  $("privateTab").classList.add("active");
+  loadPrivate();
+}
+
+async function startPage(){
+  const {data:{session}}=await client.auth.getSession();
+
+  if(!session)return;
+
+  currentUser=session.user;
+
+  const {data:profile,error}=await client
+    .from("profiles")
+    .select("id,full_name,village,account_status")
+    .eq("id",currentUser.id)
+    .single();
+
+  if(error || !profile ||
+     profile.village!=="Bandel" ||
+     profile.account_status!=="approved"){
+    alert("Sirf approved Bandel members ko access hai.");
+    await client.auth.signOut();
+    return;
+  }
+
+  $("loginBox").classList.add("hidden");
+  $("mainBox").classList.remove("hidden");
+  $("welcome").textContent="Welcome, "+profile.full_name;
+
+  await loadMembers();
+  await loadGroup();
+
+  $("memberSelect").addEventListener("change",()=>{
+    const selected= $("memberSelect").value;
+    $("privateInput").disabled=!selected;
+    $("privateSend").disabled=!selected;
+    loadPrivate();
+  });
+
+  realtimeChannel=client
+    .channel("bandel-chat-live")
+    .on("postgres_changes",{
+      event:"*",
+      schema:"public",
+      table:"chat_messages"
+    },()=>{
+      clearTimeout(refreshTimer);
+      refreshTimer=setTimeout(()=>{
+        if(!$("groupBox").classList.contains("hidden")) loadGroup();
+        if(!$("privateBox").classList.contains("hidden")) loadPrivate();
+      },300);
+    })
+    .subscribe();
+}
+
+async function loadMembers(){
+  const {data,error}=await client
+    .from("profiles")
+    .select("id,full_name")
+    .eq("village","Bandel")
+    .eq("account_status","approved")
+    .order("full_name");
+
+  if(error){
+    alert("Member list error: "+error.message);
+    return;
+  }
+
+  members=(data||[]).filter(m=>m.id!==currentUser.id);
+
+  const select=$("memberSelect");
+  select.innerHTML='<option value="">Select Member</option>';
+
+  members.forEach(member=>{
+    const option=document.createElement("option");
+    option.value=member.id;
+    option.textContent=member.full_name;
+    select.appendChild(option);
+  });
+}
+
+function addMessage(container,row){
+  const div=document.createElement("div");
+  div.className="message"+(row.sender_id===currentUser.id?" mine":"");
+
+  const name=document.createElement("strong");
+  const member=members.find(m=>m.id===row.sender_id);
+  name.textContent=row.sender_id===currentUser.id
+    ?"You"
+    :(member?.full_name || "Bandel Member");
+
+  const content=document.createElement("p");
+  content.textContent=row.message;
+  content.style.margin="7px 0";
+
+  const date=document.createElement("div");
+  date.className="small";
+  date.textContent=new Date(row.created_at).toLocaleString();
+
+  div.append(name,content,date);
+  container.appendChild(div);
+}
+
+async function loadGroup(){
+  const box=$("groupMessages");
+  box.textContent="Loading messages...";
+
+  const {data,error}=await client
+    .from("chat_messages")
+    .select("*")
+    .eq("message_type","group")
+    .order("created_at",{ascending:true})
+    .limit(100);
+
+  if(error){box.textContent=error.message;return;}
+
+  box.innerHTML="";
+
+  if(!data.length){
+    box.textContent="Abhi group mein koi message nahi hai. Pehla message bhejein!";
+    return;
+  }
+
+  data.forEach(row=>addMessage(box,row));
+  box.scrollTop=box.scrollHeight;
+}
+
+async function loadPrivate(){
+  const selected=$("memberSelect").value;
+  const box=$("privateMessages");
+
+  if(!selected){
+    box.textContent="Pehle member select karein.";
+    return;
+  }
+
+  box.textContent="Loading messages...";
+
+  const {data,error}=await client
+    .from("chat_messages")
+    .select("*")
+    .eq("message_type","private")
+    .or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id)
+    .order("created_at",{ascending:true})
+    .limit(200);
+
+  if(error){box.textContent=error.message;return;}
+
+  const conversation=(data||[]).filter(row=>
+    (row.sender_id===currentUser.id && row.receiver_id===selected) ||
+    (row.sender_id===selected && row.receiver_id===currentUser.id)
+  );
+
+  box.innerHTML="";
+
+  if(!conversation.length){
+    box.textContent="Abhi koi private message nahi hai.";
+    return;
+  }
+
+  conversation.forEach(row=>addMessage(box,row));
+  box.scrollTop=box.scrollHeight;
+}
+
+async function sendGroup(){
+  const message=$("groupInput").value.trim();
+  if(!message)return;
+
+  $("groupSend").disabled=true;
+
+  const {error}=await client.from("chat_messages").insert({
+    sender_id:currentUser.id,
+    message_type:"group",
+    receiver_id:null,
+    message:message
+  });
+
+  $("groupSend").disabled=false;
+
+  if(error){alert(error.message);return;}
+
+  $("groupInput").value="";
+  await loadGroup();
+}
+
+async function sendPrivate(){
+  const receiver=$("memberSelect").value;
+  const message=$("privateInput").value.trim();
+
+  if(!receiver || !message)return;
+
+  $("privateSend").disabled=true;
+
+  const {error}=await client.from("chat_messages").insert({
+    sender_id:currentUser.id,
+    receiver_id:receiver,
+    message_type:"private",
+    message:message
+  });
+
+  $("privateSend").disabled=false;
+
+  if(error){alert(error.message);return;}
+
+  $("privateInput").value="";
+  await loadPrivate();
+}
+
+$("groupInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter")sendGroup();
+});
+
+$("privateInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter")sendPrivate();
+});
+
+client.auth.onAuthStateChange((event)=>{
+  if(event==="SIGNED_OUT")location.reload();
+});
+
+startPage();
+</script>
+
+</body>
+</html>

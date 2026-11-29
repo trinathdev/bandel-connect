@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bandel Connect - Events</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#14532d}
+header{background:#14532d;color:white;text-align:center;padding:22px}
+main{max-width:750px;margin:20px auto;padding:15px}
+.card{border:1px solid #b7dfc5;border-radius:12px;padding:16px;margin:15px 0}
+input,textarea,button{width:100%;padding:12px;margin:8px 0;border-radius:7px;font-size:15px}
+input,textarea{border:1px solid #b7dfc5}
+button{background:#198754;color:white;border:0;font-weight:bold;cursor:pointer}
+.delete{background:#b91c1c}
+.edit{background:#2563eb}
+.small{font-size:13px;color:#47745a}
+.hidden{display:none}
+h2,h3{margin-top:5px}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🌿 BANDEL CONNECT</h2>
+<h3>🎉 Bandel Village Events</h3>
+</header>
+
+<main>
+<div class="card" id="loginBox">
+<h3>Member Login</h3>
+<p class="small">Approved Bandel members apne registered email se login karein.</p>
+<input type="email" id="email" placeholder="Registered email address">
+<button onclick="sendLink()">Send Login Link</button>
+<p id="loginMsg"></p>
+</div>
+
+<div id="memberArea" class="hidden">
+<div class="card">
+<h3 id="welcome"></h3>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div class="card hidden" id="adminBox">
+<h3 id="formTitle">➕ Add New Event</h3>
+<input type="text" id="eventTitle" placeholder="Event name">
+<textarea id="eventDescription" placeholder="Event details"></textarea>
+<label>Event Date</label>
+<input type="date" id="eventDate">
+<label>Event Time</label>
+<input type="time" id="eventTime">
+<input type="text" id="eventLocation" placeholder="Event location">
+<button onclick="saveEvent()">Save Event</button>
+<button class="delete hidden" id="cancelEdit" onclick="resetForm()">Cancel Edit</button>
+<p id="formMsg"></p>
+</div>
+
+<h3>🎉 Village Events</h3>
+<div id="eventList">Loading events...</div>
+</div>
+</main>
+
+<script>
+const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
+const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null;
+let editingId=null;
+
+async function sendLink(){
+ const email=document.getElementById("email").value.trim();
+ const msg=document.getElementById("loginMsg");
+ if(!email){msg.textContent="Email enter karein.";return;}
+ msg.textContent="Sending...";
+ const {error}=await db.auth.signInWithOtp({
+  email,
+  options:{
+   shouldCreateUser:false,
+   emailRedirectTo:location.origin+location.pathname
+  }
+ });
+ msg.textContent=error?error.message:"Login link email par bhej diya gaya hai.";
+}
+
+async function checkMember(){
+ const {data:{session}}=await db.auth.getSession();
+ if(!session)return;
+
+ const {data:profile,error}=await db.from("profiles")
+  .select("full_name,village,account_status,role")
+  .eq("id",session.user.id).maybeSingle();
+
+ if(error){alert(error.message);return;}
+
+ if(!profile || profile.village!=="Bandel" || profile.account_status!=="approved"){
+  await db.auth.signOut();
+  alert("Aapka Bandel Connect account approved nahi hai.");
+  return;
+ }
+
+ currentUser=session.user;
+ document.getElementById("loginBox").classList.add("hidden");
+ document.getElementById("memberArea").classList.remove("hidden");
+ document.getElementById("welcome").textContent="Welcome, "+profile.full_name;
+
+ if(profile.role==="admin" || profile.role==="sub_admin"){
+  document.getElementById("adminBox").classList.remove("hidden");
+ }
+ loadEvents();
+}
+
+async function saveEvent(){
+ const title=document.getElementById("eventTitle").value.trim();
+ const description=document.getElementById("eventDescription").value.trim();
+ const event_date=document.getElementById("eventDate").value || null;
+ const event_time=document.getElementById("eventTime").value || null;
+ const location=document.getElementById("eventLocation").value.trim();
+ const msg=document.getElementById("formMsg");
+
+ if(!title){msg.textContent="Event name zaroor likhein.";return;}
+
+ msg.textContent="Saving...";
+
+ let result;
+ if(editingId){
+  result=await db.from("events").update({
+   title,description,event_date,event_time,location
+  }).eq("id",editingId);
+ }else{
+  result=await db.from("events").insert({
+   title,description,event_date,event_time,location,
+   created_by:currentUser.id
+  });
+ }
+
+ if(result.error){msg.textContent=result.error.message;return;}
+
+ msg.textContent="Event saved successfully!";
+ resetForm();
+ loadEvents();
+}
+
+function resetForm(){
+ editingId=null;
+ document.getElementById("eventTitle").value="";
+ document.getElementById("eventDescription").value="";
+ document.getElementById("eventDate").value="";
+ document.getElementById("eventTime").value="";
+ document.getElementById("eventLocation").value="";
+ document.getElementById("formTitle").textContent="➕ Add New Event";
+ document.getElementById("cancelEdit").classList.add("hidden");
+}
+
+async function editEvent(id){
+ const {data,error}=await db.from("events").select("*").eq("id",id).single();
+ if(error){alert(error.message);return;}
+
+ editingId=id;
+ document.getElementById("eventTitle").value=data.title || "";
+ document.getElementById("eventDescription").value=data.description || "";
+ document.getElementById("eventDate").value=data.event_date || "";
+ document.getElementById("eventTime").value=data.event_time || "";
+ document.getElementById("eventLocation").value=data.location || "";
+ document.getElementById("formTitle").textContent="✏️ Edit Event";
+ document.getElementById("cancelEdit").classList.remove("hidden");
+ document.getElementById("adminBox").scrollIntoView({behavior:"smooth"});
+}
+
+async function deleteEvent(id){
+ if(!confirm("Kya aap ye event delete karna chahte hain?"))return;
+ const {error}=await db.from("events").delete().eq("id",id);
+ if(error){alert(error.message);return;}
+ loadEvents();
+}
+
+async function loadEvents(){
+ const list=document.getElementById("eventList");
+ list.textContent="Loading events...";
+
+ const {data,error}=await db.from("events")
+  .select("*").order("event_date",{ascending:true,nullsFirst:false});
+
+ if(error){list.textContent=error.message;return;}
+ if(!data.length){list.textContent="Abhi koi event add nahi hua hai.";return;}
+
+ list.innerHTML="";
+ const isAdmin=!document.getElementById("adminBox").classList.contains("hidden");
+
+ data.forEach(item=>{
+  const card=document.createElement("div");
+  card.className="card";
+
+  const title=document.createElement("h3");
+  title.textContent="🎉 "+item.title;
+  card.append(title);
+
+  if(item.description){
+   const desc=document.createElement("p");
+   desc.textContent=item.description;
+   card.append(desc);
+  }
+
+  const details=document.createElement("p");
+  details.className="small";
+  details.textContent=
+   "📅 "+(item.event_date || "Date not announced")+
+   " | 🕒 "+(item.event_time || "Time not announced")+
+   " | 📍 "+(item.location || "Location not announced");
+  card.append(details);
+
+  if(isAdmin){
+   const edit=document.createElement("button");
+   edit.className="edit";
+   edit.textContent="Edit Event";
+   edit.onclick=()=>editEvent(item.id);
+   card.append(edit);
+
+   const del=document.createElement("button");
+   del.className="delete";
+   del.textContent="Delete Event";
+   del.onclick=()=>deleteEvent(item.id);
+   card.append(del);
+  }
+
+  list.append(card);
+ });
+}
+
+async function logout(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(session)setTimeout(checkMember,0);
+});
+
+checkMember();
+</script>
+</body>
+</html>

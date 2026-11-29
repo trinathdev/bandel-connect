@@ -4,112 +4,107 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BANDEL CONNECT - Apna Gaon, Apne Log</title>
+<title>Bandel Connect</title>
+
+<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 
 <style>
 *{box-sizing:border-box}
-
 body{
   margin:0;
   font-family:Arial,sans-serif;
-  background:#ffffff;
-  color:#14532d;
+  background:#fff;
+  color:#174d32;
 }
-
 header{
   background:#14532d;
   color:white;
+  padding:22px 12px;
   text-align:center;
-  padding:30px 15px;
 }
-
-header h1{
-  margin:0;
-  font-size:30px;
+header h1{margin:0;font-size:27px}
+header p{margin:10px 0 0}
+#bandelLanguage{
+  padding:10px;
+  border:1px solid #a7d9b5;
+  border-radius:8px;
+  margin-top:14px;
+  font-size:15px;
 }
-
-header p{
-  margin:10px 0 0;
+.welcome{text-align:center;padding:25px 12px}
+.welcome h2{font-size:27px;margin-bottom:10px}
+.actions{
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  padding:10px 15px 25px;
 }
-
-.auth{
-  margin-top:20px;
-}
-
-.auth a{
-  display:inline-block;
-  background:white;
-  color:#14532d;
-  padding:11px 22px;
-  margin:5px;
-  border-radius:7px;
+.actions a{
+  background:#198754;
+  color:white;
   text-decoration:none;
+  padding:14px 28px;
+  border-radius:8px;
   font-weight:bold;
 }
-
-.container{
-  max-width:950px;
-  margin:auto;
-  padding:18px;
-}
-
-h2{
+.section-title{
+  text-align:center;
   color:#14532d;
-  text-align:center;
+  margin:20px 10px;
 }
-
-.news{
-  border:1px solid #b7e4c7;
-  background:#f5fff5;
+.news-section{
+  padding:5px 12px 20px;
+  max-width:850px;
+  margin:auto;
+}
+.news-card{
+  border:1px solid #b7dfc5;
   border-radius:12px;
-  padding:20px;
-  margin:20px 0;
-  text-align:center;
+  padding:16px;
+  margin-bottom:13px;
+  background:#fff;
 }
-
-.news a{
-  color:#16803d;
-  font-weight:bold;
+.news-card h3{margin:0 0 10px;color:#14532d}
+.news-card p{line-height:1.6;white-space:pre-wrap;margin:8px 0}
+.news-card img{
+  width:100%;
+  max-height:300px;
+  object-fit:cover;
+  border-radius:8px;
+  margin-top:8px;
 }
-
+.news-status{text-align:center;padding:16px;color:#55745e}
 .grid{
   display:grid;
   grid-template-columns:repeat(2,1fr);
   gap:13px;
-  margin-top:20px;
+  padding:12px;
 }
-
 .item{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  min-height:85px;
-  padding:15px 8px;
-  background:#f0fff4;
-  border:1px solid #a7d9b5;
+  display:block;
+  border:1px solid #b7dfc5;
   border-radius:12px;
+  padding:25px 8px;
+  text-align:center;
   color:#14532d;
-  text-decoration:none;
+  background:white;
   font-size:17px;
   font-weight:bold;
-  text-align:center;
+  text-decoration:none;
 }
-
-.item:hover{
-  background:#d9fbe5;
+.item span{
+  display:block;
+  font-size:32px;
+  margin-bottom:10px;
 }
-
 footer{
   text-align:center;
   padding:25px;
   color:#47745a;
-  font-size:14px;
+  font-size:13px;
 }
-
 @media(min-width:650px){
-  .grid{
-    grid-template-columns:repeat(3,1fr);
-  }
+  .grid{grid-template-columns:repeat(3,1fr);max-width:900px;margin:auto}
 }
 </style>
 </head>
@@ -118,53 +113,171 @@ footer{
 
 <header>
   <h1>🌿 BANDEL CONNECT</h1>
-  <p>Apna gaon, apne log, apni community.</p>
-  <h2 style="color:white">Welcome to Bandel</h2>
-
-  <div class="auth">
-    <a href="register.html">Register</a>
-    <a href="login.html">Login</a>
-  </div>
+  <p data-translate="tagline">Apna gaon, apne log, apni community.</p>
 </header>
 
-<div class="container">
+<section class="welcome">
+  <h2 data-translate="welcome">Welcome to Bandel</h2>
+  <p>Connect with your village and your people.</p>
+</section>
 
-  <section class="news">
-    <h2>📰 Gaon Ki Latest News</h2>
-    <p>Gaon ki latest news yahan dekhein.</p>
-    <a href="news.html">View Village News</a>
-  </section>
-
-  <h2>🌿 Explore Bandel</h2>
-
-  <div class="grid">
-
-    <a class="item" href="news.html">📰 News</a>
-
-    <a class="item" href="photos.html">📸 Photos</a>
-
-    <a class="item" href="videos.html">🎥 Videos</a>
-
-    <a class="item" href="events.html">🎉 Events</a>
-
-    <a class="item" href="jobs.html">💼 Village Jobs</a>
-
-    <a class="item" href="chat.html">💬 Chat</a>
-
-    <a class="item" href="buy-sell.html">🛒 Buy & Sell</a>
-
-    <a class="item" href="profile.html">👤 My Profile</a>
-
-    <a class="item" href="login.html">🌐 English & Odia</a>
-
-  </div>
-
+<div class="actions">
+  <a href="register.html" data-translate="register">Register</a>
+  <a href="login.html" data-translate="login">Login</a>
 </div>
 
+<h2 class="section-title" data-translate="latestNews">
+  📰 Gaon Ki Latest News
+</h2>
+
+<section class="news-section">
+  <div id="newsList" class="news-status">News loading...</div>
+</section>
+
+<h2 class="section-title" data-translate="explore">
+  🌿 Explore Bandel
+</h2>
+
+<main class="grid">
+
+  <a class="item" href="news.html">
+    <span>📰</span>
+    <span data-translate="news">News</span>
+  </a>
+
+  <a class="item" href="photos.html">
+    <span>📸</span>
+    <span data-translate="photos">Photos</span>
+  </a>
+
+  <a class="item" href="videos.html">
+    <span>🎥</span>
+    <span data-translate="videos">Videos</span>
+  </a>
+
+  <a class="item" href="events.html">
+    <span>🎉</span>
+    <span data-translate="events">Events</span>
+  </a>
+
+  <a class="item" href="jobs.html">
+    <span>💼</span>
+    <span data-translate="jobs">Village Jobs</span>
+  </a>
+
+  <a class="item" href="chat.html">
+    <span>💬</span>
+    <span data-translate="chat">Chat</span>
+  </a>
+
+  <a class="item" href="buy-sell.html">
+    <span>🛒</span>
+    <span data-translate="buySell">Buy & Sell</span>
+  </a>
+
+  <a class="item" href="profile.html">
+    <span>👤</span>
+    <span data-translate="profile">My Profile</span>
+  </a>
+
+</main>
+
 <footer>
-  © 2026 BANDEL CONNECT
-  <p>Apna Gaon, Apni Pehchaan ❤️</p>
+  © 2026 Bandel Connect
+  <p>Made with ❤️ for Bandel</p>
 </footer>
+
+<script>
+const SUPABASE_URL = "https://khehpylzvawykhqypuhe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function safeText(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+function safeImageUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:"
+      ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+async function loadNews() {
+  const box = document.getElementById("newsList");
+
+  const { data: { user }, error: authError } = await db.auth.getUser();
+
+  if (authError || !user) {
+    box.textContent = "Gaon ki News dekhne ke liye pehle Login karein.";
+    return;
+  }
+
+  const { data: profile, error: profileError } = await db
+    .from("profiles")
+    .select("village, account_status")
+    .eq("id", user.id)
+    .single();
+
+  if (
+    profileError ||
+    !profile ||
+    profile.village !== "Bandel" ||
+    profile.account_status !== "approved"
+  ) {
+    box.textContent = "News sirf approved Bandel members ke liye hai.";
+    return;
+  }
+
+  const { data, error } = await db
+    .from("news")
+    .select("id,title,content,image_url,created_at")
+    .order("created_at", { ascending: false })
+    .limit(10);
+
+  if (error) {
+    box.textContent = "News load nahi hui. Please baad mein try karein.";
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    box.textContent = "Abhi koi Gaon ki News publish nahi hui hai.";
+    return;
+  }
+
+  box.className = "";
+
+  box.innerHTML = data.map(item => {
+    const image = safeImageUrl(item.image_url);
+    const date = item.created_at
+      ? new Date(item.created_at).toLocaleDateString("en-IN")
+      : "";
+
+    return `
+      <article class="news-card">
+        <h3>${safeText(item.title)}</h3>
+        <div class="news-date">${safeText(date)}</div>
+        <p>${safeText(item.content)}</p>
+        ${image ? `<img src="${safeText(image)}" alt="Village news photo" loading="lazy">` : ""}
+      </article>
+    `;
+  }).join("");
+}
+
+loadNews();
+</script>
+
+<!-- Language selector: login ke bina kaam karega -->
+<script src="language.js"></script>
 
 </body>
 </html>

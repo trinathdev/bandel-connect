@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bandel Connect - Village Jobs</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{margin:0;font-family:Arial;background:#f5fff5;color:#164b2b}
+header{background:#14532d;color:white;padding:20px;text-align:center}
+.container{max-width:750px;margin:20px auto;padding:15px}
+.card{background:white;padding:18px;margin:15px 0;border:1px solid #b7e4c7;border-radius:12px}
+input,select,textarea{width:100%;padding:12px;margin:8px 0;box-sizing:border-box;border:1px solid #a3c9ad;border-radius:7px}
+button{background:#16803d;color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer;margin:5px}
+.danger{background:#b91c1c}
+.job{border-bottom:1px solid #ddd;padding:12px 0}
+.small{color:#666;font-size:13px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<header>
+<h2>🌿 BANDEL CONNECT</h2>
+<h3>💼 Village Jobs</h3>
+<p>Local Work & Labour Jobs</p>
+</header>
+
+<div class="container">
+
+<div class="card" id="loginBox">
+<h3>Member Login</h3>
+<p class="small">Approved Bandel members apne registered email se login karein.</p>
+<input type="email" id="email" placeholder="Registered Email Address">
+<button onclick="sendLogin()">Send Login Link</button>
+<p id="loginMsg"></p>
+</div>
+
+<div id="mainBox" class="hidden">
+
+<div class="card">
+<p id="welcome"></p>
+<button onclick="logout()">Logout</button>
+</div>
+
+<div class="card hidden" id="postBox">
+<h3>➕ Post a Village Job</h3>
+
+<form id="jobForm">
+<input id="title" placeholder="Job Title" required>
+
+<select id="category" required>
+<option value="">Select Job Category</option>
+<option value="Labour Jobs">Labour Jobs</option>
+<option value="Local Work">Local Work</option>
+</select>
+
+<input id="salary" placeholder="Salary (e.g. ₹500 per day)" required>
+<input id="location" placeholder="Job Location" required>
+<input id="contact" placeholder="Contact Number" required>
+<textarea id="description" placeholder="Job Description (optional)"></textarea>
+
+<button type="submit">Submit Job for Approval</button>
+</form>
+<p id="postMsg"></p>
+</div>
+
+<div class="card">
+<h3>💼 Available Village Jobs</h3>
+<div id="jobsList">Loading jobs...</div>
+</div>
+
+<div class="card hidden" id="adminBox">
+<h3>🛡️ Admin Job Approval</h3>
+<div id="pendingList">Loading...</div>
+</div>
+
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://khehpylzvawykhqypuhe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+
+const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+
+async function sendLogin(){
+  const email = document.getElementById("email").value.trim();
+  if(!email){alert("Email enter karein");return;}
+
+  const {error} = await client.auth.signInWithOtp({
+    email,
+    options:{emailRedirectTo:window.location.href}
+  });
+
+  document.getElementById("loginMsg").textContent =
+    error ? error.message : "Login link aapke email par bhej diya gaya hai.";
+}
+
+async function logout(){
+  await client.auth.signOut();
+  location.reload();
+}
+
+async function startPage(){
+  const {data:{session}} = await client.auth.getSession();
+
+  if(!session){
+    document.getElementById("loginBox").classList.remove("hidden");
+    return;
+  }
+
+  currentUser = session.user;
+
+  const {data:profile,error} = await client
+    .from("profiles")
+    .select("*")
+    .eq("id",currentUser.id)
+    .single();
+
+  if(error || !profile){
+    alert("Profile nahi mila. Admin se contact karein.");
+    return;
+  }
+
+  if(profile.village !== "Bandel" || profile.account_status !== "approved"){
+    alert("Sirf approved Bandel members ko access hai.");
+    await client.auth.signOut();
+    return;
+  }
+
+  currentProfile = profile;
+
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("mainBox").classList.remove("hidden");
+  document.getElementById("welcome").textContent =
+    "Welcome, " + profile.full_name;
+
+  document.getElementById("postBox").classList.remove("hidden");
+
+  if(profile.role === "admin" || profile.role === "sub_admin"){
+    document.getElementById("adminBox").classList.remove("hidden");
+  }
+
+  await loadJobs();
+
+  if(profile.role === "admin" || profile.role === "sub_admin"){
+    await loadPendingJobs();
+  }
+}
+
+async function loadJobs(){
+  const box = document.getElementById("jobsList");
+  box.textContent = "Loading jobs...";
+
+  const {data,error} = await client
+    .from("village_jobs")
+    .select("*")
+    .eq("approval_status","approved")
+    .order("created_at",{ascending:false});
+
+  if(error){box.textContent=error.message;return;}
+  if(!data.length){box.textContent="Abhi koi approved job available nahi hai.";return;}
+
+  box.innerHTML = "";
+
+  data.forEach(job=>{
+    const div=document.createElement("div");
+    div.className="job";
+
+    const heading=document.createElement("h3");
+    heading.textContent=job.title;
+
+    const details=document.createElement("p");
+    details.textContent=job.category+" | "+job.salary+" | "+job.location;
+
+    const description=document.createElement("p");
+    description.textContent=job.description || "";
+
+    const contact=document.createElement("p");
+    contact.textContent="Contact: "+job.contact_number;
+
+    div.append(heading,details,description,contact);
+    box.appendChild(div);
+  });
+}
+
+document.getElementById("jobForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+
+  const button=this.querySelector("button[type=submit]");
+  button.disabled=true;
+
+  const {error}=await client.from("village_jobs").insert({
+    title:document.getElementById("title").value.trim(),
+    category:document.getElementById("category").value,
+    salary:document.getElementById("salary").value.trim(),
+    location:document.getElementById("location").value.trim(),
+    contact_number:document.getElementById("contact").value.trim(),
+    description:document.getElementById("description").value.trim(),
+    posted_by:currentUser.id,
+    approval_status:"pending"
+  });
+
+  button.disabled=false;
+
+  document.getElementById("postMsg").textContent =
+    error ? "Error: "+error.message : "Job submitted! Admin approval ke baad dikhegi.";
+
+  if(!error)this.reset();
+});
+
+async function loadPendingJobs(){
+  const box=document.getElementById("pendingList");
+  box.textContent="Loading...";
+
+  const {data,error}=await client
+    .from("village_jobs")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){box.textContent=error.message;return;}
+  if(!data.length){box.textContent="Abhi koi job post nahi hui.";return;}
+
+  box.innerHTML="";
+
+  data.forEach(job=>{
+    const div=document.createElement("div");
+    div.className="job";
+
+    const title=document.createElement("h3");
+    title.textContent=job.title;
+
+    const details=document.createElement("p");
+    details.textContent=job.category+" | "+job.salary+" | "+job.location;
+
+    const contact=document.createElement("p");
+    contact.textContent="Contact: "+job.contact_number;
+
+    const status=document.createElement("p");
+    status.textContent="Status: "+job.approval_status;
+
+    div.append(title,details,contact,status);
+
+    if(job.approval_status !== "approved"){
+      const approve=document.createElement("button");
+      approve.textContent="Approve";
+      approve.onclick=()=>updateJob(job.id,"approved");
+
+      const reject=document.createElement("button");
+      reject.textContent="Reject";
+      reject.className="danger";
+      reject.onclick=()=>updateJob(job.id,"rejected");
+
+      div.append(approve,reject);
+    }
+
+    box.appendChild(div);
+  });
+}
+
+async function updateJob(id,status){
+  const {error}=await client
+    .from("village_jobs")
+    .update({approval_status:status})
+    .eq("id",id);
+
+  if(error){alert(error.message);return;}
+
+  alert("Job status updated!");
+  await loadJobs();
+  await loadPendingJobs();
+}
+
+client.auth.onAuthStateChange((event,session)=>{
+  if(event === "SIGNED_OUT"){
+    location.reload();
+  }
+});
+
+startPage();
+</script>
+</body>
+</html>

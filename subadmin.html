@@ -1,0 +1,197 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>Bandel Connect - Sub Admin</title>  
+<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>  
+<style>  
+*{box-sizing:border-box}  
+body{margin:0;background:#f5faf5;color:#164b2b;font-family:Arial,sans-serif}  
+header{background:#075b2c;color:white;text-align:center;padding:20px}  
+main{max-width:850px;margin:20px auto;padding:15px}  
+.card{background:white;border:1px solid #c7e5ce;border-radius:12px;padding:18px;margin-bottom:18px}  
+h2{color:#075b2c}  
+input{width:100%;padding:13px;border:1px solid #a9d4b3;border-radius:7px;margin:8px 0 12px}  
+button{background:#16833e;color:white;border:0;border-radius:7px;padding:11px 15px;margin:5px;cursor:pointer}  
+button:hover{background:#075b2c}  
+.reject{background:#b83232}  
+.member{padding:12px 4px;border-bottom:1px solid #e1eee4;line-height:1.7}  
+.small{font-size:13px;color:#55745e}  
+#message{display:none;background:#e5f5e8;padding:12px;border-radius:7px;margin:12px 0}  
+.hidden{display:none}  
+</style>  
+</head>  
+<body>  <header>  
+<h1>🛡️ BANDEL CONNECT</h1>  
+<h3>Sub Admin Dashboard</h3>  
+</header>  <main>  
+<div id="message"></div>  <section id="loginBox" class="card">  
+<h2>Sub Admin Login</h2>  
+<p>Apna registered Sub Admin email enter karein.</p>  
+<input type="email" id="email" placeholder="Sub Admin email">  
+<button id="sendLink">Send Login Link</button>  
+<p class="small">Login link aapke registered email par aayega.</p>  
+</section>  <section id="dashboard" class="hidden">  
+<div class="card">  
+<h2>Welcome, Sub Admin 👋</h2>  
+<p>Logged in as: <strong id="adminName"></strong></p>  
+<button id="logout">Logout</button>  
+</div>  <div class="card">  
+<h2>⏳ Pending Member Requests</h2>  
+<div id="pendingList">Loading...</div>  
+</div>  <div class="card">  
+<h2>👥 Approved Members</h2>  
+<div id="approvedList">Loading...</div>  
+</div>  
+</section>  
+</main>  <script>  
+const SUPABASE_URL = "https://khehpylzvawykhqypuhe.supabase.co";  
+const SUPABASE_KEY = "sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";  
+  
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);  
+const $ = id => document.getElementById(id);  
+  
+function message(text) {  
+  $("message").textContent = text;  
+  $("message").style.display = "block";  
+}  
+  
+function escapeHTML(value) {  
+  return String(value ?? "").replace(/[&<>"']/g, c => ({  
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",  
+    '"':"&quot;", "'":"&#39;"  
+  })[c]);  
+}  
+  
+$("sendLink").addEventListener("click", async () => {  
+  const email = $("email").value.trim();  
+  if (!email) return message("Please enter your email.");  
+  
+  $("sendLink").disabled = true;  
+  
+  const { error } = await db.auth.signInWithOtp({  
+    email,  
+    options: {  
+      shouldCreateUser: false,  
+      emailRedirectTo: window.location.href.split("?")[0]  
+    }  
+  });  
+  
+  $("sendLink").disabled = false;  
+  
+  if (error) message(error.message);  
+  else message("Login link bhej diya gaya hai. Apna email check karein.");  
+});  
+  
+$("logout").addEventListener("click", async () => {  
+  await db.auth.signOut();  
+  location.reload();  
+});  
+  
+async function loadDashboard() {  
+  const { data: { user }, error: userError } = await db.auth.getUser();  
+  
+  if (userError || !user) {  
+    $("loginBox").classList.remove("hidden");  
+    $("dashboard").classList.add("hidden");  
+    return;  
+  }  
+  
+  const { data: me, error } = await db  
+    .from("profiles")  
+    .select("*")  
+    .eq("id", user.id)  
+    .single();  
+  
+  if (error || !me ||  
+      me.role !== "sub_admin" ||  
+      me.account_status !== "approved" ||  
+      me.village !== "Bandel") {  
+    $("loginBox").classList.add("hidden");  
+    $("dashboard").classList.add("hidden");  
+    message("Access denied. Sirf approved Sub Admin yahan login kar sakta hai.");  
+    return;  
+  }  
+  
+  $("loginBox").classList.add("hidden");  
+  $("dashboard").classList.remove("hidden");  
+  $("adminName").textContent = me.full_name || user.email;  
+  
+  await loadMembers();  
+}  
+  
+async function loadMembers() {  
+  const { data, error } = await db  
+    .from("profiles")  
+    .select("*")  
+    .eq("village", "Bandel")  
+    .order("created_at", { ascending: true });  
+  
+  if (error) {  
+    message("Members load nahi hue: " + error.message);  
+    return;  
+  }  
+  
+  const pending = data.filter(x =>  
+    x.role === "user" && x.account_status === "pending"  
+  );  
+  
+  const approved = data.filter(x =>  
+    x.role === "user" && x.account_status === "approved"  
+  );  
+  
+  $("pendingList").innerHTML = pending.length  
+    ? pending.map(x => `  
+      <div class="member">  
+        <strong>${escapeHTML(x.full_name)}</strong><br>  
+        Village: ${escapeHTML(x.village)} |  
+        Language: ${escapeHTML(x.language)}  
+        <br>  
+        <button onclick="updateMember('${x.id}','approved')">Approve</button>  
+        <button class="reject" onclick="updateMember('${x.id}','rejected')">Reject</button>  
+      </div>  
+    `).join("")  
+    : "No pending requests.";  
+  
+  $("approvedList").innerHTML = approved.length  
+    ? approved.map(x => `  
+      <div class="member">  
+        <strong>${escapeHTML(x.full_name)}</strong><br>  
+        ${escapeHTML(x.village)} |  
+        ${escapeHTML(x.language)}  
+      </div>  
+    `).join("")  
+    : "No approved members yet.";  
+}  
+  
+window.updateMember = async (id, status) => {  
+  const action = status === "approved" ? "Approve" : "Reject";  
+  if (!confirm("Kya aap is member ko " + action + " karna chahte hain?")) return;  
+  
+  const { data, error } = await db  
+    .from("profiles")  
+    .update({ account_status: status })  
+    .eq("id", id)  
+    .eq("role", "user")  
+    .eq("village", "Bandel")  
+    .eq("account_status", "pending")  
+    .select("id");  
+  
+  if (error) return message(error.message);  
+  if (!data || data.length === 0)  
+    return message("Update nahi hua. Permission ya member status check karein.");  
+  
+  message(status === "approved"  
+    ? "Member approved successfully."  
+    : "Member rejected successfully.");  
+  
+  await loadMembers();  
+};  
+  
+loadDashboard();  
+  
+db.auth.onAuthStateChange(() => {  
+  setTimeout(loadDashboard, 300);  
+});  
+</script>  </body>  
+</html>  

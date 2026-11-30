@@ -2,249 +2,107 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bandel Connect - Email OTP Login</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style>
-* { box-sizing: border-box; }
-
-body {
-  font-family: Arial, sans-serif;
-  background: white;
-  color: #14532d;
-  margin: 0;
-  padding: 20px;
-}
-
-.container {
-  max-width: 430px;
-  margin: 35px auto;
-  padding: 22px;
-  border: 1px solid #b7dfc5;
-  border-radius: 14px;
-}
-
-header {
-  text-align: center;
-  background: #14532d;
-  color: white;
-  padding: 15px;
-  border-radius: 10px;
-}
-
-input, button {
-  width: 100%;
-  padding: 14px;
-  margin: 10px 0;
-  border: 1px solid #b7dfc5;
-  border-radius: 8px;
-  font-size: 16px;
-}
-
-button {
-  background: #198754;
-  color: white;
-  border: 0;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-label { font-weight: bold; }
-
-#status {
-  font-weight: bold;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
-}
-
-a { color: #198754; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bandel Connect - Login</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body{font-family:Arial,sans-serif;background:#f5faf5;color:#174d2b;margin:0;padding:20px}
+    .card{max-width:440px;margin:35px auto;background:white;padding:24px;border:1px solid #cde5d1;border-radius:14px}
+    h2{color:#176b35;text-align:center}
+    input,button{box-sizing:border-box;width:100%;padding:13px;margin:10px 0;border-radius:8px;font-size:16px}
+    input{border:1px solid #b9d9c0}
+    button{background:#198754;color:white;border:0;font-weight:bold}
+    #message{white-space:pre-wrap;line-height:1.5;margin-top:15px}
+    a{color:#176b35}
+  </style>
 </head>
-
 <body>
+<div class="card">
+  <h2>🌿 BANDEL CONNECT</h2>
+  <p style="text-align:center">Apna gaon, apne log, apni community.</p>
+  <h3>Member Login</h3>
+  <p>Login with your registered email and password.</p>
 
-<div class="container">
+  <form id="loginForm">
+    <input id="email" type="email" placeholder="Registered Email" required>
+    <input id="password" type="password" placeholder="Password" required>
+    <button id="submitBtn" type="submit">Login</button>
+  </form>
 
-<header>
-<h2>🌿 BANDEL CONNECT</h2>
-<p>Welcome Back!</p>
-</header>
-
-<h2>Login with Email OTP</h2>
-<p>Enter your registered email. We will send a 6-digit OTP.</p>
-
-<label>Email Address</label>
-<input
-  id="email"
-  type="email"
-  autocomplete="email"
-  placeholder="Enter registered email"
-  required
->
-
-<button id="sendOtp">Send 6-Digit OTP</button>
-
-<label>Enter 6-Digit OTP</label>
-<input
-  id="otp"
-  type="text"
-  inputmode="numeric"
-  autocomplete="one-time-code"
-  maxlength="6"
-  placeholder="Enter 6-digit OTP"
->
-
-<button id="verifyOtp">Verify & Login</button>
-
-<p id="status"></p>
-
-<p>New to Bandel Connect?</p>
-<a href="register.html">Create Account</a>
-
-<br><br>
-<a href="index.html">Back to Home</a>
-
+  <div id="message"></div>
+  <p>New member? <a href="register.html">Create Account</a></p>
+  <p><a href="index.html">Back to Home</a></p>
 </div>
 
 <script>
-const SUPABASE_URL =
-"https://khehpylzvawykhqypuhe.supabase.co";
+const SUPABASE_URL = "https://khehpylzvawykhqypuhe.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const SUPABASE_KEY =
-"sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const submitBtn = document.getElementById("submitBtn");
 
-const db = supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+form.addEventListener("submit", async function(e) {
+  e.preventDefault();
+  message.textContent = "";
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Checking...";
 
-const emailInput = document.getElementById("email");
-const otpInput = document.getElementById("otp");
-const sendButton = document.getElementById("sendOtp");
-const verifyButton = document.getElementById("verifyOtp");
-const statusBox = document.getElementById("status");
-
-function message(text) {
-  statusBox.textContent = text;
-}
-
-otpInput.addEventListener("input", () => {
-  otpInput.value = otpInput.value.replace(/\D/g, "").slice(0, 6);
-});
-
-sendButton.addEventListener("click", async () => {
-  const email = emailInput.value.trim().toLowerCase();
-
-  if (!email || !emailInput.checkValidity()) {
-    message("Please enter a valid registered email.");
-    return;
-  }
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const password = document.getElementById("password").value;
 
   try {
-    sendButton.disabled = true;
-    message("Sending 6-digit OTP to your email...");
-
-    const { error } = await db.auth.signInWithOtp({
-      email: email,
-      options: {
-        shouldCreateUser: false
-      }
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
     });
 
     if (error) throw error;
 
-    message("OTP sent! Check your email inbox and spam folder.");
-
-    otpInput.focus();
-
-  } catch (error) {
-    message("Login error: " + error.message);
-  } finally {
-    sendButton.disabled = false;
-  }
-});
-
-verifyButton.addEventListener("click", async () => {
-  const email = emailInput.value.trim().toLowerCase();
-  const token = otpInput.value.trim();
-
-  if (!email || !emailInput.checkValidity()) {
-    message("Please enter your registered email.");
-    return;
-  }
-
-  if (!/^\d{6}$/.test(token)) {
-    message("Please enter the correct 6-digit OTP.");
-    return;
-  }
-
-  try {
-    verifyButton.disabled = true;
-    message("Verifying OTP...");
-
-    const { data, error } = await db.auth.verifyOtp({
-      email: email,
-      token: token,
-      type: "email"
-    });
-
-    if (error) throw error;
-
-    if (!data.user) {
-      throw new Error("User verification failed.");
-    }
+    const user = data.user;
 
     const { data: profile, error: profileError } = await db
       .from("profiles")
-      .select("account_status, role, village")
-      .eq("id", data.user.id)
+      .select("full_name, village, account_status, role")
+      .eq("id", user.id)
       .maybeSingle();
 
     if (profileError) throw profileError;
 
     if (!profile) {
       await db.auth.signOut();
-      message("Profile not found. Please contact Admin.");
-      return;
+      throw new Error("Your member profile was not found. Please contact the Admin.");
     }
 
     if (profile.village !== "Bandel") {
       await db.auth.signOut();
-      message("Only approved Bandel village members can login.");
-      return;
-    }
-
-    if (profile.account_status === "pending") {
-      await db.auth.signOut();
-      message("Your account is waiting for Bandel Admin approval.");
-      return;
+      throw new Error("Only Bandel village residents can access this website.");
     }
 
     if (profile.account_status !== "approved") {
       await db.auth.signOut();
-      message("Your account is not approved. Please contact Admin.");
-      return;
+      throw new Error("Your account is pending Admin approval. Please try again after approval.");
     }
 
-    message("Login successful! Opening Bandel Connect...");
+    message.style.color = "green";
+    message.textContent = "Login successful! Welcome, " + (profile.full_name || "Member");
 
-    window.location.href = "index.html";
+    if (profile.role === "admin" || profile.role === "sub_admin") {
+      window.location.href = "admin.html";
+    } else {
+      window.location.href = "index.html";
+    }
 
   } catch (error) {
-    message("Login error: " + error.message);
+    message.style.color = "red";
+    message.textContent = "Login error: " + error.message;
   } finally {
-    verifyButton.disabled = false;
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Login";
   }
 });
 </script>
-
 </body>
 </html>

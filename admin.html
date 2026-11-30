@@ -31,10 +31,11 @@ button:disabled{opacity:.6}
 <div class="container">
 
 <div class="panel" id="loginBox">
-<h3>Admin Login</h3>
-<p>Apne registered admin email par login link mangwayein.</p>
+<h3>Main Admin Login</h3>
+<p>Apne registered admin email aur password se login karein.</p>
 <input type="email" id="email" placeholder="Admin email address">
-<button id="loginBtn" onclick="sendLoginLink()">Send Login Link</button>
+<input type="password" id="password" placeholder="Admin password">
+<button id="loginBtn" onclick="adminLogin()">Login</button>
 <p id="loginMessage"></p>
 </div>
 
@@ -43,7 +44,9 @@ button:disabled{opacity:.6}
 <p id="adminName"></p>
 <button class="logout" onclick="logout()">Logout</button>
 
-<div class="notice">Bandel members ki registration requests yahan manage karein.</div>
+<div class="notice">
+Bandel members ki registration requests yahan manage karein.
+</div>
 
 <div class="panel">
 <h3>⏳ Pending Member Requests</h3>
@@ -80,36 +83,35 @@ const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
 const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const redirectUrl=window.location.origin+window.location.pathname;
 
 function showMessage(t){
  document.getElementById("message").textContent=t;
 }
 
-async function sendLoginLink(){
- const email=document.getElementById("email").value.trim();
+async function adminLogin(){
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ const password=document.getElementById("password").value;
  const msg=document.getElementById("loginMessage");
  const btn=document.getElementById("loginBtn");
 
- if(!email){msg.textContent="Admin email enter karein.";return;}
+ if(!email||!password){
+  msg.textContent="Email aur password dono enter karein.";
+  return;
+ }
 
  btn.disabled=true;
- msg.textContent="Login link bheja ja raha hai...";
+ btn.textContent="Checking...";
+ msg.textContent="Please wait...";
 
  try{
-  const {error}=await db.auth.signInWithOtp({
-   email:email,
-   options:{
-    shouldCreateUser:false,
-    emailRedirectTo:redirectUrl
-   }
-  });
-  if(error) throw error;
-  msg.textContent="Login link email par bhej diya gaya hai. Inbox aur Spam check karein.";
+  const {error}=await db.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  await checkAdmin();
  }catch(e){
-  msg.textContent="Error: "+e.message;
+  msg.textContent="Login error: "+e.message;
  }finally{
   btn.disabled=false;
+  btn.textContent="Login";
  }
 }
 
@@ -130,13 +132,15 @@ async function checkAdmin(){
   await db.auth.signOut();
   document.getElementById("loginBox").classList.remove("hidden");
   document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("loginMessage").textContent="Access denied. Approved Main Admin account required.";
+  document.getElementById("loginMessage").textContent=
+   "Access denied. Approved Main Admin account required.";
   return;
  }
 
  document.getElementById("loginBox").classList.add("hidden");
  document.getElementById("dashboard").classList.remove("hidden");
  document.getElementById("adminName").textContent="Logged in as: "+p.full_name;
+
  await loadUsers();
 }
 
@@ -145,78 +149,154 @@ async function loadUsers(){
  const approved=document.getElementById("approvedUsers");
  const subs=document.getElementById("subAdminUsers");
 
+ pending.textContent="Loading...";
+ approved.textContent="Loading...";
+ subs.textContent="Loading...";
+
  const {data:users,error}=await db.from("profiles")
   .select("id,full_name,village,language,account_status,role,created_at")
   .order("created_at",{ascending:false});
 
- if(error){pending.textContent=error.message;return;}
+ if(error){
+  pending.textContent="Error: "+error.message;
+  return;
+ }
 
  const list=users||[];
- const pendingList=list.filter(u=>u.village==="Bandel"&&u.role==="user"&&u.account_status==="pending");
- const approvedList=list.filter(u=>u.village==="Bandel"&&u.role==="user"&&u.account_status==="approved");
- const subList=list.filter(u=>u.village==="Bandel"&&u.role==="sub_admin"&&u.account_status==="approved");
+
+ const pendingList=list.filter(u=>
+  u.village==="Bandel"&&u.role==="user"&&u.account_status==="pending"
+ );
+
+ const approvedList=list.filter(u=>
+  u.village==="Bandel"&&u.role==="user"&&u.account_status==="approved"
+ );
+
+ const subList=list.filter(u=>
+  u.village==="Bandel"&&u.role==="sub_admin"&&u.account_status==="approved"
+ );
 
  pending.replaceChildren();
  approved.replaceChildren();
  subs.replaceChildren();
 
- if(!pendingList.length) pending.textContent="No pending requests.";
+ if(!pendingList.length)pending.textContent="No pending requests.";
+
  pendingList.forEach(u=>{
   const c=makeCard(u);
-  const a=makeButton("Approve",()=>updateStatus(u.id,"approved"));
-  const r=makeButton("Reject",()=>updateStatus(u.id,"rejected"),"reject");
-  c.append(a,r);pending.append(c);
+  c.append(
+   makeButton("Approve",()=>updateStatus(u.id,"approved")),
+   makeButton("Reject",()=>updateStatus(u.id,"rejected"),"reject")
+  );
+  pending.append(c);
  });
 
- if(!approvedList.length) approved.textContent="No approved members.";
+ if(!approvedList.length)approved.textContent="No approved members.";
+
  approvedList.forEach(u=>{
   const c=makeCard(u);
+
   if(!subList.length){
    c.append(makeButton("Make Sub Admin",()=>makeSubAdmin(u.id)));
   }
+
   approved.append(c);
  });
 
- if(!subList.length) subs.textContent="Abhi koi Sub Admin appointed nahi hai.";
+ if(!subList.length){
+  subs.textContent="Abhi koi Sub Admin appointed nahi hai.";
+ }
+
  subList.forEach(u=>{
   const c=makeCard(u);
-  c.append(makeButton("Remove Sub Admin",()=>removeSubAdmin(u.id),"remove"));
+
+  c.append(
+   makeButton(
+    "Remove Sub Admin",
+    ()=>removeSubAdmin(u.id,u.full_name),
+    "remove"
+   )
+  );
+
   subs.append(c);
  });
 }
 
 function makeCard(u){
- const c=document.createElement("div");c.className="card";
- const n=document.createElement("strong");n.textContent=u.full_name||"Member";
- const p=document.createElement("p");p.textContent=u.village+" | "+u.language;
- c.append(n,p);return c;
+ const c=document.createElement("div");
+ c.className="card";
+
+ const n=document.createElement("strong");
+ n.textContent=u.full_name||"Member";
+
+ const p=document.createElement("p");
+ p.textContent=(u.village||"")+
+  " | "+(u.language||"");
+
+ c.append(n,p);
+ return c;
 }
 
 function makeButton(label,fn,cls=""){
- const b=document.createElement("button");b.textContent=label;
- if(cls)b.className=cls;b.onclick=fn;return b;
+ const b=document.createElement("button");
+ b.textContent=label;
+ if(cls)b.className=cls;
+ b.onclick=fn;
+ return b;
 }
 
 async function updateStatus(id,status){
  if(!confirm("Member ko "+status+" karna hai?"))return;
- const {error}=await db.from("profiles").update({account_status:status})
-  .eq("id",id).eq("role","user").eq("village","Bandel").eq("account_status","pending");
- if(error)showMessage(error.message);
- else{showMessage("Member "+status+" successfully.");await loadUsers();}
+
+ const {error}=await db.from("profiles")
+  .update({account_status:status})
+  .eq("id",id)
+  .eq("role","user")
+  .eq("village","Bandel")
+  .eq("account_status","pending");
+
+ if(error){
+  showMessage("Error: "+error.message);
+ }else{
+  showMessage("Member "+status+" successfully.");
+  await loadUsers();
+ }
 }
 
 async function makeSubAdmin(id){
  if(!confirm("Is member ko Sub Admin banana hai?"))return;
- const {data,error}=await db.rpc("assign_sub_admin",{target_user_id:id});
- if(error)showMessage(error.message);
- else{showMessage(data||"Sub Admin appointed successfully.");await loadUsers();}
+
+ const {data,error}=await db.rpc("assign_sub_admin",{
+  target_user_id:id
+ });
+
+ if(error){
+  showMessage("Error: "+error.message);
+ }else{
+  showMessage(data||"Sub Admin appointed successfully.");
+  await loadUsers();
+ }
 }
 
-async function removeSubAdmin(id){
- if(!confirm("Sub Admin ko remove karna hai?"))return;
- const {data,error}=await db.rpc("remove_sub_admin",{target_user_id:id});
- if(error)showMessage(error.message);
- else{showMessage(data||"Sub Admin removed successfully.");await loadUsers();}
+async function removeSubAdmin(id,name){
+ const confirmed=confirm(
+  "Are you sure you want to remove "+name+" as Sub Admin?\n\n"+
+  "Woh normal approved member ban jayega.\n"+
+  "Uska account delete nahi hoga."
+ );
+
+ if(!confirmed)return;
+
+ const {data,error}=await db.rpc("remove_sub_admin",{
+  target_user_id:id
+ });
+
+ if(error){
+  showMessage("Error: "+error.message);
+ }else{
+  showMessage(name+" is no longer Sub Admin. Account is safe.");
+  await loadUsers();
+ }
 }
 
 async function publishNews(){
@@ -226,30 +306,51 @@ async function publishNews(){
  const msg=document.getElementById("newsMessage");
  const btn=document.getElementById("publishBtn");
 
- if(!title||!content){msg.textContent="Title aur Details zaroor likhein.";return;}
+ if(!title||!content){
+  msg.textContent="Title aur Details zaroor likhein.";
+  return;
+ }
 
  if(imageUrl){
   try{
    const u=new URL(imageUrl);
    if(!["https:","http:"].includes(u.protocol))throw new Error();
-  }catch(e){msg.textContent="Photo URL sahi nahi hai.";return;}
+  }catch(e){
+   msg.textContent="Photo URL sahi nahi hai.";
+   return;
+  }
  }
 
  const {data:{session}}=await db.auth.getSession();
- if(!session){msg.textContent="Please login again.";return;}
 
- btn.disabled=true;msg.textContent="Publishing...";
+ if(!session){
+  msg.textContent="Please login again.";
+  return;
+ }
+
+ btn.disabled=true;
+ msg.textContent="Publishing...";
+
  try{
   const {error}=await db.from("news").insert({
-   title:title,content:content,image_url:imageUrl||null,created_by:session.user.id
+   title:title,
+   content:content,
+   image_url:imageUrl||null,
+   created_by:session.user.id
   });
+
   if(error)throw error;
+
   msg.textContent="News successfully publish ho gayi! 🎉";
   document.getElementById("newsTitle").value="";
   document.getElementById("newsContent").value="";
   document.getElementById("newsImage").value="";
- }catch(e){msg.textContent="Error: "+e.message;}
- finally{btn.disabled=false;}
+
+ }catch(e){
+  msg.textContent="Error: "+e.message;
+ }finally{
+  btn.disabled=false;
+ }
 }
 
 async function logout(){

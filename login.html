@@ -4,37 +4,103 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bandel Connect - Login</title>
+<title>Bandel Connect - Email OTP Login</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-*{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:white;color:#14532d;margin:0;padding:20px}
-.container{max-width:430px;margin:35px auto;padding:22px;border:1px solid #b7dfc5;border-radius:14px}
-header{text-align:center;background:#14532d;color:white;padding:15px;border-radius:10px}
-input,button{width:100%;padding:14px;margin:10px 0;border:1px solid #b7dfc5;border-radius:8px;font-size:16px}
-button{background:#198754;color:white;border:0;font-weight:bold}
-button:disabled{opacity:.5}
-label{font-weight:bold}
-#status{font-weight:bold;overflow-wrap:anywhere;line-height:1.5}
+* { box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: white;
+  color: #14532d;
+  margin: 0;
+  padding: 20px;
+}
+
+.container {
+  max-width: 430px;
+  margin: 35px auto;
+  padding: 22px;
+  border: 1px solid #b7dfc5;
+  border-radius: 14px;
+}
+
+header {
+  text-align: center;
+  background: #14532d;
+  color: white;
+  padding: 15px;
+  border-radius: 10px;
+}
+
+input, button {
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  border: 1px solid #b7dfc5;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  background: #198754;
+  color: white;
+  border: 0;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+label { font-weight: bold; }
+
+#status {
+  font-weight: bold;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+a { color: #198754; }
 </style>
 </head>
+
 <body>
 
 <div class="container">
+
 <header>
 <h2>🌿 BANDEL CONNECT</h2>
 <p>Welcome Back!</p>
 </header>
 
 <h2>Login with Email OTP</h2>
+<p>Enter your registered email. We will send a 6-digit OTP.</p>
 
 <label>Email Address</label>
-<input id="email" type="email" required placeholder="Enter registered email">
+<input
+  id="email"
+  type="email"
+  autocomplete="email"
+  placeholder="Enter registered email"
+  required
+>
 
-<button id="sendOtp">Send Login OTP</button>
+<button id="sendOtp">Send 6-Digit OTP</button>
 
 <label>Enter 6-Digit OTP</label>
-<input id="otp" type="text" inputmode="numeric" maxlength="6" placeholder="Enter OTP">
+<input
+  id="otp"
+  type="text"
+  inputmode="numeric"
+  autocomplete="one-time-code"
+  maxlength="6"
+  placeholder="Enter 6-digit OTP"
+>
 
 <button id="verifyOtp">Verify & Login</button>
 
@@ -42,35 +108,49 @@ label{font-weight:bold}
 
 <p>New to Bandel Connect?</p>
 <a href="register.html">Create Account</a>
+
 <br><br>
 <a href="index.html">Back to Home</a>
+
 </div>
 
 <script>
-const SUPABASE_URL = "https://khehpylzvawykhqypuhe.supabase.co";
-const SUPABASE_KEY = "sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+const SUPABASE_URL =
+"https://khehpylzvawykhqypuhe.supabase.co";
 
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_KEY =
+"sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
 
-const statusBox = document.getElementById("status");
+const db = supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const emailInput = document.getElementById("email");
+const otpInput = document.getElementById("otp");
 const sendButton = document.getElementById("sendOtp");
 const verifyButton = document.getElementById("verifyOtp");
+const statusBox = document.getElementById("status");
 
 function message(text) {
   statusBox.textContent = text;
 }
 
-sendButton.addEventListener("click", async () => {
-  const email = document.getElementById("email").value.trim();
+otpInput.addEventListener("input", () => {
+  otpInput.value = otpInput.value.replace(/\D/g, "").slice(0, 6);
+});
 
-  if (!email) {
-    message("Please enter your registered email.");
+sendButton.addEventListener("click", async () => {
+  const email = emailInput.value.trim().toLowerCase();
+
+  if (!email || !emailInput.checkValidity()) {
+    message("Please enter a valid registered email.");
     return;
   }
 
   try {
     sendButton.disabled = true;
-    message("Sending login OTP...");
+    message("Sending 6-digit OTP to your email...");
 
     const { error } = await db.auth.signInWithOtp({
       email: email,
@@ -81,7 +161,10 @@ sendButton.addEventListener("click", async () => {
 
     if (error) throw error;
 
-    message("OTP sent! Please check your email inbox.");
+    message("OTP sent! Check your email inbox and spam folder.");
+
+    otpInput.focus();
+
   } catch (error) {
     message("Login error: " + error.message);
   } finally {
@@ -90,11 +173,16 @@ sendButton.addEventListener("click", async () => {
 });
 
 verifyButton.addEventListener("click", async () => {
-  const email = document.getElementById("email").value.trim();
-  const token = document.getElementById("otp").value.trim();
+  const email = emailInput.value.trim().toLowerCase();
+  const token = otpInput.value.trim();
 
-  if (!email || token.length !== 6) {
-    message("Enter your email and 6-digit OTP.");
+  if (!email || !emailInput.checkValidity()) {
+    message("Please enter your registered email.");
+    return;
+  }
+
+  if (!/^\d{6}$/.test(token)) {
+    message("Please enter the correct 6-digit OTP.");
     return;
   }
 
@@ -116,7 +204,7 @@ verifyButton.addEventListener("click", async () => {
 
     const { data: profile, error: profileError } = await db
       .from("profiles")
-      .select("account_status, role")
+      .select("account_status, role, village")
       .eq("id", data.user.id)
       .maybeSingle();
 
@@ -125,6 +213,12 @@ verifyButton.addEventListener("click", async () => {
     if (!profile) {
       await db.auth.signOut();
       message("Profile not found. Please contact Admin.");
+      return;
+    }
+
+    if (profile.village !== "Bandel") {
+      await db.auth.signOut();
+      message("Only approved Bandel village members can login.");
       return;
     }
 

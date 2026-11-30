@@ -1,0 +1,26 @@
+name: Correct Odia Spelling
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  correct:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Correct all HTML files
+        run: |
+          find . -type f -name "*.html" -not -path "./.git/*" -print0 | xargs -0 sed -i 's/ବାଣ୍ଡେଲ/ବଣ୍ଡେଲ/g'
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add '*.html'
+          git diff --cached --quiet || git commit -m "Correct Odia spelling across website"
+          git push

@@ -5,35 +5,45 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bandel Connect - Village Jobs</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-body{margin:0;font-family:Arial;background:#f5fff5;color:#164b2b}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f5fff5;color:#164b2b}
+html[lang="or"] body{font-family:'Noto Sans Oriya',Arial,sans-serif}
 header{background:#14532d;color:white;padding:20px;text-align:center}
 .container{max-width:750px;margin:20px auto;padding:15px}
 .card{background:white;padding:18px;margin:15px 0;border:1px solid #b7e4c7;border-radius:12px}
 input,select,textarea{width:100%;padding:12px;margin:8px 0;box-sizing:border-box;border:1px solid #a3c9ad;border-radius:7px}
 button{background:#16803d;color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer;margin:5px}
+button:disabled{opacity:.6;cursor:not-allowed}
 .danger{background:#b91c1c}
 .job{border-bottom:1px solid #ddd;padding:12px 0}
 .small{color:#666;font-size:13px}
 .hidden{display:none}
 </style>
 </head>
+
 <body>
 
 <header>
 <h2>🌿 BANDEL CONNECT</h2>
-<h3>💼 Village Jobs</h3>
-<p>Local Work & Labour Jobs</p>
+<h3 id="pageHeading">💼 Village Jobs</h3>
+<p id="pageDescription">Local Work & Labour Jobs</p>
 </header>
 
 <div class="container">
 
 <div class="card" id="loginBox">
-<h3>Member Login</h3>
-<p class="small">Approved Bandel members apne registered email se login karein.</p>
+<h3 id="loginHeading">Member Login</h3>
+<p class="small" id="loginDescription">Approved Bandel members apne registered email se login karein.</p>
 <input type="email" id="email" placeholder="Registered Email Address">
-<button onclick="sendLogin()">Send Login Link</button>
+<button id="loginButton" onclick="sendLogin()">Send Login Link</button>
 <p id="loginMsg"></p>
 </div>
 
@@ -41,19 +51,19 @@ button{background:#16803d;color:white;border:0;padding:12px 18px;border-radius:7
 
 <div class="card">
 <p id="welcome"></p>
-<button onclick="logout()">Logout</button>
+<button id="logoutButton" onclick="logout()">Logout</button>
 </div>
 
 <div class="card hidden" id="postBox">
-<h3>➕ Post a Village Job</h3>
+<h3 id="postHeading">➕ Post a Village Job</h3>
 
 <form id="jobForm">
 <input id="title" placeholder="Job Title" required>
 
 <select id="category" required>
-<option value="">Select Job Category</option>
-<option value="Labour Jobs">Labour Jobs</option>
-<option value="Local Work">Local Work</option>
+<option value="" id="categoryPlaceholder">Select Job Category</option>
+<option value="Labour Jobs" id="labourOption">Labour Jobs</option>
+<option value="Local Work" id="localOption">Local Work</option>
 </select>
 
 <input id="salary" placeholder="Salary (e.g. ₹500 per day)" required>
@@ -61,18 +71,18 @@ button{background:#16803d;color:white;border:0;padding:12px 18px;border-radius:7
 <input id="contact" placeholder="Contact Number" required>
 <textarea id="description" placeholder="Job Description (optional)"></textarea>
 
-<button type="submit">Submit Job for Approval</button>
+<button type="submit" id="submitButton">Submit Job for Approval</button>
 </form>
 <p id="postMsg"></p>
 </div>
 
 <div class="card">
-<h3>💼 Available Village Jobs</h3>
+<h3 id="availableHeading">💼 Available Village Jobs</h3>
 <div id="jobsList">Loading jobs...</div>
 </div>
 
 <div class="card hidden" id="adminBox">
-<h3>🛡️ Admin Job Approval</h3>
+<h3 id="adminHeading">🛡️ Admin Job Approval</h3>
 <div id="pendingList">Loading...</div>
 </div>
 
@@ -80,209 +90,353 @@ button{background:#16803d;color:white;border:0;padding:12px 18px;border-radius:7
 </div>
 
 <script>
-const SUPABASE_URL = "https://khehpylzvawykhqypuhe.supabase.co";
-const SUPABASE_KEY = "sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
+const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
 
-const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let currentUser = null;
-let currentProfile = null;
+let currentUser=null;
+let currentProfile=null;
+
+let language=localStorage.getItem("bandel_language") || "English";
+if(language!=="Odia") language="English";
+
+const translations={
+English:{
+ pageHeading:"💼 Village Jobs",
+ pageDescription:"Local Work & Labour Jobs",
+ loginHeading:"Member Login",
+ loginDescription:"Approved Bandel members can log in with their registered email.",
+ emailPlaceholder:"Registered Email Address",
+ loginButton:"Send Login Link",
+ emailRequired:"Please enter your email.",
+ sending:"Sending...",
+ linkSent:"Login link has been sent to your email.",
+ logout:"Logout",
+ welcome:"Welcome",
+ postHeading:"➕ Post a Village Job",
+ jobTitle:"Job Title",
+ categoryPlaceholder:"Select Job Category",
+ labour:"Labour Jobs",
+ local:"Local Work",
+ salary:"Salary (e.g. ₹500 per day)",
+ location:"Job Location",
+ contact:"Contact Number",
+ description:"Job Description (optional)",
+ submit:"Submit Job for Approval",
+ submitting:"Submitting...",
+ submitted:"Job submitted! It will appear after Admin approval.",
+ available:"💼 Available Village Jobs",
+ admin:"🛡️ Admin Job Approval",
+ loading:"Loading jobs...",
+ noJobs:"No approved jobs are available yet.",
+ noPosts:"No jobs have been posted yet.",
+ profileMissing:"Profile not found. Please contact Admin.",
+ accessDenied:"Only approved Bandel members can access this page.",
+ contactLabel:"Contact",
+ statusLabel:"Status",
+ approve:"Approve",
+ reject:"Reject",
+ approved:"Approved",
+ pending:"Pending",
+ rejected:"Rejected",
+ updated:"Job status updated!",
+ error:"Error",
+ selectCategory:"Please select a job category.",
+ loadingPending:"Loading...",
+ approvedStatus:"Approved",
+ pendingStatus:"Pending",
+ rejectedStatus:"Rejected"
+},
+Odia:{
+ pageHeading:"💼 ଗ୍ରାମର ଚାକିରି",
+ pageDescription:"ସ୍ଥାନୀୟ କାମ ଓ ଶ୍ରମିକ କାମ",
+ loginHeading:"ସଦସ୍ୟ ଲଗଇନ୍",
+ loginDescription:"ଅନୁମୋଦିତ ବାଣ୍ଡେଲ ସଦସ୍ୟମାନେ ନିଜ ପଞ୍ଜୀକୃତ ଇମେଲ୍ ଦ୍ୱାରା ଲଗଇନ୍ କରନ୍ତୁ।",
+ emailPlaceholder:"ପଞ୍ଜୀକୃତ ଇମେଲ୍ ଠିକଣା",
+ loginButton:"ଲଗଇନ୍ ଲିଙ୍କ ପଠାନ୍ତୁ",
+ emailRequired:"ଦୟାକରି ଇମେଲ୍ ଲେଖନ୍ତୁ।",
+ sending:"ପଠାଯାଉଛି...",
+ linkSent:"ଆପଣଙ୍କ ଇମେଲ୍‌କୁ ଲଗଇନ୍ ଲିଙ୍କ ପଠାଯାଇଛି।",
+ logout:"ଲଗଆଉଟ୍",
+ welcome:"ସ୍ୱାଗତ",
+ postHeading:"➕ ଗ୍ରାମର ଚାକିରି ପୋଷ୍ଟ କରନ୍ତୁ",
+ jobTitle:"ଚାକିରିର ନାମ",
+ categoryPlaceholder:"ଚାକିରିର ବର୍ଗ ବାଛନ୍ତୁ",
+ labour:"ଶ୍ରମିକ କାମ",
+ local:"ସ୍ଥାନୀୟ କାମ",
+ salary:"ଦରମା (ଯଥା ₹୫୦୦ ପ୍ରତିଦିନ)",
+ location:"କାମର ସ୍ଥାନ",
+ contact:"ଯୋଗାଯୋଗ ନମ୍ବର",
+ description:"କାମର ବିବରଣୀ (ଇଚ୍ଛାଧୀନ)",
+ submit:"ଅନୁମୋଦନ ପାଇଁ ଦାଖଲ କରନ୍ତୁ",
+ submitting:"ଦାଖଲ ହେଉଛି...",
+ submitted:"ଚାକିରି ଦାଖଲ ହୋଇଛି! ଆଡମିନ୍ ଅନୁମୋଦନ ପରେ ଦେଖାଯିବ।",
+ available:"💼 ଉପଲବ୍ଧ ଗ୍ରାମର ଚାକିରି",
+ admin:"🛡️ ଆଡମିନ୍ ଚାକିରି ଅନୁମୋଦନ",
+ loading:"ଚାକିରି ଲୋଡ୍ ହେଉଛି...",
+ noJobs:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଅନୁମୋଦିତ ଚାକିରି ନାହିଁ।",
+ noPosts:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଚାକିରି ପୋଷ୍ଟ ହୋଇନାହିଁ।",
+ profileMissing:"ପ୍ରୋଫାଇଲ୍ ମିଳିଲା ନାହିଁ। ଦୟାକରି ଆଡମିନ୍‌ଙ୍କ ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ।",
+ accessDenied:"କେବଳ ଅନୁମୋଦିତ ବାଣ୍ଡେଲ ସଦସ୍ୟମାନେ ଏହି ପୃଷ୍ଠା ଖୋଲିପାରିବେ।",
+ contactLabel:"ଯୋଗାଯୋଗ",
+ statusLabel:"ସ୍ଥିତି",
+ approve:"ଅନୁମୋଦନ",
+ reject:"ପ୍ରତ୍ୟାଖ୍ୟାନ",
+ approved:"ଅନୁମୋଦିତ",
+ pending:"ଅପେକ୍ଷାରତ",
+ rejected:"ପ୍ରତ୍ୟାଖ୍ୟାନ",
+ updated:"ଚାକିରିର ସ୍ଥିତି ଅପଡେଟ୍ ହୋଇଛି!",
+ error:"ତ୍ରୁଟି",
+ selectCategory:"ଦୟାକରି ଚାକିରିର ବର୍ଗ ବାଛନ୍ତୁ।",
+ loadingPending:"ଲୋଡ୍ ହେଉଛି...",
+ approvedStatus:"ଅନୁମୋଦିତ",
+ pendingStatus:"ଅପେକ୍ଷାରତ",
+ rejectedStatus:"ପ୍ରତ୍ୟାଖ୍ୟାନ"
+}
+};
+
+function t(key){
+ return translations[language][key] || translations.English[key] || key;
+}
+
+function applyLanguage(){
+ document.documentElement.lang=language==="Odia"?"or":"en";
+ document.title=language==="Odia"?"ବାଣ୍ଡେଲ କନେକ୍ଟ - ଗ୍ରାମର ଚାକିରି":"Bandel Connect - Village Jobs";
+
+ document.getElementById("pageHeading").textContent=t("pageHeading");
+ document.getElementById("pageDescription").textContent=t("pageDescription");
+ document.getElementById("loginHeading").textContent=t("loginHeading");
+ document.getElementById("loginDescription").textContent=t("loginDescription");
+ document.getElementById("email").placeholder=t("emailPlaceholder");
+ document.getElementById("loginButton").textContent=t("loginButton");
+ document.getElementById("logoutButton").textContent=t("logout");
+ document.getElementById("postHeading").textContent=t("postHeading");
+ document.getElementById("title").placeholder=t("jobTitle");
+ document.getElementById("categoryPlaceholder").textContent=t("categoryPlaceholder");
+ document.getElementById("labourOption").textContent=t("labour");
+ document.getElementById("localOption").textContent=t("local");
+ document.getElementById("salary").placeholder=t("salary");
+ document.getElementById("location").placeholder=t("location");
+ document.getElementById("contact").placeholder=t("contact");
+ document.getElementById("description").placeholder=t("description");
+ document.getElementById("submitButton").textContent=t("submit");
+ document.getElementById("availableHeading").textContent=t("available");
+ document.getElementById("adminHeading").textContent=t("admin");
+
+ if(currentProfile){
+  document.getElementById("welcome").textContent=t("welcome")+", "+currentProfile.full_name;
+ }
+}
+
+applyLanguage();
 
 async function sendLogin(){
-  const email = document.getElementById("email").value.trim();
-  if(!email){alert("Email enter karein");return;}
+ const email=document.getElementById("email").value.trim();
+ const msg=document.getElementById("loginMsg");
 
-  const {error} = await client.auth.signInWithOtp({
-    email,
-    options:{emailRedirectTo:window.location.href}
-  });
+ if(!email){msg.textContent=t("emailRequired");return;}
 
-  document.getElementById("loginMsg").textContent =
-    error ? error.message : "Login link aapke email par bhej diya gaya hai.";
+ msg.textContent=t("sending");
+
+ const {error}=await client.auth.signInWithOtp({
+  email,
+  options:{
+   shouldCreateUser:false,
+   emailRedirectTo:window.location.href
+  }
+ });
+
+ msg.textContent=error?error.message:t("linkSent");
 }
 
 async function logout(){
-  await client.auth.signOut();
-  location.reload();
+ await client.auth.signOut();
+ location.reload();
 }
 
 async function startPage(){
-  const {data:{session}} = await client.auth.getSession();
+ const {data:{session}}=await client.auth.getSession();
 
-  if(!session){
-    document.getElementById("loginBox").classList.remove("hidden");
-    return;
-  }
+ if(!session){
+  document.getElementById("loginBox").classList.remove("hidden");
+  return;
+ }
 
-  currentUser = session.user;
+ currentUser=session.user;
 
-  const {data:profile,error} = await client
-    .from("profiles")
-    .select("*")
-    .eq("id",currentUser.id)
-    .single();
+ const {data:profile,error}=await client
+  .from("profiles")
+  .select("*")
+  .eq("id",currentUser.id)
+  .single();
 
-  if(error || !profile){
-    alert("Profile nahi mila. Admin se contact karein.");
-    return;
-  }
+ if(error || !profile){
+  alert(t("profileMissing"));
+  return;
+ }
 
-  if(profile.village !== "Bandel" || profile.account_status !== "approved"){
-    alert("Sirf approved Bandel members ko access hai.");
-    await client.auth.signOut();
-    return;
-  }
+ if(profile.village!=="Bandel" || profile.account_status!=="approved"){
+  alert(t("accessDenied"));
+  await client.auth.signOut();
+  return;
+ }
 
-  currentProfile = profile;
+ currentProfile=profile;
 
-  document.getElementById("loginBox").classList.add("hidden");
-  document.getElementById("mainBox").classList.remove("hidden");
-  document.getElementById("welcome").textContent =
-    "Welcome, " + profile.full_name;
+ document.getElementById("loginBox").classList.add("hidden");
+ document.getElementById("mainBox").classList.remove("hidden");
 
-  document.getElementById("postBox").classList.remove("hidden");
+ applyLanguage();
 
-  if(profile.role === "admin" || profile.role === "sub_admin"){
-    document.getElementById("adminBox").classList.remove("hidden");
-  }
+ document.getElementById("postBox").classList.remove("hidden");
 
-  await loadJobs();
+ if(profile.role==="admin" || profile.role==="sub_admin"){
+  document.getElementById("adminBox").classList.remove("hidden");
+ }
 
-  if(profile.role === "admin" || profile.role === "sub_admin"){
-    await loadPendingJobs();
-  }
+ await loadJobs();
+
+ if(profile.role==="admin" || profile.role==="sub_admin"){
+  await loadPendingJobs();
+ }
 }
 
 async function loadJobs(){
-  const box = document.getElementById("jobsList");
-  box.textContent = "Loading jobs...";
+ const box=document.getElementById("jobsList");
+ box.textContent=t("loading");
 
-  const {data,error} = await client
-    .from("village_jobs")
-    .select("*")
-    .eq("approval_status","approved")
-    .order("created_at",{ascending:false});
+ const {data,error}=await client
+  .from("village_jobs")
+  .select("*")
+  .eq("approval_status","approved")
+  .order("created_at",{ascending:false});
 
-  if(error){box.textContent=error.message;return;}
-  if(!data.length){box.textContent="Abhi koi approved job available nahi hai.";return;}
+ if(error){box.textContent=error.message;return;}
+ if(!data.length){box.textContent=t("noJobs");return;}
 
-  box.innerHTML = "";
+ box.innerHTML="";
 
-  data.forEach(job=>{
-    const div=document.createElement("div");
-    div.className="job";
+ data.forEach(job=>{
+  const div=document.createElement("div");
+  div.className="job";
 
-    const heading=document.createElement("h3");
-    heading.textContent=job.title;
+  const heading=document.createElement("h3");
+  heading.textContent=job.title;
 
-    const details=document.createElement("p");
-    details.textContent=job.category+" | "+job.salary+" | "+job.location;
+  const details=document.createElement("p");
+  details.textContent=job.category+" | "+job.salary+" | "+job.location;
 
-    const description=document.createElement("p");
-    description.textContent=job.description || "";
+  const description=document.createElement("p");
+  description.textContent=job.description || "";
 
-    const contact=document.createElement("p");
-    contact.textContent="Contact: "+job.contact_number;
+  const contact=document.createElement("p");
+  contact.textContent=t("contactLabel")+": "+job.contact_number;
 
-    div.append(heading,details,description,contact);
-    box.appendChild(div);
-  });
+  div.append(heading,details,description,contact);
+  box.appendChild(div);
+ });
 }
 
 document.getElementById("jobForm").addEventListener("submit",async function(e){
-  e.preventDefault();
+ e.preventDefault();
 
-  const button=this.querySelector("button[type=submit]");
-  button.disabled=true;
+ const button=this.querySelector("button[type=submit]");
+ button.disabled=true;
+ button.textContent=t("submitting");
 
-  const {error}=await client.from("village_jobs").insert({
-    title:document.getElementById("title").value.trim(),
-    category:document.getElementById("category").value,
-    salary:document.getElementById("salary").value.trim(),
-    location:document.getElementById("location").value.trim(),
-    contact_number:document.getElementById("contact").value.trim(),
-    description:document.getElementById("description").value.trim(),
-    posted_by:currentUser.id,
-    approval_status:"pending"
-  });
+ const {error}=await client.from("village_jobs").insert({
+  title:document.getElementById("title").value.trim(),
+  category:document.getElementById("category").value,
+  salary:document.getElementById("salary").value.trim(),
+  location:document.getElementById("location").value.trim(),
+  contact_number:document.getElementById("contact").value.trim(),
+  description:document.getElementById("description").value.trim(),
+  posted_by:currentUser.id,
+  approval_status:"pending"
+ });
 
-  button.disabled=false;
+ button.disabled=false;
+ button.textContent=t("submit");
 
-  document.getElementById("postMsg").textContent =
-    error ? "Error: "+error.message : "Job submitted! Admin approval ke baad dikhegi.";
+ document.getElementById("postMsg").textContent=
+  error?t("error")+": "+error.message:t("submitted");
 
-  if(!error)this.reset();
+ if(!error)this.reset();
 });
 
 async function loadPendingJobs(){
-  const box=document.getElementById("pendingList");
-  box.textContent="Loading...";
+ const box=document.getElementById("pendingList");
+ box.textContent=t("loadingPending");
 
-  const {data,error}=await client
-    .from("village_jobs")
-    .select("*")
-    .order("created_at",{ascending:false});
+ const {data,error}=await client
+  .from("village_jobs")
+  .select("*")
+  .order("created_at",{ascending:false});
 
-  if(error){box.textContent=error.message;return;}
-  if(!data.length){box.textContent="Abhi koi job post nahi hui.";return;}
+ if(error){box.textContent=error.message;return;}
+ if(!data.length){box.textContent=t("noPosts");return;}
 
-  box.innerHTML="";
+ box.innerHTML="";
 
-  data.forEach(job=>{
-    const div=document.createElement("div");
-    div.className="job";
+ data.forEach(job=>{
+  const div=document.createElement("div");
+  div.className="job";
 
-    const title=document.createElement("h3");
-    title.textContent=job.title;
+  const title=document.createElement("h3");
+  title.textContent=job.title;
 
-    const details=document.createElement("p");
-    details.textContent=job.category+" | "+job.salary+" | "+job.location;
+  const details=document.createElement("p");
+  details.textContent=job.category+" | "+job.salary+" | "+job.location;
 
-    const contact=document.createElement("p");
-    contact.textContent="Contact: "+job.contact_number;
+  const contact=document.createElement("p");
+  contact.textContent=t("contactLabel")+": "+job.contact_number;
 
-    const status=document.createElement("p");
-    status.textContent="Status: "+job.approval_status;
+  const status=document.createElement("p");
+  const statusText=job.approval_status==="approved"?t("approvedStatus"):
+   job.approval_status==="rejected"?t("rejectedStatus"):t("pendingStatus");
+  status.textContent=t("statusLabel")+": "+statusText;
 
-    div.append(title,details,contact,status);
+  div.append(title,details,contact,status);
 
-    if(job.approval_status !== "approved"){
-      const approve=document.createElement("button");
-      approve.textContent="Approve";
-      approve.onclick=()=>updateJob(job.id,"approved");
+  if(job.approval_status!=="approved"){
+   const approve=document.createElement("button");
+   approve.textContent=t("approve");
+   approve.onclick=()=>updateJob(job.id,"approved");
 
-      const reject=document.createElement("button");
-      reject.textContent="Reject";
-      reject.className="danger";
-      reject.onclick=()=>updateJob(job.id,"rejected");
+   const reject=document.createElement("button");
+   reject.textContent=t("reject");
+   reject.className="danger";
+   reject.onclick=()=>updateJob(job.id,"rejected");
 
-      div.append(approve,reject);
-    }
+   div.append(approve,reject);
+  }
 
-    box.appendChild(div);
-  });
+  box.appendChild(div);
+ });
 }
 
 async function updateJob(id,status){
-  const {error}=await client
-    .from("village_jobs")
-    .update({approval_status:status})
-    .eq("id",id);
+ const {error}=await client
+  .from("village_jobs")
+  .update({approval_status:status})
+  .eq("id",id);
 
-  if(error){alert(error.message);return;}
+ if(error){alert(error.message);return;}
 
-  alert("Job status updated!");
-  await loadJobs();
-  await loadPendingJobs();
+ alert(t("updated"));
+ await loadJobs();
+ await loadPendingJobs();
 }
 
 client.auth.onAuthStateChange((event,session)=>{
-  if(event === "SIGNED_OUT"){
-    location.reload();
-  }
+ if(event==="SIGNED_OUT"){
+  location.reload();
+ }
 });
 
 startPage();
 </script>
+
 </body>
 </html>

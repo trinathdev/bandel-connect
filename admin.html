@@ -25,51 +25,51 @@ button:disabled{opacity:.6}
 
 <header>
 <h2>🛡️ BANDEL CONNECT</h2>
-<p>Main Admin Dashboard 👑</p>
+<p data-i18n="headerTitle">Main Admin Dashboard 👑</p>
 </header>
 
 <div class="container">
 
 <div class="panel" id="loginBox">
-<h3>Main Admin Login</h3>
-<p>Apne registered admin email aur password se login karein.</p>
-<input type="email" id="email" placeholder="Admin email address">
-<input type="password" id="password" placeholder="Admin password">
-<button id="loginBtn" onclick="adminLogin()">Login</button>
+<h3 data-i18n="loginTitle">Main Admin Login</h3>
+<p data-i18n="loginInfo">Apne registered admin email aur password se login karein.</p>
+<input type="email" id="email" placeholder="Admin email address" data-i18n-placeholder="emailPlaceholder">
+<input type="password" id="password" placeholder="Admin password" data-i18n-placeholder="passwordPlaceholder">
+<button id="loginBtn" onclick="adminLogin()" data-i18n="login">Login</button>
 <p id="loginMessage"></p>
 </div>
 
 <div id="dashboard" class="hidden">
-<h2>Welcome, Main Admin 👑</h2>
+<h2 data-i18n="welcome">Welcome, Main Admin 👑</h2>
 <p id="adminName"></p>
-<button class="logout" onclick="logout()">Logout</button>
+<button class="logout" onclick="logout()" data-i18n="logout">Logout</button>
 
-<div class="notice">
+<div class="notice" data-i18n="notice">
 Bandel members ki registration requests yahan manage karein.
 </div>
 
 <div class="panel">
-<h3>⏳ Pending Member Requests</h3>
+<h3 data-i18n="pendingTitle">⏳ Pending Member Requests</h3>
 <div id="pendingUsers">Loading...</div>
 </div>
 
 <div class="panel">
-<h3>👥 Approved Members</h3>
+<h3 data-i18n="approvedTitle">👥 Approved Members</h3>
 <div id="approvedUsers">Loading...</div>
 </div>
 
 <div class="panel">
-<h3>🛡️ Sub Admin Management</h3>
+<h3 data-i18n="subAdminTitle">🛡️ Sub Admin Management</h3>
 <div id="subAdminUsers">Loading...</div>
-<p>Aap sirf ek approved Bandel member ko Sub Admin bana sakte hain.</p>
+<p data-i18n="subAdminInfo">Aap sirf ek approved Bandel member ko Sub Admin bana sakte hain.</p>
 </div>
 
 <div class="panel">
-<h3>📰 Publish Village News</h3>
-<input id="newsTitle" placeholder="News ka Title">
-<textarea id="newsContent" placeholder="News ki Details"></textarea>
-<input type="url" id="newsImage" placeholder="Photo URL (Optional)">
-<button id="publishBtn" onclick="publishNews()">Publish News</button>
+<h3 data-i18n="newsTitle">📰 Publish Village News</h3>
+<input id="newsTitle" placeholder="News ka Title" data-i18n-placeholder="newsTitlePlaceholder">
+<textarea id="newsContent" placeholder="News ki Details" data-i18n-placeholder="newsContentPlaceholder"></textarea>
+<input type="url" id="newsImage" placeholder="Photo URL (Optional)" data-i18n-placeholder="newsImagePlaceholder">
+<button id="publishBtn" onclick="publishNews()" data-i18n="publish">Publish News</button>
 <p id="newsMessage"></p>
 </div>
 </div>
@@ -84,8 +84,132 @@ const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-function showMessage(t){
- document.getElementById("message").textContent=t;
+let currentLanguage="English";
+
+const translations={
+English:{
+headerTitle:"Main Admin Dashboard 👑",
+loginTitle:"Main Admin Login",
+loginInfo:"Login with your registered admin email and password.",
+emailPlaceholder:"Admin email address",
+passwordPlaceholder:"Admin password",
+login:"Login",
+checking:"Checking...",
+pleaseWait:"Please wait...",
+welcome:"Welcome, Main Admin 👑",
+logout:"Logout",
+notice:"Manage Bandel members' registration requests here.",
+pendingTitle:"⏳ Pending Member Requests",
+approvedTitle:"👥 Approved Members",
+subAdminTitle:"🛡️ Sub Admin Management",
+subAdminInfo:"You can appoint only one approved Bandel member as Sub Admin.",
+newsTitle:"📰 Publish Village News",
+newsTitlePlaceholder:"News Title",
+newsContentPlaceholder:"News Details",
+newsImagePlaceholder:"Photo URL (Optional)",
+publish:"Publish News",
+emailPasswordRequired:"Please enter both email and password.",
+loginError:"Login error: ",
+accessDenied:"Access denied. Approved Main Admin account required.",
+loggedIn:"Logged in as: ",
+loading:"Loading...",
+noPending:"No pending requests.",
+noApproved:"No approved members.",
+noSubAdmin:"No Sub Admin has been appointed yet.",
+approve:"Approve",
+reject:"Reject",
+makeSubAdmin:"Make Sub Admin",
+removeSubAdmin:"Remove Sub Admin",
+member:"Member",
+approveConfirm:"Do you want to mark this member as ",
+successMember:"Member successfully ",
+error:"Error: ",
+approveDone:"approved",
+rejectDone:"rejected",
+makeConfirm:"Do you want to make this member a Sub Admin?",
+subAdminDone:"Sub Admin appointed successfully.",
+removeConfirm:"Are you sure you want to remove ",
+removeConfirm2:" as Sub Admin?\n\nThey will become a normal approved member.\nTheir account will not be deleted.",
+removeDone:" is no longer Sub Admin. Account is safe.",
+newsRequired:"Please enter both title and details.",
+invalidUrl:"Please enter a valid photo URL.",
+loginAgain:"Please login again.",
+publishing:"Publishing...",
+newsSuccess:"News successfully published! 🎉",
+titleDetails:"Title and details are required."
+},
+Odia:{
+headerTitle:"ମୁଖ୍ୟ ଆଡମିନ୍ ଡ୍ୟାସବୋର୍ଡ 👑",
+loginTitle:"ମୁଖ୍ୟ ଆଡମିନ୍ ଲଗଇନ୍",
+loginInfo:"ଆପଣଙ୍କ ଆଡମିନ୍ ଇମେଲ୍ ଓ ପାସୱାର୍ଡ ଦ୍ୱାରା ଲଗଇନ୍ କରନ୍ତୁ।",
+emailPlaceholder:"ଆଡମିନ୍ ଇମେଲ୍ ଠିକଣା",
+passwordPlaceholder:"ଆଡମିନ୍ ପାସୱାର୍ଡ",
+login:"ଲଗଇନ୍",
+checking:"ଯାଞ୍ଚ ହେଉଛି...",
+pleaseWait:"ଦୟାକରି ଅପେକ୍ଷା କରନ୍ତୁ...",
+welcome:"ସ୍ୱାଗତ, ମୁଖ୍ୟ ଆଡମିନ୍ 👑",
+logout:"ଲଗଆଉଟ୍",
+notice:"ବଣ୍ଡେଲ ସଦସ୍ୟଙ୍କ ପଞ୍ଜୀକରଣ ଅନୁରୋଧ ଏଠାରେ ପରିଚାଳନା କରନ୍ତୁ।",
+pendingTitle:"⏳ ଅନୁମୋଦନ ଅପେକ୍ଷାରେ ଥିବା ସଦସ୍ୟ",
+approvedTitle:"👥 ଅନୁମୋଦିତ ସଦସ୍ୟ",
+subAdminTitle:"🛡️ ସବ୍ ଆଡମିନ୍ ପରିଚାଳନା",
+subAdminInfo:"ଆପଣ କେବଳ ଜଣେ ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟଙ୍କୁ ସବ୍ ଆଡମିନ୍ କରିପାରିବେ।",
+newsTitle:"📰 ଗାଁର ଖବର ପ୍ରକାଶ କରନ୍ତୁ",
+newsTitlePlaceholder:"ଖବରର ଶୀର୍ଷକ",
+newsContentPlaceholder:"ଖବରର ବିବରଣୀ",
+newsImagePlaceholder:"ଫଟୋ URL (ଇଚ୍ଛାଧୀନ)",
+publish:"ଖବର ପ୍ରକାଶ କରନ୍ତୁ",
+emailPasswordRequired:"ଦୟାକରି ଇମେଲ୍ ଓ ପାସୱାର୍ଡ ଲେଖନ୍ତୁ।",
+loginError:"ଲଗଇନ୍ ତ୍ରୁଟି: ",
+accessDenied:"ପ୍ରବେଶ ଅନୁମତି ନାହିଁ। ଅନୁମୋଦିତ ମୁଖ୍ୟ ଆଡମିନ୍ ଆକାଉଣ୍ଟ ଆବଶ୍ୟକ।",
+loggedIn:"ଲଗଇନ୍ କରିଛନ୍ତି: ",
+loading:"ଲୋଡ୍ ହେଉଛି...",
+noPending:"କୌଣସି ଅନୁରୋଧ ଅପେକ୍ଷାରେ ନାହିଁ।",
+noApproved:"କୌଣସି ଅନୁମୋଦିତ ସଦସ୍ୟ ନାହାନ୍ତି।",
+noSubAdmin:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସବ୍ ଆଡମିନ୍ ନିଯୁକ୍ତ ହୋଇନାହାନ୍ତି।",
+approve:"ଅନୁମୋଦନ",
+reject:"ପ୍ରତ୍ୟାଖ୍ୟାନ",
+makeSubAdmin:"ସବ୍ ଆଡମିନ୍ କରନ୍ତୁ",
+removeSubAdmin:"ସବ୍ ଆଡମିନ୍ ପଦ ହଟାନ୍ତୁ",
+member:"ସଦସ୍ୟ",
+approveConfirm:"ଏହି ସଦସ୍ୟଙ୍କୁ ଏହି ସ୍ଥିତିରେ ରଖିବେ କି: ",
+successMember:"ସଦସ୍ୟ ସଫଳତାର ସହିତ ",
+error:"ତ୍ରୁଟି: ",
+approveDone:"ଅନୁମୋଦିତ",
+rejectDone:"ପ୍ରତ୍ୟାଖ୍ୟାନ",
+makeConfirm:"ଏହି ସଦସ୍ୟଙ୍କୁ ସବ୍ ଆଡମିନ୍ କରିବେ କି?",
+subAdminDone:"ସବ୍ ଆଡମିନ୍ ସଫଳତାର ସହିତ ନିଯୁକ୍ତ ହୋଇଛନ୍ତି।",
+removeConfirm:"ଆପଣ ନିଶ୍ଚିତ ଭାବେ ",
+removeConfirm2:"ଙ୍କୁ ସବ୍ ଆଡମିନ୍ ପଦରୁ ହଟାଇବାକୁ ଚାହୁଁଛନ୍ତି କି?\n\nସେ ସାଧାରଣ ଅନୁମୋଦିତ ସଦସ୍ୟ ହୋଇଯିବେ।\nତାଙ୍କ ଆକାଉଣ୍ଟ ଡିଲିଟ୍ ହେବ ନାହିଁ।",
+removeDone:" ଆଉ ସବ୍ ଆଡମିନ୍ ନୁହନ୍ତି। ଆକାଉଣ୍ଟ ସୁରକ୍ଷିତ ଅଛି।",
+newsRequired:"ଦୟାକରି ଶୀର୍ଷକ ଓ ବିବରଣୀ ଲେଖନ୍ତୁ।",
+invalidUrl:"ଦୟାକରି ସଠିକ୍ ଫଟୋ URL ଲେଖନ୍ତୁ।",
+loginAgain:"ଦୟାକରି ପୁଣି ଲଗଇନ୍ କରନ୍ତୁ।",
+publishing:"ପ୍ରକାଶ ହେଉଛି...",
+newsSuccess:"ଖବର ସଫଳତାର ସହିତ ପ୍ରକାଶ ହୋଇଛି! 🎉",
+titleDetails:"ଶୀର୍ଷକ ଓ ବିବରଣୀ ଆବଶ୍ୟକ।"
+}
+};
+
+function t(key){
+ return translations[currentLanguage][key] || translations.English[key] || key;
+}
+
+function applyLanguage(){
+ currentLanguage=localStorage.getItem("bandel_language")==="Odia"?"Odia":"English";
+ document.documentElement.lang=currentLanguage==="Odia"?"or":"en";
+
+ document.querySelectorAll("[data-i18n]").forEach(el=>{
+  el.textContent=t(el.getAttribute("data-i18n"));
+ });
+
+ document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
+  el.placeholder=t(el.getAttribute("data-i18n-placeholder"));
+ });
+}
+
+function showMessage(text){
+ document.getElementById("message").textContent=text;
 }
 
 async function adminLogin(){
@@ -95,23 +219,23 @@ async function adminLogin(){
  const btn=document.getElementById("loginBtn");
 
  if(!email||!password){
-  msg.textContent="Email aur password dono enter karein.";
+  msg.textContent=t("emailPasswordRequired");
   return;
  }
 
  btn.disabled=true;
- btn.textContent="Checking...";
- msg.textContent="Please wait...";
+ btn.textContent=t("checking");
+ msg.textContent=t("pleaseWait");
 
  try{
   const {error}=await db.auth.signInWithPassword({email,password});
   if(error)throw error;
   await checkAdmin();
  }catch(e){
-  msg.textContent="Login error: "+e.message;
+  msg.textContent=t("loginError")+e.message;
  }finally{
   btn.disabled=false;
-  btn.textContent="Login";
+  btn.textContent=t("login");
  }
 }
 
@@ -132,14 +256,13 @@ async function checkAdmin(){
   await db.auth.signOut();
   document.getElementById("loginBox").classList.remove("hidden");
   document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("loginMessage").textContent=
-   "Access denied. Approved Main Admin account required.";
+  document.getElementById("loginMessage").textContent=t("accessDenied");
   return;
  }
 
  document.getElementById("loginBox").classList.add("hidden");
  document.getElementById("dashboard").classList.remove("hidden");
- document.getElementById("adminName").textContent="Logged in as: "+p.full_name;
+ document.getElementById("adminName").textContent=t("loggedIn")+p.full_name;
 
  await loadUsers();
 }
@@ -149,16 +272,16 @@ async function loadUsers(){
  const approved=document.getElementById("approvedUsers");
  const subs=document.getElementById("subAdminUsers");
 
- pending.textContent="Loading...";
- approved.textContent="Loading...";
- subs.textContent="Loading...";
+ pending.textContent=t("loading");
+ approved.textContent=t("loading");
+ subs.textContent=t("loading");
 
  const {data:users,error}=await db.from("profiles")
   .select("id,full_name,village,language,account_status,role,created_at")
   .order("created_at",{ascending:false});
 
  if(error){
-  pending.textContent="Error: "+error.message;
+  pending.textContent=t("error")+error.message;
   return;
  }
 
@@ -180,44 +303,38 @@ async function loadUsers(){
  approved.replaceChildren();
  subs.replaceChildren();
 
- if(!pendingList.length)pending.textContent="No pending requests.";
+ if(!pendingList.length)pending.textContent=t("noPending");
 
  pendingList.forEach(u=>{
   const c=makeCard(u);
   c.append(
-   makeButton("Approve",()=>updateStatus(u.id,"approved")),
-   makeButton("Reject",()=>updateStatus(u.id,"rejected"),"reject")
+   makeButton(t("approve"),()=>updateStatus(u.id,"approved")),
+   makeButton(t("reject"),()=>updateStatus(u.id,"rejected"),"reject")
   );
   pending.append(c);
  });
 
- if(!approvedList.length)approved.textContent="No approved members.";
+ if(!approvedList.length)approved.textContent=t("noApproved");
 
  approvedList.forEach(u=>{
   const c=makeCard(u);
 
   if(!subList.length){
-   c.append(makeButton("Make Sub Admin",()=>makeSubAdmin(u.id)));
+   c.append(makeButton(t("makeSubAdmin"),()=>makeSubAdmin(u.id)));
   }
 
   approved.append(c);
  });
 
  if(!subList.length){
-  subs.textContent="Abhi koi Sub Admin appointed nahi hai.";
+  subs.textContent=t("noSubAdmin");
  }
 
  subList.forEach(u=>{
   const c=makeCard(u);
-
   c.append(
-   makeButton(
-    "Remove Sub Admin",
-    ()=>removeSubAdmin(u.id,u.full_name),
-    "remove"
-   )
+   makeButton(t("removeSubAdmin"),()=>removeSubAdmin(u.id,u.full_name),"remove")
   );
-
   subs.append(c);
  });
 }
@@ -227,11 +344,10 @@ function makeCard(u){
  c.className="card";
 
  const n=document.createElement("strong");
- n.textContent=u.full_name||"Member";
+ n.textContent=u.full_name||t("member");
 
  const p=document.createElement("p");
- p.textContent=(u.village||"")+
-  " | "+(u.language||"");
+ p.textContent=(u.village||"")+" | "+(u.language||"");
 
  c.append(n,p);
  return c;
@@ -246,7 +362,8 @@ function makeButton(label,fn,cls=""){
 }
 
 async function updateStatus(id,status){
- if(!confirm("Member ko "+status+" karna hai?"))return;
+ const translatedStatus=status==="approved"?t("approveDone"):t("rejectDone");
+ if(!confirm(t("approveConfirm")+translatedStatus+"?"))return;
 
  const {error}=await db.from("profiles")
   .update({account_status:status})
@@ -256,33 +373,31 @@ async function updateStatus(id,status){
   .eq("account_status","pending");
 
  if(error){
-  showMessage("Error: "+error.message);
+  showMessage(t("error")+error.message);
  }else{
-  showMessage("Member "+status+" successfully.");
+  showMessage(t("successMember")+translatedStatus+".");
   await loadUsers();
  }
 }
 
 async function makeSubAdmin(id){
- if(!confirm("Is member ko Sub Admin banana hai?"))return;
+ if(!confirm(t("makeConfirm")))return;
 
  const {data,error}=await db.rpc("assign_sub_admin",{
   target_user_id:id
  });
 
  if(error){
-  showMessage("Error: "+error.message);
+  showMessage(t("error")+error.message);
  }else{
-  showMessage(data||"Sub Admin appointed successfully.");
+  showMessage(data||t("subAdminDone"));
   await loadUsers();
  }
 }
 
 async function removeSubAdmin(id,name){
  const confirmed=confirm(
-  "Are you sure you want to remove "+name+" as Sub Admin?\n\n"+
-  "Woh normal approved member ban jayega.\n"+
-  "Uska account delete nahi hoga."
+  t("removeConfirm")+name+t("removeConfirm2")
  );
 
  if(!confirmed)return;
@@ -292,9 +407,9 @@ async function removeSubAdmin(id,name){
  });
 
  if(error){
-  showMessage("Error: "+error.message);
+  showMessage(t("error")+error.message);
  }else{
-  showMessage(name+" is no longer Sub Admin. Account is safe.");
+  showMessage(name+t("removeDone"));
   await loadUsers();
  }
 }
@@ -307,7 +422,7 @@ async function publishNews(){
  const btn=document.getElementById("publishBtn");
 
  if(!title||!content){
-  msg.textContent="Title aur Details zaroor likhein.";
+  msg.textContent=t("newsRequired");
   return;
  }
 
@@ -316,7 +431,7 @@ async function publishNews(){
    const u=new URL(imageUrl);
    if(!["https:","http:"].includes(u.protocol))throw new Error();
   }catch(e){
-   msg.textContent="Photo URL sahi nahi hai.";
+   msg.textContent=t("invalidUrl");
    return;
   }
  }
@@ -324,12 +439,12 @@ async function publishNews(){
  const {data:{session}}=await db.auth.getSession();
 
  if(!session){
-  msg.textContent="Please login again.";
+  msg.textContent=t("loginAgain");
   return;
  }
 
  btn.disabled=true;
- msg.textContent="Publishing...";
+ msg.textContent=t("publishing");
 
  try{
   const {error}=await db.from("news").insert({
@@ -341,13 +456,13 @@ async function publishNews(){
 
   if(error)throw error;
 
-  msg.textContent="News successfully publish ho gayi! 🎉";
+  msg.textContent=t("newsSuccess");
   document.getElementById("newsTitle").value="";
   document.getElementById("newsContent").value="";
   document.getElementById("newsImage").value="";
 
  }catch(e){
-  msg.textContent="Error: "+e.message;
+  msg.textContent=t("error")+e.message;
  }finally{
   btn.disabled=false;
  }
@@ -357,6 +472,8 @@ async function logout(){
  await db.auth.signOut();
  location.reload();
 }
+
+applyLanguage();
 
 db.auth.onAuthStateChange((event)=>{
  if(event==="SIGNED_IN"||event==="INITIAL_SESSION"){

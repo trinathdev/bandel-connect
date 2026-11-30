@@ -6,10 +6,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bandel Connect - Village News</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:white;color:#174d32}
+html[lang="or"] body{font-family:'Noto Sans Oriya',Arial,sans-serif}
 header{background:#14532d;color:white;text-align:center;padding:22px 10px}
 header h1{margin:0}
 header a{color:white}
@@ -18,6 +22,7 @@ header a{color:white}
 h2{color:#14532d}
 input{width:100%;padding:13px;margin:10px 0;border:1px solid #a7d7b0;border-radius:7px;font-size:16px}
 button{background:#15803d;color:white;border:0;padding:13px 18px;border-radius:7px;font-size:16px;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
 .news-item{background:white;border:1px solid #cce5d2;border-radius:10px;padding:15px;margin:15px 0}
 .news-item h3{margin-top:0;color:#14532d}
 .news-item img{width:100%;max-height:350px;object-fit:cover;border-radius:8px}
@@ -25,31 +30,45 @@ button{background:#15803d;color:white;border:0;padding:13px 18px;border-radius:7
 .content{white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}
 #newsArea{display:none}
 .message{overflow-wrap:anywhere;margin-top:12px}
+.language-box{margin:12px 0}
+.language-box label{margin-right:8px}
+select{padding:9px;border-radius:7px;border:1px solid #a7d7b0;font-size:15px}
 </style>
 </head>
 
 <body>
 <header>
 <h1>🌿 BANDEL CONNECT</h1>
-<p>📰 Bandel Village News</p>
-<a href="index.html">← Back to Home</a>
+<p id="pageTitle">📰 Bandel Village News</p>
+
+<div class="language-box">
+<label for="bandelLanguage" id="languageLabel">Language:</label>
+<select id="bandelLanguage">
+<option value="English">English</option>
+<option value="Odia">ଓଡ଼ିଆ</option>
+</select>
+</div>
+
+<a href="index.html" id="backHome">← Back to Home</a>
 </header>
 
 <div class="container">
 
 <section class="card" id="loginArea">
-<h2>Member Login</h2>
-<p>Approved Bandel members apne registered email se login karein.</p>
+<h2 id="loginTitle">Member Login</h2>
+<p id="loginDescription">Approved Bandel members apne registered email se login karein.</p>
+
 <form id="loginForm">
 <input type="email" id="email" placeholder="Registered email address" required>
 <button type="submit" id="loginButton">Send Login Link</button>
 </form>
+
 <div class="message" id="loginMessage"></div>
 </section>
 
 <section id="newsArea">
 <div class="card">
-<h2>🌿 Gaon Ki Latest News</h2>
+<h2 id="latestNewsTitle">🌿 Gaon Ki Latest News</h2>
 <p id="memberInfo"></p>
 <button id="logoutButton">Logout</button>
 <div id="newsList"></div>
@@ -65,161 +84,264 @@ const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+const translations={
+English:{
+pageTitle:"📰 Bandel Village News",
+languageLabel:"Language:",
+backHome:"← Back to Home",
+loginTitle:"Member Login",
+loginDescription:"Approved Bandel members apne registered email se login karein.",
+emailPlaceholder:"Registered email address",
+loginButton:"Send Login Link",
+sending:"Sending...",
+loginLinkSent:"Login link sent! Apna email inbox check karein.",
+latestNewsTitle:"🌿 Latest Village News",
+logoutButton:"Logout",
+welcome:"Welcome, ",
+notApproved:"Your account is not approved yet. Please contact the admin.",
+loadingNews:"Loading news...",
+noNews:"No village news has been published yet.",
+newsError:"News error: ",
+loginError:"Error: ",
+loginRequired:"Please check your email and login.",
+dateLocale:"en-IN"
+},
+Odia:{
+pageTitle:"📰 ବାଣ୍ଡେଲ ଗ୍ରାମର ଖବର",
+languageLabel:"ଭାଷା:",
+backHome:"← ମୁଖ୍ୟ ପୃଷ୍ଠାକୁ ଫେରନ୍ତୁ",
+loginTitle:"ସଦସ୍ୟ ଲଗଇନ୍",
+loginDescription:"ଅନୁମୋଦିତ ବାଣ୍ଡେଲ ସଦସ୍ୟମାନେ ନିଜ ପଞ୍ଜୀକୃତ ଇମେଲ୍ ଦ୍ୱାରା ଲଗଇନ୍ କରନ୍ତୁ।",
+emailPlaceholder:"ପଞ୍ଜୀକୃତ ଇମେଲ୍ ଠିକଣା",
+loginButton:"ଲଗଇନ୍ ଲିଙ୍କ୍ ପଠାନ୍ତୁ",
+sending:"ପଠାଯାଉଛି...",
+loginLinkSent:"ଲଗଇନ୍ ଲିଙ୍କ୍ ପଠାଯାଇଛି! ନିଜ ଇମେଲ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
+latestNewsTitle:"🌿 ଗାଁର ସର୍ବଶେଷ ଖବର",
+logoutButton:"ଲଗଆଉଟ୍",
+welcome:"ସ୍ୱାଗତ, ",
+notApproved:"ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ଏପର୍ଯ୍ୟନ୍ତ ଅନୁମୋଦିତ ହୋଇନାହିଁ। ଦୟାକରି ଆଡମିନ୍ ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ।",
+loadingNews:"ଖବର ଲୋଡ୍ ହେଉଛି...",
+noNews:"ଏପର୍ଯ୍ୟନ୍ତ ଗାଁର କୌଣସି ଖବର ପ୍ରକାଶିତ ହୋଇନାହିଁ।",
+newsError:"ଖବର ତ୍ରୁଟି: ",
+loginError:"ତ୍ରୁଟି: ",
+loginRequired:"ଦୟାକରି ନିଜ ଇମେଲ୍ ଯାଞ୍ଚ କରି ଲଗଇନ୍ କରନ୍ତୁ।",
+dateLocale:"or-IN"
+}
+};
+
+function getLanguage(){
+return localStorage.getItem("bandel_language")==="Odia"?"Odia":"English";
+}
+
+function t(key){
+return translations[getLanguage()][key] || translations.English[key] || key;
+}
+
+function applyLanguage(){
+const lang=getLanguage();
+document.documentElement.lang=lang==="Odia"?"or":"en";
+
+document.getElementById("bandelLanguage").value=lang;
+
+document.getElementById("pageTitle").textContent=t("pageTitle");
+document.getElementById("languageLabel").textContent=t("languageLabel");
+document.getElementById("backHome").textContent=t("backHome");
+document.getElementById("loginTitle").textContent=t("loginTitle");
+document.getElementById("loginDescription").textContent=t("loginDescription");
+document.getElementById("email").placeholder=t("emailPlaceholder");
+document.getElementById("latestNewsTitle").textContent=t("latestNewsTitle");
+document.getElementById("logoutButton").textContent=t("logoutButton");
+
+const button=document.getElementById("loginButton");
+if(!button.disabled)button.textContent=t("loginButton");
+
+if(currentMemberName){
+document.getElementById("memberInfo").textContent=t("welcome")+currentMemberName;
+}
+
+if(newsLoading){
+newsMessage.textContent=t("loadingNews");
+}else if(newsEmpty){
+newsMessage.textContent=t("noNews");
+}
+}
+
+document.getElementById("bandelLanguage").addEventListener("change",function(){
+localStorage.setItem("bandel_language",this.value);
+applyLanguage();
+});
+
 const loginArea=document.getElementById("loginArea");
 const newsArea=document.getElementById("newsArea");
 const loginMessage=document.getElementById("loginMessage");
 const newsMessage=document.getElementById("newsMessage");
 
 let checking=false;
+let currentMemberName="";
+let newsLoading=false;
+let newsEmpty=false;
 
 async function checkMember(){
- if(checking)return;
- checking=true;
+if(checking)return;
+checking=true;
 
- try{
-  const {data,error}=await db.auth.getSession();
-  if(error)throw error;
+try{
+const {data,error}=await db.auth.getSession();
+if(error)throw error;
 
-  if(!data.session){
-   loginArea.style.display="block";
-   newsArea.style.display="none";
-   return;
-  }
+if(!data.session){
+loginArea.style.display="block";
+newsArea.style.display="none";
+return;
+}
 
-  const user=data.session.user;
+const user=data.session.user;
 
-  const {data:profile,error:profileError}=await db
-   .from("profiles")
-   .select("full_name,village,account_status")
-   .eq("id",user.id)
-   .maybeSingle();
+const {data:profile,error:profileError}=await db
+.from("profiles")
+.select("full_name,village,account_status")
+.eq("id",user.id)
+.maybeSingle();
 
-  if(profileError)throw profileError;
+if(profileError)throw profileError;
 
-  if(!profile || profile.village!=="Bandel" || profile.account_status!=="approved"){
-   loginArea.style.display="block";
-   newsArea.style.display="none";
-   loginMessage.textContent="Aapka account abhi approved nahi hai.";
-   return;
-  }
+if(!profile || profile.village!=="Bandel" || profile.account_status!=="approved"){
+loginArea.style.display="block";
+newsArea.style.display="none";
+loginMessage.textContent=t("notApproved");
+return;
+}
 
-  loginArea.style.display="none";
-  newsArea.style.display="block";
-  document.getElementById("memberInfo").textContent=
-   "Welcome, "+(profile.full_name || user.email);
+currentMemberName=profile.full_name || user.email;
 
-  await loadNews();
+loginArea.style.display="none";
+newsArea.style.display="block";
 
- }catch(error){
-  loginMessage.textContent="Error: "+error.message;
- }finally{
-  checking=false;
- }
+document.getElementById("memberInfo").textContent=t("welcome")+currentMemberName;
+
+await loadNews();
+
+}catch(error){
+loginMessage.textContent=t("loginError")+error.message;
+}finally{
+checking=false;
+}
 }
 
 document.getElementById("loginForm").addEventListener("submit",async function(e){
- e.preventDefault();
+e.preventDefault();
 
- const button=document.getElementById("loginButton");
- button.disabled=true;
- button.textContent="Sending...";
- loginMessage.textContent="";
+const button=document.getElementById("loginButton");
+button.disabled=true;
+button.textContent=t("sending");
+loginMessage.textContent="";
 
- try{
-  const {error}=await db.auth.signInWithOtp({
-   email:document.getElementById("email").value.trim(),
-   options:{
-    shouldCreateUser:false,
-    emailRedirectTo:"https://trinathdev.github.io/bandel-connect/news.html"
-   }
-  });
+try{
+const {error}=await db.auth.signInWithOtp({
+email:document.getElementById("email").value.trim(),
+options:{
+shouldCreateUser:false,
+emailRedirectTo:"https://trinathdev.github.io/bandel-connect/news.html"
+}
+});
 
-  if(error)throw error;
-  loginMessage.textContent="Login link sent! Apna email inbox check karein.";
+if(error)throw error;
+loginMessage.textContent=t("loginLinkSent");
 
- }catch(error){
-  loginMessage.textContent="Error: "+error.message;
- }finally{
-  button.disabled=false;
-  button.textContent="Send Login Link";
- }
+}catch(error){
+loginMessage.textContent=t("loginError")+error.message;
+}finally{
+button.disabled=false;
+button.textContent=t("loginButton");
+}
 });
 
 async function loadNews(){
- const list=document.getElementById("newsList");
- list.innerHTML="";
- newsMessage.textContent="Loading news...";
+const list=document.getElementById("newsList");
+list.innerHTML="";
+newsLoading=true;
+newsEmpty=false;
+newsMessage.textContent=t("loadingNews");
 
- try{
-  const {data:news,error}=await db
-   .from("news")
-   .select("id,title,content,image_url,created_at")
-   .order("created_at",{ascending:false});
+try{
+const {data:news,error}=await db
+.from("news")
+.select("id,title,content,image_url,created_at")
+.order("created_at",{ascending:false});
 
-  if(error)throw error;
+if(error)throw error;
 
-  if(!news || news.length===0){
-   newsMessage.textContent="Abhi koi village news publish nahi hui hai.";
-   return;
-  }
+newsLoading=false;
 
-  newsMessage.textContent="";
+if(!news || news.length===0){
+newsEmpty=true;
+newsMessage.textContent=t("noNews");
+return;
+}
 
-  news.forEach(item=>{
-   const article=document.createElement("article");
-   article.className="news-item";
+newsEmpty=false;
+newsMessage.textContent="";
 
-   const title=document.createElement("h3");
-   title.textContent=item.title;
+news.forEach(item=>{
+const article=document.createElement("article");
+article.className="news-item";
 
-   const date=document.createElement("div");
-   date.className="date";
-   date.textContent=new Date(item.created_at).toLocaleString("en-IN");
+const title=document.createElement("h3");
+title.textContent=item.title;
 
-   const content=document.createElement("div");
-   content.className="content";
-   content.textContent=item.content;
+const date=document.createElement("div");
+date.className="date";
+date.textContent=new Date(item.created_at).toLocaleString(t("dateLocale"));
 
-   article.appendChild(title);
-   article.appendChild(date);
+const content=document.createElement("div");
+content.className="content";
+content.textContent=item.content;
 
-   if(item.image_url){
-    const img=document.createElement("img");
-    img.src=item.image_url;
-    img.alt=item.title;
-    img.loading="lazy";
-    article.appendChild(img);
-   }
+article.appendChild(title);
+article.appendChild(date);
 
-   article.appendChild(content);
-   list.appendChild(article);
-  });
+if(item.image_url){
+const img=document.createElement("img");
+img.src=item.image_url;
+img.alt=item.title;
+img.loading="lazy";
+article.appendChild(img);
+}
 
- }catch(error){
-  newsMessage.textContent="News error: "+error.message;
- }
+article.appendChild(content);
+list.appendChild(article);
+});
+
+}catch(error){
+newsLoading=false;
+newsEmpty=false;
+newsMessage.textContent=t("newsError")+error.message;
+}
 }
 
 document.getElementById("logoutButton").addEventListener("click",async()=>{
- const {error}=await db.auth.signOut();
- if(error){
-  alert(error.message);
-  return;
- }
- newsArea.style.display="none";
- loginArea.style.display="block";
+const {error}=await db.auth.signOut();
+if(error){
+alert(error.message);
+return;
+}
+currentMemberName="";
+newsArea.style.display="none";
+loginArea.style.display="block";
 });
 
 db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_IN" || event==="INITIAL_SESSION"){
-  setTimeout(checkMember,100);
- }
- if(event==="SIGNED_OUT"){
-  newsArea.style.display="none";
-  loginArea.style.display="block";
- }
+if(event==="SIGNED_IN" || event==="INITIAL_SESSION"){
+setTimeout(checkMember,100);
+}
+if(event==="SIGNED_OUT"){
+currentMemberName="";
+newsArea.style.display="none";
+loginArea.style.display="block";
+}
 });
 
+applyLanguage();
 checkMember();
 </script>
 </body>

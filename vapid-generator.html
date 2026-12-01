@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bandel Connect - VAPID Generator</title>
+<style>
+body{font-family:Arial;padding:20px;background:#f4faf5;color:#174d32}
+button{padding:13px;background:#198754;color:white;border:0;border-radius:8px;margin:8px 0;width:100%}
+textarea{width:100%;height:85px;margin:8px 0;word-break:break-all}
+</style>
+</head>
+<body>
+<h2>🌿 Bandel Connect</h2>
+<h3>VAPID Key Generator</h3>
+<p>Generate keys on this device. Never share your Private Key.</p>
+
+<button onclick="generateKeys()">Generate New Keys</button>
+
+<p>PUBLIC KEY</p>
+<textarea id="publicKey" readonly></textarea>
+<button onclick="copyKey('publicKey')">Copy Public Key</button>
+
+<p>PRIVATE KEY</p>
+<textarea id="privateKey" readonly></textarea>
+<button onclick="copyKey('privateKey')">Copy Private Key</button>
+
+<p id="status"></p>
+
+<script>
+function toBase64Url(bytes){
+ let binary="";
+ bytes.forEach(b=>binary+=String.fromCharCode(b));
+ return btoa(binary)
+  .replace(/\+/g,"-")
+  .replace(/\//g,"_")
+  .replace(/=+$/,"");
+}
+
+async function generateKeys(){
+ try{
+  document.getElementById("status").textContent="Generating...";
+  const pair=await crypto.subtle.generateKey(
+   {name:"ECDSA",namedCurve:"P-256"},
+   true,
+   ["sign","verify"]
+  );
+
+  const jwk=await crypto.subtle.exportKey("jwk",pair.privateKey);
+  const publicBytes=new Uint8Array(65);
+  publicBytes[0]=4;
+
+  const x=Uint8Array.from(atob(
+   jwk.x.replace(/-/g,"+").replace(/_/g,"/")
+   +"=".repeat((4-jwk.x.length%4)%4)
+  ),c=>c.charCodeAt(0));
+
+  const y=Uint8Array.from(atob(
+   jwk.y.replace(/-/g,"+").replace(/_/g,"/")
+   +"=".repeat((4-jwk.y.length%4)%4)
+  ),c=>c.charCodeAt(0));
+
+  publicBytes.set(x,1);
+  publicBytes.set(y,33);
+
+  const privateBytes=Uint8Array.from(atob(
+   jwk.d.replace(/-/g,"+").replace(/_/g,"/")
+   +"=".repeat((4-jwk.d.length%4)%4)
+  ),c=>c.charCodeAt(0));
+
+  document.getElementById("publicKey").value=toBase64Url(publicBytes);
+  document.getElementById("privateKey").value=toBase64Url(privateBytes);
+  document.getElementById("status").textContent=
+   "Keys generated. Save them securely in Supabase.";
+ }catch(e){
+  document.getElementById("status").textContent=
+   "Error: "+e.message;
+ }
+}
+
+async function copyKey(id){
+ const value=document.getElementById(id).value;
+ if(!value)return;
+ await navigator.clipboard.writeText(value);
+ document.getElementById("status").textContent="Copied.";
+}
+</script>
+</body>
+</html>

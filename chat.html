@@ -5,12 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bandel Connect - Village Chat</title>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#f5fff5;color:#14532d}
@@ -37,8 +35,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .memberlist{height:120px}
 </style>
 </head>
-
 <body>
+
 <header>
 <h2>🌿 BANDEL CONNECT</h2>
 <h3 id="pageHeading">💬 Village Chat</h3>
@@ -46,7 +44,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </header>
 
 <div class="container">
-
 <div class="card" id="loginBox">
 <h3 id="loginHeading">Member Login</h3>
 <p id="loginDescription">Approved Bandel members can log in.</p>
@@ -56,7 +53,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 </div>
 
 <div id="mainBox" class="hidden">
-
 <div class="card">
 <span id="welcome"></span>
 <button id="logoutButton" onclick="logout()">Logout</button>
@@ -71,14 +67,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 <div class="card" id="groupBox">
 <h3 id="groupHeading">🌿 Bandel Village Group</h3>
-
 <div class="callbox">
 <h4>📞 Group Voice Call</h4>
 <p class="small">Select up to 4 members. Maximum 5 people including you.</p>
 <select id="groupInviteSelect" multiple class="memberlist"></select>
 <button id="groupCallButton" onclick="startGroupCall()">Start Group Call</button>
 </div>
-
 <div class="messages" id="groupMessages"></div>
 <div class="sendrow">
 <input id="groupInput" placeholder="Write a message...">
@@ -89,15 +83,11 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <div class="card hidden" id="privateBox">
 <h3 id="privateHeading">🔒 Private Chat</h3>
 <label id="memberLabel">Select Bandel Member</label>
-<select id="memberSelect">
-<option value="">Select Member</option>
-</select>
-
+<select id="memberSelect"><option value="">Select Member</option></select>
 <div class="callbox">
 <h4>📞 Private Voice Call</h4>
 <button id="privateCallButton" onclick="startPrivateCall()" disabled>Call Member</button>
 </div>
-
 <div class="messages" id="privateMessages">Select a member first.</div>
 <div class="sendrow">
 <input id="privateInput" placeholder="Private message..." disabled>
@@ -128,7 +118,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
 <script>
 const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
 const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
-
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null;
@@ -136,316 +125,263 @@ let currentProfile=null;
 let members=[];
 let realtimeChannel=null;
 let refreshTimer=null;
-
 const $=id=>document.getElementById(id);
 
-let language=localStorage.getItem("bandel_language") || "English";
+let language=localStorage.getItem("bandel_language")||"English";
 if(language!=="Odia")language="English";
 
 const translations={
 English:{
- pageHeading:"💬 Village Chat",
- pageDescription:"Connect With Your Village People",
- loginHeading:"Member Login",
- loginDescription:"Approved Bandel members can log in.",
- emailPlaceholder:"Registered Email",
- loginButton:"Send Login Link",
- emailRequired:"Please enter your email.",
- sending:"Sending...",
- linkSent:"Login link has been sent to your email.",
- logout:"Logout",
- welcome:"Welcome",
- groupTab:"💬 Group Chat",
- privateTab:"🔒 Private Chat",
- groupHeading:"🌿 Bandel Village Group",
- privateHeading:"🔒 Private Chat",
- groupPlaceholder:"Write a message...",
- privatePlaceholder:"Private message...",
- send:"Send",
- memberLabel:"Select Bandel Member",
- selectMember:"Select Member",
- selectFirst:"Select a member first.",
- loading:"Loading messages...",
- noGroupMessages:"No messages in the group yet. Send the first message!",
- noPrivateMessages:"No private messages yet.",
- accessNote:"Only approved Bandel members can use this chat.",
- accessDenied:"Only approved Bandel members can access this chat.",
- memberError:"Member list error: ",
- profileError:"Profile not found or access denied.",
- you:"You",
- bandelMember:"Bandel Member",
- sendError:"Message could not be sent: "
+pageHeading:"💬 Village Chat",pageDescription:"Connect With Your Village People",
+loginHeading:"Member Login",loginDescription:"Approved Bandel members can log in.",
+emailPlaceholder:"Registered Email",loginButton:"Send Login Link",
+emailRequired:"Please enter your email.",sending:"Sending...",
+linkSent:"Login link has been sent to your email.",logout:"Logout",
+welcome:"Welcome",groupTab:"💬 Group Chat",privateTab:"🔒 Private Chat",
+groupHeading:"🌿 Bandel Village Group",privateHeading:"🔒 Private Chat",
+groupPlaceholder:"Write a message...",privatePlaceholder:"Private message...",
+send:"Send",memberLabel:"Select Bandel Member",selectMember:"Select Member",
+selectFirst:"Select a member first.",loading:"Loading messages...",
+noGroupMessages:"No messages in the group yet. Send the first message!",
+noPrivateMessages:"No private messages yet.",
+accessNote:"Only approved Bandel members can use this chat.",
+accessDenied:"Only approved Bandel members can access this chat.",
+memberError:"Member list error: ",profileError:"Profile not found or access denied.",
+you:"You",bandelMember:"Bandel Member",sendError:"Message could not be sent: "
 },
 Odia:{
- pageHeading:"💬 ଗ୍ରାମ ଚାଟ୍",
- pageDescription:"ନିଜ ଗ୍ରାମର ଲୋକଙ୍କ ସହିତ ଯୋଡ଼ି ହୁଅନ୍ତୁ",
- loginHeading:"ସଦସ୍ୟ ଲଗଇନ୍",
- loginDescription:"ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟମାନେ ଲଗଇନ୍ କରନ୍ତୁ।",
- emailPlaceholder:"ପଞ୍ଜୀକୃତ ଇମେଲ୍",
- loginButton:"ଲଗଇନ୍ ଲିଙ୍କ ପଠାନ୍ତୁ",
- emailRequired:"ଦୟାକରି ଇମେଲ୍ ଲେଖନ୍ତୁ।",
- sending:"ପଠାଯାଉଛି...",
- linkSent:"ଆପଣଙ୍କ ଇମେଲ୍‌କୁ ଲଗଇନ୍ ଲିଙ୍କ ପଠାଯାଇଛି।",
- logout:"ଲଗଆଉଟ୍",
- welcome:"ସ୍ୱାଗତ",
- groupTab:"💬 ଗ୍ରୁପ୍ ଚାଟ୍",
- privateTab:"🔒 ବ୍ୟକ୍ତିଗତ ଚାଟ୍",
- groupHeading:"🌿 ବଣ୍ଡେଲ ଗ୍ରାମ ଗ୍ରୁପ୍",
- privateHeading:"🔒 ବ୍ୟକ୍ତିଗତ ଚାଟ୍",
- groupPlaceholder:"ମେସେଜ୍ ଲେଖନ୍ତୁ...",
- privatePlaceholder:"ବ୍ୟକ୍ତିଗତ ମେସେଜ୍...",
- send:"ପଠାନ୍ତୁ",
- memberLabel:"ବଣ୍ଡେଲ ସଦସ୍ୟ ବାଛନ୍ତୁ",
- selectMember:"ସଦସ୍ୟ ବାଛନ୍ତୁ",
- selectFirst:"ପ୍ରଥମେ ଜଣେ ସଦସ୍ୟ ବାଛନ୍ତୁ।",
- loading:"ମେସେଜ୍ ଲୋଡ୍ ହେଉଛି...",
- noGroupMessages:"ଗ୍ରୁପ୍‌ରେ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ମେସେଜ୍ ନାହିଁ।",
- noPrivateMessages:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ବ୍ୟକ୍ତିଗତ ମେସେଜ୍ ନାହିଁ।",
- accessNote:"କେବଳ ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟମାନେ ଏହି ଚାଟ୍ ବ୍ୟବହାର କରିପାରିବେ।",
- accessDenied:"କେବଳ ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟମାନେ ଏହି ଚାଟ୍ ବ୍ୟବହାର କରିପାରିବେ।",
- memberError:"ସଦସ୍ୟ ତାଲିକାରେ ତ୍ରୁଟି: ",
- profileError:"ପ୍ରୋଫାଇଲ୍ ମିଳିଲା ନାହିଁ।",
- you:"ଆପଣ",
- bandelMember:"ବଣ୍ଡେଲ ସଦସ୍ୟ",
- sendError:"ମେସେଜ୍ ପଠାଯାଇପାରିଲା ନାହିଁ: "
+pageHeading:"💬 ଗ୍ରାମ ଚାଟ୍",pageDescription:"ନିଜ ଗ୍ରାମର ଲୋକଙ୍କ ସହିତ ଯୋଡ଼ି ହୁଅନ୍ତୁ",
+loginHeading:"ସଦସ୍ୟ ଲଗଇନ୍",loginDescription:"ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟମାନେ ଲଗଇନ୍ କରନ୍ତୁ।",
+emailPlaceholder:"ପଞ୍ଜୀକୃତ ଇମେଲ୍",loginButton:"ଲଗଇନ୍ ଲିଙ୍କ ପଠାନ୍ତୁ",
+emailRequired:"ଦୟାକରି ଇମେଲ୍ ଲେଖନ୍ତୁ।",sending:"ପଠାଯାଉଛି...",
+linkSent:"ଆପଣଙ୍କ ଇମେଲ୍‌କୁ ଲଗଇନ୍ ଲିଙ୍କ ପଠାଯାଇଛି।",
+logout:"ଲଗଆଉଟ୍",welcome:"ସ୍ୱାଗତ",groupTab:"💬 ଗ୍ରୁପ୍ ଚାଟ୍",
+privateTab:"🔒 ବ୍ୟକ୍ତିଗତ ଚାଟ୍",groupHeading:"🌿 ବଣ୍ଡେଲ ଗ୍ରାମ ଗ୍ରୁପ୍",
+privateHeading:"🔒 ବ୍ୟକ୍ତିଗତ ଚାଟ୍",groupPlaceholder:"ମେସେଜ୍ ଲେଖନ୍ତୁ...",
+privatePlaceholder:"ବ୍ୟକ୍ତିଗତ ମେସେଜ୍...",send:"ପଠାନ୍ତୁ",
+memberLabel:"ବଣ୍ଡେଲ ସଦସ୍ୟ ବାଛନ୍ତୁ",selectMember:"ସଦସ୍ୟ ବାଛନ୍ତୁ",
+selectFirst:"ପ୍ରଥମେ ଜଣେ ସଦସ୍ୟ ବାଛନ୍ତୁ।",loading:"ମେସେଜ୍ ଲୋଡ୍ ହେଉଛି...",
+noGroupMessages:"ଗ୍ରୁପ୍‌ରେ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ମେସେଜ୍ ନାହିଁ।",
+noPrivateMessages:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ବ୍ୟକ୍ତିଗତ ମେସେଜ୍ ନାହିଁ।",
+accessNote:"କେବଳ ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟମାନେ ଏହି ଚାଟ୍ ବ୍ୟବହାର କରିପାରିବେ।",
+accessDenied:"କେବଳ ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟମାନେ ଏହି ଚାଟ୍ ବ୍ୟବହାର କରିପାରିବେ।",
+memberError:"ସଦସ୍ୟ ତାଲିକାରେ ତ୍ରୁଟି: ",profileError:"ପ୍ରୋଫାଇଲ୍ ମିଳିଲା ନାହିଁ।",
+you:"ଆପଣ",bandelMember:"ବଣ୍ଡେଲ ସଦସ୍ୟ",
+sendError:"ମେସେଜ୍ ପଠାଯାଇପାରିଲା ନାହିଁ: "
 }
 };
 
-function t(key){
- return translations[language][key] || translations.English[key] || key;
-}
+function t(key){return translations[language][key]||translations.English[key]||key;}
 
 function applyLanguage(){
- document.documentElement.lang=language==="Odia"?"or":"en";
- document.title=language==="Odia"?"ବଣ୍ଡେଲ କନେକ୍ଟ - ଗ୍ରାମ ଚାଟ୍":"Bandel Connect - Village Chat";
+document.documentElement.lang=language==="Odia"?"or":"en";
+document.title=language==="Odia"?"ବଣ୍ଡେଲ କନେକ୍ଟ - ଗ୍ରାମ ଚାଟ୍":"Bandel Connect - Village Chat";
+$("pageHeading").textContent=t("pageHeading");
+$("pageDescription").textContent=t("pageDescription");
+$("loginHeading").textContent=t("loginHeading");
+$("loginDescription").textContent=t("loginDescription");
+$("email").placeholder=t("emailPlaceholder");
+$("loginButton").textContent=t("loginButton");
+$("logoutButton").textContent=t("logout");
+$("groupTab").textContent=t("groupTab");
+$("privateTab").textContent=t("privateTab");
+$("groupHeading").textContent=t("groupHeading");
+$("privateHeading").textContent=t("privateHeading");
+$("groupInput").placeholder=t("groupPlaceholder");
+$("privateInput").placeholder=t("privatePlaceholder");
+$("groupSend").textContent=t("send");
+$("privateSend").textContent=t("send");
+$("memberLabel").textContent=t("memberLabel");
+$("accessNote").textContent=t("accessNote");
+if(currentProfile)$("welcome").textContent=t("welcome")+", "+currentProfile.full_name;
 
- $("pageHeading").textContent=t("pageHeading");
- $("pageDescription").textContent=t("pageDescription");
- $("loginHeading").textContent=t("loginHeading");
- $("loginDescription").textContent=t("loginDescription");
- $("email").placeholder=t("emailPlaceholder");
- $("loginButton").textContent=t("loginButton");
- $("logoutButton").textContent=t("logout");
- $("groupTab").textContent=t("groupTab");
- $("privateTab").textContent=t("privateTab");
- $("groupHeading").textContent=t("groupHeading");
- $("privateHeading").textContent=t("privateHeading");
- $("groupInput").placeholder=t("groupPlaceholder");
- $("privateInput").placeholder=t("privatePlaceholder");
- $("groupSend").textContent=t("send");
- $("privateSend").textContent=t("send");
- $("memberLabel").textContent=t("memberLabel");
- $("accessNote").textContent=t("accessNote");
-
- if(currentProfile){
-  $("welcome").textContent=t("welcome")+", "+currentProfile.full_name;
- }
-
- const selected=$("memberSelect").value;
- $("memberSelect").innerHTML="";
-
- const placeholder=document.createElement("option");
- placeholder.value="";
- placeholder.textContent=t("selectMember");
- $("memberSelect").appendChild(placeholder);
-
- members.forEach(member=>{
-  const option=document.createElement("option");
-  option.value=member.id;
-  option.textContent=member.full_name;
-  $("memberSelect").appendChild(option);
- });
-
- $("memberSelect").value=selected;
+const selected=$("memberSelect").value;
+$("memberSelect").innerHTML="";
+const placeholder=document.createElement("option");
+placeholder.value="";
+placeholder.textContent=t("selectMember");
+$("memberSelect").appendChild(placeholder);
+members.forEach(member=>{
+const option=document.createElement("option");
+option.value=member.id;
+option.textContent=member.full_name;
+$("memberSelect").appendChild(option);
+});
+$("memberSelect").value=selected;
 }
 
 async function sendLogin(){
- const email=$("email").value.trim();
- if(!email){$("loginMsg").textContent=t("emailRequired");return;}
- $("loginMsg").textContent=t("sending");
-
- const {error}=await client.auth.signInWithOtp({
-  email,
-  options:{shouldCreateUser:false,emailRedirectTo:window.location.href}
- });
-
- $("loginMsg").textContent=error?error.message:t("linkSent");
+const email=$("email").value.trim();
+if(!email){$("loginMsg").textContent=t("emailRequired");return;}
+$("loginMsg").textContent=t("sending");
+const {error}=await client.auth.signInWithOtp({
+email,
+options:{shouldCreateUser:false,emailRedirectTo:window.location.href}
+});
+$("loginMsg").textContent=error?error.message:t("linkSent");
 }
 
 async function logout(){
- await leaveCall(true);
- if(realtimeChannel)await client.removeChannel(realtimeChannel);
- await client.auth.signOut();
- location.reload();
+await leaveCall(true);
+if(realtimeChannel)await client.removeChannel(realtimeChannel);
+await client.auth.signOut();
+location.reload();
 }
 
 function showGroup(){
- $("groupBox").classList.remove("hidden");
- $("privateBox").classList.add("hidden");
- $("groupTab").classList.add("active");
- $("privateTab").classList.remove("active");
- loadGroup();
+$("groupBox").classList.remove("hidden");
+$("privateBox").classList.add("hidden");
+$("groupTab").classList.add("active");
+$("privateTab").classList.remove("active");
+loadGroup();
 }
 
 function showPrivate(){
- $("groupBox").classList.add("hidden");
- $("privateBox").classList.remove("hidden");
- $("groupTab").classList.remove("active");
- $("privateTab").classList.add("active");
- loadPrivate();
+$("groupBox").classList.add("hidden");
+$("privateBox").classList.remove("hidden");
+$("groupTab").classList.remove("active");
+$("privateTab").classList.add("active");
+loadPrivate();
 }
 
 async function startPage(){
- const {data:{session}}=await client.auth.getSession();
- if(!session)return;
+const {data:{session}}=await client.auth.getSession();
+if(!session)return;
+currentUser=session.user;
 
- currentUser=session.user;
+const {data:profile,error}=await client.from("profiles")
+.select("id,full_name,village,account_status")
+.eq("id",currentUser.id).single();
 
- const {data:profile,error}=await client.from("profiles")
-  .select("id,full_name,village,account_status")
-  .eq("id",currentUser.id).single();
+if(error||!profile||profile.village!=="Bandel"||profile.account_status!=="approved"){
+alert(t("accessDenied"));
+await client.auth.signOut();
+return;
+}
 
- if(error || !profile || profile.village!=="Bandel" || profile.account_status!=="approved"){
-  alert(t("accessDenied"));
-  await client.auth.signOut();
-  return;
- }
+currentProfile=profile;
+$("loginBox").classList.add("hidden");
+$("mainBox").classList.remove("hidden");
+await loadMembers();
+await loadGroup();
 
- currentProfile=profile;
- $("loginBox").classList.add("hidden");
- $("mainBox").classList.remove("hidden");
+$("memberSelect").addEventListener("change",()=>{
+const id=$("memberSelect").value;
+$("privateInput").disabled=!id;
+$("privateSend").disabled=!id;
+$("privateCallButton").disabled=!id;
+loadPrivate();
+});
 
- const selected=$("memberSelect").value;
- await loadMembers();
- await loadGroup();
+realtimeChannel=client.channel("bandel-chat-live")
+.on("postgres_changes",{event:"*",schema:"public",table:"chat_messages"},()=>{
+clearTimeout(refreshTimer);
+refreshTimer=setTimeout(()=>{
+if(!$("groupBox").classList.contains("hidden"))loadGroup();
+if(!$("privateBox").classList.contains("hidden"))loadPrivate();
+},300);
+}).subscribe();
 
- $("memberSelect").value=selected;
-
- $("memberSelect").addEventListener("change",()=>{
-  const id=$("memberSelect").value;
-  $("privateInput").disabled=!id;
-  $("privateSend").disabled=!id;
-  $("privateCallButton").disabled=!id;
-  loadPrivate();
- });
-
- realtimeChannel=client.channel("bandel-chat-live")
-  .on("postgres_changes",{event:"*",schema:"public",table:"chat_messages"},()=>{
-   clearTimeout(refreshTimer);
-   refreshTimer=setTimeout(()=>{
-    if(!$("groupBox").classList.contains("hidden"))loadGroup();
-    if(!$("privateBox").classList.contains("hidden"))loadPrivate();
-   },300);
-  }).subscribe();
-
- startCallPolling();
- applyLanguage();
+startCallPolling();
+applyLanguage();
 }
 
 async function loadMembers(){
- const {data,error}=await client.from("profiles")
-  .select("id,full_name")
-  .eq("village","Bandel")
-  .eq("account_status","approved")
-  .order("full_name");
+const {data,error}=await client.from("profiles")
+.select("id,full_name")
+.eq("village","Bandel")
+.eq("account_status","approved")
+.order("full_name");
 
- if(error){alert(t("memberError")+error.message);return;}
+if(error){alert(t("memberError")+error.message);return;}
+members=(data||[]).filter(m=>m.id!==currentUser.id);
+applyLanguage();
 
- members=(data||[]).filter(m=>m.id!==currentUser.id);
- applyLanguage();
-
- $("groupInviteSelect").innerHTML="";
- members.forEach(member=>{
-  const option=document.createElement("option");
-  option.value=member.id;
-  option.textContent=member.full_name;
-  $("groupInviteSelect").appendChild(option);
- });
+$("groupInviteSelect").innerHTML="";
+members.forEach(member=>{
+const option=document.createElement("option");
+option.value=member.id;
+option.textContent=member.full_name;
+$("groupInviteSelect").appendChild(option);
+});
 }
 
 function addMessage(container,row){
- const div=document.createElement("div");
- div.className="message"+(row.sender_id===currentUser.id?" mine":"");
- const name=document.createElement("strong");
- const member=members.find(m=>m.id===row.sender_id);
- name.textContent=row.sender_id===currentUser.id?t("you"):(member?.full_name||t("bandelMember"));
- const content=document.createElement("p");
- content.textContent=row.message;
- content.style.margin="7px 0";
- const date=document.createElement("div");
- date.className="small";
- date.textContent=new Date(row.created_at).toLocaleString();
- div.append(name,content,date);
- container.appendChild(div);
+const div=document.createElement("div");
+div.className="message"+(row.sender_id===currentUser.id?" mine":"");
+const name=document.createElement("strong");
+const member=members.find(m=>m.id===row.sender_id);
+name.textContent=row.sender_id===currentUser.id?t("you"):(member?.full_name||t("bandelMember"));
+const content=document.createElement("p");
+content.textContent=row.message;
+content.style.margin="7px 0";
+const date=document.createElement("div");
+date.className="small";
+date.textContent=new Date(row.created_at).toLocaleString();
+div.append(name,content,date);
+container.appendChild(div);
 }
 
 async function loadGroup(){
- const box=$("groupMessages");
- box.textContent=t("loading");
- const {data,error}=await client.from("chat_messages")
-  .select("*").eq("message_type","group")
-  .order("created_at",{ascending:true}).limit(100);
-
- if(error){box.textContent=error.message;return;}
- box.innerHTML="";
- if(!data.length){box.textContent=t("noGroupMessages");return;}
- data.forEach(row=>addMessage(box,row));
- box.scrollTop=box.scrollHeight;
+const box=$("groupMessages");
+box.textContent=t("loading");
+const {data,error}=await client.from("chat_messages")
+.select("*").eq("message_type","group")
+.order("created_at",{ascending:true}).limit(100);
+if(error){box.textContent=error.message;return;}
+box.innerHTML="";
+if(!data.length){box.textContent=t("noGroupMessages");return;}
+data.forEach(row=>addMessage(box,row));
+box.scrollTop=box.scrollHeight;
 }
 
 async function loadPrivate(){
- const selected=$("memberSelect").value;
- const box=$("privateMessages");
- if(!selected){box.textContent=t("selectFirst");return;}
+const selected=$("memberSelect").value;
+const box=$("privateMessages");
+if(!selected){box.textContent=t("selectFirst");return;}
+box.textContent=t("loading");
 
- box.textContent=t("loading");
- const {data,error}=await client.from("chat_messages")
-  .select("*").eq("message_type","private")
-  .or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id)
-  .order("created_at",{ascending:true}).limit(200);
+const {data,error}=await client.from("chat_messages")
+.select("*").eq("message_type","private")
+.or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id)
+.order("created_at",{ascending:true}).limit(200);
 
- if(error){box.textContent=error.message;return;}
-
- const conversation=(data||[]).filter(row=>
-  (row.sender_id===currentUser.id && row.receiver_id===selected) ||
-  (row.sender_id===selected && row.receiver_id===currentUser.id)
- );
-
- box.innerHTML="";
- if(!conversation.length){box.textContent=t("noPrivateMessages");return;}
- conversation.forEach(row=>addMessage(box,row));
- box.scrollTop=box.scrollHeight;
+if(error){box.textContent=error.message;return;}
+const conversation=(data||[]).filter(row=>
+(row.sender_id===currentUser.id&&row.receiver_id===selected)||
+(row.sender_id===selected&&row.receiver_id===currentUser.id)
+);
+box.innerHTML="";
+if(!conversation.length){box.textContent=t("noPrivateMessages");return;}
+conversation.forEach(row=>addMessage(box,row));
+box.scrollTop=box.scrollHeight;
 }
 
 async function sendGroup(){
- const message=$("groupInput").value.trim();
- if(!message)return;
- $("groupSend").disabled=true;
-
- const {error}=await client.from("chat_messages").insert({
-  sender_id:currentUser.id,message_type:"group",receiver_id:null,message
- });
-
- $("groupSend").disabled=false;
- if(error){alert(t("sendError")+error.message);return;}
- $("groupInput").value="";
- await loadGroup();
+const message=$("groupInput").value.trim();
+if(!message)return;
+$("groupSend").disabled=true;
+const {error}=await client.from("chat_messages").insert({
+sender_id:currentUser.id,message_type:"group",receiver_id:null,message
+});
+$("groupSend").disabled=false;
+if(error){alert(t("sendError")+error.message);return;}
+$("groupInput").value="";
+await loadGroup();
 }
 
 async function sendPrivate(){
- const receiver=$("memberSelect").value;
- const message=$("privateInput").value.trim();
- if(!receiver||!message)return;
- $("privateSend").disabled=true;
-
- const {error}=await client.from("chat_messages").insert({
-  sender_id:currentUser.id,receiver_id:receiver,message_type:"private",message
- });
-
- $("privateSend").disabled=false;
- if(error){alert(t("sendError")+error.message);return;}
- $("privateInput").value="";
- await loadPrivate();
+const receiver=$("memberSelect").value;
+const message=$("privateInput").value.trim();
+if(!receiver||!message)return;
+$("privateSend").disabled=true;
+const {error}=await client.from("chat_messages").insert({
+sender_id:currentUser.id,receiver_id:receiver,message_type:"private",message
+});
+$("privateSend").disabled=false;
+if(error){alert(t("sendError")+error.message);return;}
+$("privateInput").value="";
+await loadPrivate();
 }
 
 $("groupInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendGroup();});
@@ -466,436 +402,417 @@ let peerConnections={};
 let initiatedPeers={};
 let pendingCandidates={};
 let callBusy=false;
+let pollingBusy=false;
 
 const ICE_CONFIG={
- iceServers:[
-  {urls:"stun:stun.l.google.com:19302"},
-  {urls:"stun:stun1.l.google.com:19302"}
- ]
+iceServers:[
+{urls:"stun:stun.l.google.com:19302"},
+{urls:"stun:stun1.l.google.com:19302"}
+]
 };
 
-function callMessage(text){
- $("callStatus").textContent=text;
-}
+function callMessage(text){$("callStatus").textContent=text;}
 
 async function getMicrophone(){
- if(localStream)return localStream;
- if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-  throw new Error("Microphone access requires HTTPS and a supported browser.");
- }
- localStream=await navigator.mediaDevices.getUserMedia({
-  audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
-  video:false
- });
- return localStream;
+if(localStream)return localStream;
+if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+throw new Error("Microphone access requires HTTPS and a supported browser.");
+}
+localStream=await navigator.mediaDevices.getUserMedia({
+audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+video:false
+});
+return localStream;
 }
 
 function showActiveCall(text){
- $("activeCallBox").classList.remove("hidden");
- $("incomingCallBox").classList.add("hidden");
- $("activeCallText").textContent=text;
+$("activeCallBox").classList.remove("hidden");
+$("incomingCallBox").classList.add("hidden");
+$("activeCallText").textContent=text;
 }
 
 async function startGroupCall(){
- if(activeCallId || callBusy)return;
- const invitees=Array.from($("groupInviteSelect").selectedOptions).map(o=>o.value);
-
- if(invitees.length<1){alert("Please select at least one member.");return;}
- if(invitees.length>4){alert("Maximum 4 invited members plus you.");return;}
-
- await createCall("group",invitees);
+if(activeCallId||callBusy)return;
+const invitees=Array.from($("groupInviteSelect").selectedOptions).map(o=>o.value);
+if(invitees.length<1){alert("Please select at least one member.");return;}
+if(invitees.length>4){alert("Maximum 4 invited members plus you.");return;}
+await createCall("group",invitees);
 }
 
 async function startPrivateCall(){
- if(activeCallId || callBusy)return;
- const receiver=$("memberSelect").value;
- if(!receiver){alert("Select a member first.");return;}
- await createCall("private",[receiver]);
+if(activeCallId||callBusy)return;
+const receiver=$("memberSelect").value;
+if(!receiver){alert("Select a member first.");return;}
+await createCall("private",[receiver]);
 }
 
 async function createCall(type,invitees){
- callBusy=true;
- try{
-  await getMicrophone();
+callBusy=true;
+try{
+await getMicrophone();
+const {data:call,error}=await client.from("voice_calls").insert({
+call_type:type,created_by:currentUser.id,status:"ringing"
+}).select("id").single();
+if(error)throw error;
 
-  const {data:call,error}=await client.from("voice_calls").insert({
-   call_type:type,
-   created_by:currentUser.id,
-   status:"ringing"
-  }).select("id").single();
+const rows=[
+{call_id:call.id,user_id:currentUser.id,status:"accepted"},
+...invitees.map(id=>({call_id:call.id,user_id:id,status:"invited"}))
+];
 
-  if(error)throw error;
+const {error:participantError}=await client.from("voice_call_participants").insert(rows);
+if(participantError){
+await client.from("voice_calls").update({status:"ended"}).eq("id",call.id);
+throw participantError;
+}
 
-  const rows=[
-   {call_id:call.id,user_id:currentUser.id,status:"accepted"},
-   ...invitees.map(id=>({call_id:call.id,user_id:id,status:"invited"}))
-  ];
-
-  const {error:participantError}=await client.from("voice_call_participants").insert(rows);
-  if(participantError){
-   await client.from("voice_calls").update({status:"ended"}).eq("id",call.id);
-   throw participantError;
-  }
-
-  activeCallId=call.id;
-  activeCallType=type;
-  callCreator=currentUser.id;
-  signalCursor=0;
-  peerConnections={};
-  initiatedPeers={};
-  pendingCandidates={};
-
-  showActiveCall(type==="group"?"Group call started":"Calling member...");
-  callMessage("Waiting for members to join...");
-  startCallPolling();
- }catch(error){
-  alert("Could not start call: "+error.message);
-  await cleanupCall();
- }finally{
-  callBusy=false;
- }
+activeCallId=call.id;
+activeCallType=type;
+callCreator=currentUser.id;
+signalCursor=0;
+peerConnections={};
+initiatedPeers={};
+pendingCandidates={};
+showActiveCall(type==="group"?"Group call started":"Calling member...");
+callMessage("Waiting for members to join...");
+startCallPolling();
+}catch(error){
+alert("Could not start call: "+error.message);
+await cleanupCall();
+}finally{callBusy=false;}
 }
 
 async function acceptCall(){
- if(!incomingCallId || callBusy)return;
- callBusy=true;
- try{
-  await getMicrophone();
+if(!incomingCallId||callBusy)return;
+callBusy=true;
+const acceptingCallId=incomingCallId;
+try{
+await getMicrophone();
 
-  const {error}=await client.from("voice_call_participants")
-   .update({status:"accepted"})
-   .eq("call_id",incomingCallId)
-   .eq("user_id",currentUser.id);
+const {data:call,error:callError}=await client.from("voice_calls")
+.select("id,status").eq("id",acceptingCallId).maybeSingle();
+if(callError)throw callError;
+if(!call||call.status==="ended")throw new Error("This call has already ended.");
 
-  if(error)throw error;
+const {error}=await client.from("voice_call_participants")
+.update({status:"accepted"})
+.eq("call_id",acceptingCallId)
+.eq("user_id",currentUser.id);
+if(error)throw error;
 
-  activeCallId=incomingCallId;
-  incomingCallId=null;
-  activeCallType="incoming";
-  callCreator=null;
-  signalCursor=0;
-  peerConnections={};
-  initiatedPeers={};
-  pendingCandidates={};
-
-  showActiveCall("Connected to voice call");
-  callMessage("Connecting...");
-  startCallPolling();
- }catch(error){
-  alert("Could not accept call: "+error.message);
- }finally{
-  callBusy=false;
- }
+activeCallId=acceptingCallId;
+incomingCallId=null;
+activeCallType="incoming";
+callCreator=null;
+signalCursor=0;
+peerConnections={};
+initiatedPeers={};
+pendingCandidates={};
+showActiveCall("Connected to voice call");
+callMessage("Connecting...");
+startCallPolling();
+}catch(error){
+alert("Could not accept call: "+error.message);
+if(error.message.includes("already ended")){
+incomingCallId=null;
+$("incomingCallBox").classList.add("hidden");
+await cleanupCall();
+}
+}finally{callBusy=false;}
 }
 
 async function rejectCall(){
- if(!incomingCallId)return;
-
- const id=incomingCallId;
- incomingCallId=null;
- $("incomingCallBox").classList.add("hidden");
-
- const {error}=await client.from("voice_call_participants")
-  .update({status:"rejected"})
-  .eq("call_id",id)
-  .eq("user_id",currentUser.id);
-
- if(error)alert("Could not reject call: "+error.message);
+if(!incomingCallId)return;
+const id=incomingCallId;
+incomingCallId=null;
+$("incomingCallBox").classList.add("hidden");
+const {error}=await client.from("voice_call_participants")
+.update({status:"rejected"}).eq("call_id",id).eq("user_id",currentUser.id);
+if(error)alert("Could not reject call: "+error.message);
 }
 
 async function inviteMoreMembers(ids){
- if(!activeCallId || callCreator!==currentUser.id)return;
-
- const {data:people,error:readError}=await client.from("voice_call_participants")
-  .select("user_id,status").eq("call_id",activeCallId);
-
- if(readError){alert(readError.message);return;}
-
- const active=people.filter(p=>["accepted","invited"].includes(p.status));
- if(active.length+ids.length>5){alert("Maximum 5 people in one call.");return;}
-
- const existing=new Set(people.map(p=>p.user_id));
- const newIds=ids.filter(id=>!existing.has(id));
-
- if(!newIds.length)return;
-
- const {error}=await client.from("voice_call_participants").insert(
-  newIds.map(id=>({call_id:activeCallId,user_id:id,status:"invited"}))
- );
- if(error)alert("Invite failed: "+error.message);
+if(!activeCallId||callCreator!==currentUser.id)return;
+const {data:people,error:readError}=await client.from("voice_call_participants")
+.select("user_id,status").eq("call_id",activeCallId);
+if(readError){alert(readError.message);return;}
+const active=people.filter(p=>["accepted","invited"].includes(p.status));
+const existing=new Set(people.map(p=>p.user_id));
+const newIds=ids.filter(id=>!existing.has(id));
+if(active.length+newIds.length>5){alert("Maximum 5 people in one call.");return;}
+if(!newIds.length)return;
+const {error}=await client.from("voice_call_participants").insert(
+newIds.map(id=>({call_id:activeCallId,user_id:id,status:"invited"}))
+);
+if(error)alert("Invite failed: "+error.message);
 }
 
-/* One connection per pair of members */
+/* One peer connection for each other participant */
 function makePeerConnection(peerId){
- if(peerConnections[peerId])return peerConnections[peerId];
+if(peerConnections[peerId])return peerConnections[peerId];
+const pc=new RTCPeerConnection(ICE_CONFIG);
+peerConnections[peerId]=pc;
+pendingCandidates[peerId]=[];
 
- const pc=new RTCPeerConnection(ICE_CONFIG);
- peerConnections[peerId]=pc;
- pendingCandidates[peerId]=[];
+if(localStream){
+localStream.getTracks().forEach(track=>pc.addTrack(track,localStream));
+}
 
- if(localStream){
-  localStream.getTracks().forEach(track=>pc.addTrack(track,localStream));
- }
+pc.onicecandidate=event=>{
+if(event.candidate)sendSignal(peerId,"candidate",event.candidate.toJSON());
+};
 
- pc.onicecandidate=event=>{
-  if(event.candidate)sendSignal(peerId,"candidate",event.candidate.toJSON());
- };
+pc.ontrack=event=>{
+let audio=$("remote-audio-"+peerId);
+if(!audio){
+audio=document.createElement("audio");
+audio.id="remote-audio-"+peerId;
+audio.autoplay=true;
+audio.playsInline=true;
+$("remoteAudios").appendChild(audio);
+}
+audio.srcObject=event.streams[0];
+audio.play().catch(()=>callMessage("Tap the page once to enable call audio."));
+};
 
- pc.ontrack=event=>{
-  let audio=$("remote-audio-"+peerId);
-  if(!audio){
-   audio=document.createElement("audio");
-   audio.id="remote-audio-"+peerId;
-   audio.autoplay=true;
-   audio.playsInline=true;
-   $("remoteAudios").appendChild(audio);
-  }
-  audio.srcObject=event.streams[0];
-  audio.play().catch(()=>callMessage("Tap the page once to enable call audio."));
- };
-
- pc.onconnectionstatechange=()=>{
-  if(pc.connectionState==="connected")callMessage("Voice call connected");
-  if(pc.connectionState==="failed")callMessage("Connection failed. Network may need TURN relay.");
- };
-
- return pc;
+pc.onconnectionstatechange=()=>{
+if(pc.connectionState==="connected")callMessage("Voice call connected");
+if(pc.connectionState==="failed")callMessage("Connection failed. Network may need TURN relay.");
+};
+return pc;
 }
 
 async function sendSignal(recipient,type,payload){
- if(!activeCallId)return;
- const {error}=await client.from("voice_call_signals").insert({
-  call_id:activeCallId,
-  sender_id:currentUser.id,
-  recipient_id:recipient,
-  signal_type:type,
-  payload
- });
- if(error)console.error("Signal error:",error.message);
+if(!activeCallId)return;
+const {error}=await client.from("voice_call_signals").insert({
+call_id:activeCallId,
+sender_id:currentUser.id,
+recipient_id:recipient,
+signal_type:type,
+payload
+});
+if(error)console.error("Signal error:",error.message);
 }
 
 async function processSignal(signal){
- if(signal.sender_id===currentUser.id)return;
- const peerId=signal.sender_id;
- const pc=makePeerConnection(peerId);
+if(signal.sender_id===currentUser.id)return;
+const peerId=signal.sender_id;
+const pc=makePeerConnection(peerId);
 
- try{
-  if(signal.signal_type==="offer"){
-   await pc.setRemoteDescription(new RTCSessionDescription(signal.payload));
-   const queued=pendingCandidates[peerId]||[];
-   for(const candidate of queued){
-    await pc.addIceCandidate(new RTCIceCandidate(candidate));
-   }
-   pendingCandidates[peerId]=[];
-
-   const answer=await pc.createAnswer();
-   await pc.setLocalDescription(answer);
-   await sendSignal(peerId,"answer",pc.localDescription.toJSON());
-  }
-
-  else if(signal.signal_type==="answer"){
-   if(!pc.remoteDescription){
-    await pc.setRemoteDescription(new RTCSessionDescription(signal.payload));
-    const queued=pendingCandidates[peerId]||[];
-    for(const candidate of queued){
-     await pc.addIceCandidate(new RTCIceCandidate(candidate));
-    }
-    pendingCandidates[peerId]=[];
-   }
-  }
-
-  else if(signal.signal_type==="candidate"){
-   if(pc.remoteDescription){
-    await pc.addIceCandidate(new RTCIceCandidate(signal.payload));
-   }else{
-    pendingCandidates[peerId].push(signal.payload);
-   }
-  }
- }catch(error){
-  console.error("Call signal error:",error);
- }
+try{
+if(signal.signal_type==="offer"){
+if(pc.remoteDescription)return;
+await pc.setRemoteDescription(new RTCSessionDescription(signal.payload));
+const queued=pendingCandidates[peerId]||[];
+for(const candidate of queued){
+await pc.addIceCandidate(new RTCIceCandidate(candidate));
+}
+pendingCandidates[peerId]=[];
+const answer=await pc.createAnswer();
+await pc.setLocalDescription(answer);
+await sendSignal(peerId,"answer",pc.localDescription.toJSON());
+}
+else if(signal.signal_type==="answer"){
+if(!pc.remoteDescription){
+await pc.setRemoteDescription(new RTCSessionDescription(signal.payload));
+const queued=pendingCandidates[peerId]||[];
+for(const candidate of queued){
+await pc.addIceCandidate(new RTCIceCandidate(candidate));
+}
+pendingCandidates[peerId]=[];
+}
+}
+else if(signal.signal_type==="candidate"){
+if(pc.remoteDescription){
+await pc.addIceCandidate(new RTCIceCandidate(signal.payload));
+}else{
+pendingCandidates[peerId].push(signal.payload);
+}
+}
+}catch(error){
+console.error("Call signal error:",error);
+}
 }
 
 async function createOffer(peerId){
- if(initiatedPeers[peerId] || !activeCallId)return;
- initiatedPeers[peerId]=true;
-
- try{
-  const pc=makePeerConnection(peerId);
-  const offer=await pc.createOffer();
-  await pc.setLocalDescription(offer);
-  await sendSignal(peerId,"offer",pc.localDescription.toJSON());
- }catch(error){
-  console.error("Offer error:",error);
- }
+if(initiatedPeers[peerId]||!activeCallId)return;
+initiatedPeers[peerId]=true;
+try{
+const pc=makePeerConnection(peerId);
+const offer=await pc.createOffer();
+await pc.setLocalDescription(offer);
+await sendSignal(peerId,"offer",pc.localDescription.toJSON());
+}catch(error){
+initiatedPeers[peerId]=false;
+console.error("Offer error:",error);
+}
 }
 
 async function pollParticipants(){
- if(!activeCallId)return;
+if(!activeCallId)return;
+const checkedCallId=activeCallId;
 
- const {data:call,error:callError}=await client.from("voice_calls")
-  .select("id,call_type,created_by,status")
-  .eq("id",activeCallId).single();
+const {data:call,error:callError}=await client.from("voice_calls")
+.select("id,call_type,created_by,status")
+.eq("id",checkedCallId).single();
 
- if(callError)return;
- if(call.status==="ended"){
-  callMessage("Call ended");
-  await cleanupCall();
-  return;
- }
-
- const {data:people,error}=await client.from("voice_call_participants")
-  .select("user_id,status").eq("call_id",activeCallId);
-
- if(error)return;
-
- const accepted=people.filter(p=>p.status==="accepted");
- const activeOthers=accepted.filter(p=>p.user_id!==currentUser.id);
-
- if(call.created_by===currentUser.id && accepted.length>1 && call.status==="ringing"){
-  await client.from("voice_calls").update({status:"active"}).eq("id",activeCallId);
- }
-
- if(activeOthers.length===0){
-  callMessage("Waiting for another member to join...");
- }else{
-  callMessage("Connected members: "+accepted.length+" / 5");
- }
-
- /* Lower UUID initiates each peer connection */
- for(const peer of activeOthers){
-  if(currentUser.id<peer.user_id){
-   await createOffer(peer.user_id);
-  }
- }
+if(checkedCallId!==activeCallId)return;
+if(callError)return;
+if(call.status==="ended"){
+callMessage("Call ended");
+await cleanupCall();
+return;
 }
 
+const {data:people,error}=await client.from("voice_call_participants")
+.select("user_id,status").eq("call_id",checkedCallId);
+if(error)return;
+
+const accepted=people.filter(p=>p.status==="accepted");
+const activeOthers=accepted.filter(p=>p.user_id!==currentUser.id);
+
+if(call.created_by===currentUser.id&&accepted.length>1&&call.status==="ringing"){
+await client.from("voice_calls").update({status:"active"}).eq("id",checkedCallId);
+}
+
+if(activeOthers.length===0){
+callMessage("Waiting for another member to join...");
+}else{
+callMessage("Connected members: "+accepted.length+" / 5");
+}
+
+/* Lower UUID initiates each pair's connection */
+for(const peer of activeOthers){
+if(currentUser.id<peer.user_id){
+await createOffer(peer.user_id);
+}
+}
+}
+
+/* FIXED: Only fetch signals addressed to this logged-in member */
 async function pollSignals(){
- if(!activeCallId)return;
+if(!activeCallId||!currentUser)return;
+const checkedCallId=activeCallId;
 
- const {data,error}=await client.from("voice_call_signals")
-  .select("id,call_id,sender_id,recipient_id,signal_type,payload")
-  .eq("call_id",activeCallId)
-  .gt("id",signalCursor)
-  .order("id",{ascending:true})
-  .limit(100);
+const {data,error}=await client.from("voice_call_signals")
+.select("id,call_id,sender_id,recipient_id,signal_type,payload")
+.eq("call_id",checkedCallId)
+.eq("recipient_id",currentUser.id)
+.gt("id",signalCursor)
+.order("id",{ascending:true})
+.limit(100);
 
- if(error)return;
+if(error){
+console.error("Signal polling error:",error.message);
+return;
+}
+if(checkedCallId!==activeCallId)return;
 
- for(const signal of data||[]){
-  signalCursor=Math.max(signalCursor,Number(signal.id));
-  if(signal.recipient_id===currentUser.id){
-   await processSignal(signal);
-  }
- }
+for(const signal of data||[]){
+await processSignal(signal);
+signalCursor=Number(signal.id);
+}
 }
 
 async function checkIncomingCalls(){
- if(activeCallId || incomingCallId)return;
+if(activeCallId||incomingCallId)return;
+const {data:invites,error}=await client.from("voice_call_participants")
+.select("call_id").eq("user_id",currentUser.id).eq("status","invited").limit(10);
+if(error||!invites?.length)return;
 
- const {data:invites,error}=await client.from("voice_call_participants")
-  .select("call_id").eq("user_id",currentUser.id).eq("status","invited")
-  .limit(10);
+for(const invite of invites){
+const {data:call}=await client.from("voice_calls")
+.select("id,call_type,created_by,status")
+.eq("id",invite.call_id).maybeSingle();
+if(!call||call.status==="ended")continue;
 
- if(error || !invites?.length)return;
+const {data:creator}=await client.from("profiles")
+.select("full_name").eq("id",call.created_by).maybeSingle();
 
- for(const invite of invites){
-  const {data:call}=await client.from("voice_calls")
-   .select("id,call_type,created_by,status")
-   .eq("id",invite.call_id).maybeSingle();
-
-  if(!call || call.status==="ended")continue;
-
-  const {data:creator}=await client.from("profiles")
-   .select("full_name").eq("id",call.created_by).maybeSingle();
-
-  incomingCallId=call.id;
-  incomingCallerName=creator?.full_name||"Bandel Member";
-  $("incomingCallText").textContent=
-   incomingCallerName+" is calling you ("+call.call_type+")";
-  $("incomingCallBox").classList.remove("hidden");
-  break;
- }
+incomingCallId=call.id;
+incomingCallerName=creator?.full_name||"Bandel Member";
+$("incomingCallText").textContent=incomingCallerName+" is calling you ("+call.call_type+")";
+$("incomingCallBox").classList.remove("hidden");
+break;
+}
 }
 
 async function pollCallSystem(){
- if(!currentUser)return;
-
- if(activeCallId){
-  await pollParticipants();
-  if(activeCallId)await pollSignals();
- }else{
-  await checkIncomingCalls();
- }
+if(!currentUser||pollingBusy)return;
+pollingBusy=true;
+try{
+if(activeCallId){
+await pollParticipants();
+if(activeCallId)await pollSignals();
+}else{
+await checkIncomingCalls();
+}
+}finally{pollingBusy=false;}
 }
 
 function startCallPolling(){
- if(callTimer)clearInterval(callTimer);
- pollCallSystem();
- callTimer=setInterval(pollCallSystem,1200);
+if(callTimer)clearInterval(callTimer);
+pollCallSystem();
+callTimer=setInterval(pollCallSystem,1200);
 }
 
 function toggleMute(){
- if(!localStream)return;
- isMuted=!isMuted;
- localStream.getAudioTracks().forEach(track=>track.enabled=!isMuted);
- $("muteButton").textContent=isMuted?"Unmute":"Mute";
+if(!localStream)return;
+isMuted=!isMuted;
+localStream.getAudioTracks().forEach(track=>track.enabled=!isMuted);
+$("muteButton").textContent=isMuted?"Unmute":"Mute";
 }
 
 async function leaveCall(silent=false){
- if(!activeCallId){
-  await cleanupCall();
-  return;
- }
+if(!activeCallId){
+await cleanupCall();
+return;
+}
+const id=activeCallId;
+const creator=callCreator;
 
- const id=activeCallId;
- const creator=callCreator;
-
- if(creator===currentUser.id){
-  await client.from("voice_calls").update({status:"ended"}).eq("id",id);
- }else{
-  await client.from("voice_call_participants")
-   .update({status:"left"}).eq("call_id",id).eq("user_id",currentUser.id);
- }
-
- await cleanupCall();
- if(!silent)alert("Call ended.");
+if(creator===currentUser.id){
+await client.from("voice_calls").update({status:"ended"}).eq("id",id);
+}else{
+await client.from("voice_call_participants")
+.update({status:"left"}).eq("call_id",id).eq("user_id",currentUser.id);
+}
+await cleanupCall();
+if(!silent)alert("Call ended.");
 }
 
 async function cleanupCall(){
- if(callTimer){clearInterval(callTimer);callTimer=null;}
+if(callTimer){clearInterval(callTimer);callTimer=null;}
+Object.values(peerConnections).forEach(pc=>{
+try{pc.close();}catch(e){}
+});
+peerConnections={};
+initiatedPeers={};
+pendingCandidates={};
 
- Object.values(peerConnections).forEach(pc=>{
-  try{pc.close();}catch(e){}
- });
-
- peerConnections={};
- initiatedPeers={};
- pendingCandidates={};
-
- if(localStream){
-  localStream.getTracks().forEach(track=>track.stop());
-  localStream=null;
- }
-
- $("remoteAudios").innerHTML="";
- $("activeCallBox").classList.add("hidden");
- $("incomingCallBox").classList.add("hidden");
- $("muteButton").textContent="Mute";
-
- activeCallId=null;
- activeCallType=null;
- callCreator=null;
- incomingCallId=null;
- isMuted=false;
- signalCursor=0;
+if(localStream){
+localStream.getTracks().forEach(track=>track.stop());
+localStream=null;
 }
 
-/* Check for invitations while the page is open */
+$("remoteAudios").innerHTML="";
+$("activeCallBox").classList.add("hidden");
+$("incomingCallBox").classList.add("hidden");
+$("muteButton").textContent="Mute";
+
+activeCallId=null;
+activeCallType=null;
+callCreator=null;
+incomingCallId=null;
+isMuted=false;
+signalCursor=0;
+}
+
 client.auth.onAuthStateChange(event=>{
- if(event==="SIGNED_OUT")location.reload();
+if(event==="SIGNED_OUT")location.reload();
 });
 
+applyLanguage();
 startPage();
 </script>
 </body>

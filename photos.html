@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,11 +26,54 @@ button:disabled{opacity:.6}
 .message{margin-top:12px;overflow-wrap:anywhere}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .photo{border:1px solid #b7e4c0;border-radius:9px;overflow:hidden;background:white}
-.photo img{width:100%;height:180px;object-fit:cover;display:block}
+.photo img{width:100%;height:180px;object-fit:cover;display:block;cursor:zoom-in}
+.photo img:active{opacity:.85}
 .caption{padding:9px;font-size:14px}
 .language-box{margin:12px 0}
 select{padding:9px;border-radius:7px;border:1px solid #a7d7b0;font-size:15px}
 @media(max-width:420px){.grid{grid-template-columns:1fr}}
+
+/* Full screen photo viewer */
+#photoViewer{
+display:none;
+position:fixed;
+inset:0;
+z-index:99999;
+background:rgba(0,0,0,.96);
+align-items:center;
+justify-content:center;
+padding:55px 12px 25px;
+}
+#photoViewer.active{display:flex}
+#viewerImage{
+max-width:100%;
+max-height:100%;
+object-fit:contain;
+display:block;
+}
+#closeViewer{
+position:absolute;
+top:12px;
+right:14px;
+width:46px;
+height:46px;
+border-radius:50%;
+background:#fff;
+color:#14532d;
+font-size:28px;
+padding:0;
+z-index:2;
+}
+#viewerCaption{
+position:absolute;
+bottom:10px;
+left:12px;
+right:12px;
+color:white;
+text-align:center;
+font-size:15px;
+overflow-wrap:anywhere;
+}
 </style>
 </head>
 
@@ -89,6 +131,13 @@ select{padding:9px;border-radius:7px;border:1px solid #a7d7b0;font-size:15px}
 </div>
 
 </section>
+</div>
+
+<!-- Full screen photo viewer -->
+<div id="photoViewer" role="dialog" aria-modal="true" aria-label="Photo viewer">
+<button id="closeViewer" type="button" aria-label="Close photo">×</button>
+<img id="viewerImage" alt="Bandel Village Photo">
+<div id="viewerCaption"></div>
 </div>
 
 <script>
@@ -191,6 +240,39 @@ let checking=false;
 let uploading=false;
 let loadingPhotos=false;
 let emptyPhotos=false;
+
+const photoViewer=document.getElementById("photoViewer");
+const viewerImage=document.getElementById("viewerImage");
+const viewerCaption=document.getElementById("viewerCaption");
+
+function openPhoto(url,caption){
+viewerImage.src=url;
+viewerImage.alt=caption||t("villagePhoto");
+viewerCaption.textContent=caption||"";
+photoViewer.classList.add("active");
+document.body.style.overflow="hidden";
+}
+
+function closePhoto(){
+photoViewer.classList.remove("active");
+viewerImage.src="";
+viewerCaption.textContent="";
+document.body.style.overflow="";
+}
+
+document.getElementById("closeViewer").addEventListener("click",closePhoto);
+
+photoViewer.addEventListener("click",function(e){
+if(e.target===photoViewer){
+closePhoto();
+}
+});
+
+document.addEventListener("keydown",function(e){
+if(e.key==="Escape"&&photoViewer.classList.contains("active")){
+closePhoto();
+}
+});
 
 async function checkMember(){
 if(checking)return;
@@ -325,14 +407,19 @@ if(signedError||!data)continue;
 
 const item=document.createElement("div");
 item.className="photo";
+
 const img=document.createElement("img");
 img.src=data.signedUrl;
 img.alt=photo.caption||t("villagePhoto");
 img.loading="lazy";
+img.addEventListener("click",function(){
+openPhoto(data.signedUrl,photo.caption||t("villagePhoto"));
+});
 
 const caption=document.createElement("div");
 caption.className="caption";
 caption.textContent=photo.caption||t("village");
+
 item.appendChild(img);
 item.appendChild(caption);
 gallery.appendChild(item);
@@ -363,6 +450,7 @@ if(event==="SIGNED_OUT"){
 currentUser=null;
 memberArea.style.display="none";
 loginArea.style.display="block";
+closePhoto();
 }
 });
 

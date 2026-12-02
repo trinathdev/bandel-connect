@@ -10,157 +10,40 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;500;600;700&display=swap" rel="stylesheet">
-
 <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:white;
- color:#174d32;
-}
-
-html[lang="or"] body,
-html[lang="or"] button,
-html[lang="or"] select,
-html[lang="or"] a,
-html[lang="or"] h1,
-html[lang="or"] h2,
-html[lang="or"] h3,
-html[lang="or"] p,
-html[lang="or"] label{
- font-family:"Noto Sans Oriya",sans-serif;
-}
-
-header{
- background:#14532d;
- color:white;
- padding:22px 12px;
- text-align:center;
-}
-
+body{margin:0;font-family:Arial,sans-serif;background:white;color:#174d32}
+html[lang="or"] body,html[lang="or"] button,html[lang="or"] select,html[lang="or"] a,html[lang="or"] h1,html[lang="or"] h2,html[lang="or"] h3,html[lang="or"] p,html[lang="or"] label{font-family:"Noto Sans Oriya",sans-serif}
+header{background:#14532d;color:white;padding:22px 12px;text-align:center}
 header h1{margin:0;font-size:27px}
 header p{margin:10px 0}
-
 .welcome{text-align:center;padding:25px 12px}
 .welcome h2{font-size:27px;margin-bottom:10px}
-
-.actions{
- display:flex;
- justify-content:center;
- gap:12px;
- padding:10px 15px 25px;
-}
-
-.actions a{
- background:#198754;
- color:white;
- text-decoration:none;
- padding:14px 28px;
- border-radius:8px;
- font-weight:bold;
-}
-
-.section-title{
- text-align:center;
- color:#14532d;
- margin:20px 10px;
-}
-
-.news-section{
- padding:5px 12px 20px;
- max-width:850px;
- margin:auto;
-}
-
-.news-card{
- border:1px solid #b7dfc5;
- border-radius:12px;
- padding:16px;
- margin-bottom:13px;
-}
-
+.actions{display:flex;justify-content:center;gap:12px;padding:10px 15px 15px;flex-wrap:wrap}
+.actions a{background:#198754;color:white;text-decoration:none;padding:14px 28px;border-radius:8px;font-weight:bold}
+.notification-area{text-align:center;padding:8px 12px 22px}
+#enableNotifications{background:#14532d;color:white;border:0;border-radius:8px;padding:13px 20px;font-size:15px;font-weight:bold}
+#notificationStatus{font-size:13px;margin-top:9px;color:#55745e}
+.section-title{text-align:center;color:#14532d;margin:20px 10px}
+.news-section{padding:5px 12px 20px;max-width:850px;margin:auto}
+.news-card{border:1px solid #b7dfc5;border-radius:12px;padding:16px;margin-bottom:13px}
 .news-card h3{margin:0 0 10px}
 .news-card p{line-height:1.7;white-space:pre-wrap}
-
-.news-card img{
- width:100%;
- max-height:300px;
- object-fit:cover;
- border-radius:8px;
-}
-
-.news-status{
- text-align:center;
- padding:16px;
- color:#55745e;
-}
-
-.grid{
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:13px;
- padding:12px;
-}
-
-.item{
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- min-height:115px;
- border:1px solid #b7dfc5;
- border-radius:12px;
- padding:20px 8px;
- text-align:center;
- color:#14532d;
- background:white;
- font-size:17px;
- font-weight:bold;
- text-decoration:none;
-}
-
-.emoji{
- display:block;
- font-size:32px;
- margin-bottom:10px;
-}
-
+.news-card img{width:100%;max-height:300px;object-fit:cover;border-radius:8px}
+.news-status{text-align:center;padding:16px;color:#55745e}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;padding:12px}
+.item{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:115px;border:1px solid #b7dfc5;border-radius:12px;padding:20px 8px;text-align:center;color:#14532d;background:white;font-size:17px;font-weight:bold;text-decoration:none}
+.emoji{display:block;font-size:32px;margin-bottom:10px}
 .language-item{gap:10px}
-
-#bandelLanguage{
- width:90%;
- max-width:180px;
- padding:11px;
- border:1px solid #a7d9b5;
- border-radius:8px;
- background:white;
- color:#14532d;
- font-size:15px;
-}
-
-footer{
- text-align:center;
- padding:25px;
- color:#47745a;
- font-size:13px;
-}
-
-@media(min-width:650px){
- .grid{
-  grid-template-columns:repeat(3,1fr);
-  max-width:900px;
-  margin:auto;
- }
-}
+#bandelLanguage{width:90%;max-width:180px;padding:11px;border:1px solid #a7d9b5;border-radius:8px;background:white;color:#14532d;font-size:15px}
+footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr);max-width:900px;margin:auto}}
 </style>
 </head>
 
 <body>
-
 <header>
 <h1>🌿 BANDEL CONNECT</h1>
 <p id="tagline">Apna gaon, apne log, apni community.</p>
@@ -176,8 +59,12 @@ footer{
 <a href="login.html" id="login">Login</a>
 </div>
 
-<h2 class="section-title" id="latestNews">📰 Latest Village News</h2>
+<div class="notification-area" id="notificationArea" hidden>
+<button id="enableNotifications">🔔 Enable Notifications</button>
+<div id="notificationStatus"></div>
+</div>
 
+<h2 class="section-title" id="latestNews">📰 Latest Village News</h2>
 <section class="news-section">
 <div id="newsList" class="news-status">News loading...</div>
 </section>
@@ -185,47 +72,14 @@ footer{
 <h2 class="section-title" id="explore">🌿 Explore Bandel</h2>
 
 <main class="grid">
-
-<a class="item" href="news.html">
-<span class="emoji">📰</span>
-<span id="news">News</span>
-</a>
-
-<a class="item" href="photos.html">
-<span class="emoji">📸</span>
-<span id="photos">Photos</span>
-</a>
-
-<a class="item" href="videos.html">
-<span class="emoji">🎥</span>
-<span id="videos">Videos</span>
-</a>
-
-<a class="item" href="events.html">
-<span class="emoji">🎉</span>
-<span id="events">Events</span>
-</a>
-
-<a class="item" href="jobs.html">
-<span class="emoji">💼</span>
-<span id="jobs">Village Jobs</span>
-</a>
-
-<a class="item" href="chat.html">
-<span class="emoji">💬</span>
-<span id="chat">Chat</span>
-</a>
-
-<a class="item" href="buy-sell.html">
-<span class="emoji">🛒</span>
-<span id="buySell">Buy & Sell</span>
-</a>
-
-<a class="item" href="profile.html">
-<span class="emoji">👤</span>
-<span id="profile">My Profile</span>
-</a>
-
+<a class="item" href="news.html"><span class="emoji">📰</span><span id="news">News</span></a>
+<a class="item" href="photos.html"><span class="emoji">📸</span><span id="photos">Photos</span></a>
+<a class="item" href="videos.html"><span class="emoji">🎥</span><span id="videos">Videos</span></a>
+<a class="item" href="events.html"><span class="emoji">🎉</span><span id="events">Events</span></a>
+<a class="item" href="jobs.html"><span class="emoji">💼</span><span id="jobs">Village Jobs</span></a>
+<a class="item" href="chat.html"><span class="emoji">💬</span><span id="chat">Chat</span></a>
+<a class="item" href="buy-sell.html"><span class="emoji">🛒</span><span id="buySell">Buy & Sell</span></a>
+<a class="item" href="profile.html"><span class="emoji">👤</span><span id="profile">My Profile</span></a>
 <div class="item language-item">
 <span class="emoji">🌐</span>
 <label for="bandelLanguage" id="languageLabel">Language</label>
@@ -234,7 +88,6 @@ footer{
 <option value="Odia">Odia</option>
 </select>
 </div>
-
 </main>
 
 <footer>
@@ -248,18 +101,12 @@ const translations = {
   tagline:"Apna gaon, apne log, apni community.",
   welcome:"Welcome to Bandel",
   intro:"Connect with your village and your people.",
-  register:"Register",
-  login:"Login",
+  register:"Register",login:"Login",
   latestNews:"📰 Latest Village News",
   explore:"🌿 Explore Bandel",
-  news:"News",
-  photos:"Photos",
-  videos:"Videos",
-  events:"Events",
-  jobs:"Village Jobs",
-  chat:"Chat",
-  buySell:"Buy & Sell",
-  profile:"My Profile",
+  news:"News",photos:"Photos",videos:"Videos",
+  events:"Events",jobs:"Village Jobs",chat:"Chat",
+  buySell:"Buy & Sell",profile:"My Profile",
   languageLabel:"Language",
   copyright:"© 2026 Bandel Connect",
   footerText:"Made with ❤️ for Bandel",
@@ -269,22 +116,16 @@ const translations = {
   failed:"Could not load news. Please try again later.",
   empty:"No village news has been published yet."
  },
-
  Odia:{
   tagline:"ଆମ ଗାଁ, ଆମ ଲୋକ, ଆମ ସମ୍ପ୍ରଦାୟ।",
   welcome:"ବଣ୍ଡେଲକୁ ସ୍ୱାଗତ",
   intro:"ଆପଣଙ୍କ ଗାଁ ଓ ଗାଁର ଲୋକଙ୍କ ସହ ଯୋଡ଼ି ହୁଅନ୍ତୁ।",
-  register:"ପଞ୍ଜୀକରଣ",
-  login:"ଲଗଇନ୍",
+  register:"ପଞ୍ଜୀକରଣ",login:"ଲଗଇନ୍",
   latestNews:"📰 ଗାଁର ସର୍ବଶେଷ ଖବର",
   explore:"🌿 ବଣ୍ଡେଲକୁ ଜାଣନ୍ତୁ",
-  news:"ଖବର",
-  photos:"ଫଟୋ",
-  videos:"ଭିଡିଓ",
-  events:"କାର୍ଯ୍ୟକ୍ରମ",
-  jobs:"ଗାଁର କାମ",
-  chat:"ଚାଟ୍",
-  buySell:"କିଣା ଓ ବିକ୍ରି",
+  news:"ଖବର",photos:"ଫଟୋ",videos:"ଭିଡିଓ",
+  events:"କାର୍ଯ୍ୟକ୍ରମ",jobs:"ଗାଁର କାମ",
+  chat:"ଚାଟ୍",buySell:"କିଣା ଓ ବିକ୍ରି",
   profile:"ମୋ ପ୍ରୋଫାଇଲ୍",
   languageLabel:"Language",
   copyright:"© 2026 ବଣ୍ଡେଲ କନେକ୍ଟ",
@@ -298,53 +139,38 @@ const translations = {
 };
 
 function getLanguage(){
- return localStorage.getItem("bandel_language")==="Odia"
-  ?"Odia":"English";
+ return localStorage.getItem("bandel_language")==="Odia"?"Odia":"English";
 }
 
 function applyLanguage(){
  const lang=getLanguage();
  const words=translations[lang];
-
  document.documentElement.lang=lang==="Odia"?"or":"en";
-
  Object.keys(words).forEach(key=>{
   const element=document.getElementById(key);
-  if(element) element.textContent=words[key];
+  if(element)element.textContent=words[key];
  });
-
  document.getElementById("bandelLanguage").value=lang;
-
  const box=document.getElementById("newsList");
  const state=box.dataset.state;
-
- if(state && state!=="loaded" && words[state]){
-  box.textContent=words[state];
- }
+ if(state&&state!=="loaded"&&words[state])box.textContent=words[state];
 }
 
 document.getElementById("bandelLanguage").addEventListener("change",function(){
  localStorage.setItem("bandel_language",this.value);
  applyLanguage();
 });
-
 applyLanguage();
 
 const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
 const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+const VAPID_PUBLIC_KEY="BM3AcdaJmvPPyrxsVL7wJpo34IaCysf1CONboMhqTl4qazvt5XG-AaYHrQAKBbKhQfc_G5eHOVJ5yxbdz33npfc";
 
-const db=window.supabase.createClient(
- SUPABASE_URL,
- SUPABASE_KEY
-);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 function safeText(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  })[c]);
 }
 
@@ -352,9 +178,7 @@ function safeImageUrl(value){
  try{
   const url=new URL(value);
   return url.protocol==="https:"||url.protocol==="http:"?url.href:"";
- }catch{
-  return "";
- }
+ }catch{return "";}
 }
 
 async function loadNews(){
@@ -363,69 +187,147 @@ async function loadNews(){
  applyLanguage();
 
  const {data:{user},error:authError}=await db.auth.getUser();
-
  if(authError||!user){
-  box.dataset.state="loginNews";
-  applyLanguage();
-  return;
+  box.dataset.state="loginNews";applyLanguage();return;
  }
 
  const {data:profile,error:profileError}=await db
-  .from("profiles")
-  .select("village,account_status")
-  .eq("id",user.id)
-  .single();
+  .from("profiles").select("village,account_status").eq("id",user.id).single();
 
- if(profileError||!profile||
-    profile.village!=="Bandel"||
-    profile.account_status!=="approved"){
-  box.dataset.state="denied";
-  applyLanguage();
-  return;
+ if(profileError||!profile||profile.village!=="Bandel"||profile.account_status!=="approved"){
+  box.dataset.state="denied";applyLanguage();return;
  }
 
- const {data,error}=await db
-  .from("news")
+ const {data,error}=await db.from("news")
   .select("id,title,content,image_url,created_at")
-  .order("created_at",{ascending:false})
-  .limit(10);
+  .order("created_at",{ascending:false}).limit(10);
 
- if(error){
-  box.dataset.state="failed";
-  applyLanguage();
-  return;
- }
-
- if(!data||data.length===0){
-  box.dataset.state="empty";
-  applyLanguage();
-  return;
- }
+ if(error){box.dataset.state="failed";applyLanguage();return;}
+ if(!data||data.length===0){box.dataset.state="empty";applyLanguage();return;}
 
  box.dataset.state="loaded";
  box.className="";
-
  box.innerHTML=data.map(item=>{
   const image=safeImageUrl(item.image_url);
-  const date=item.created_at
-   ?new Date(item.created_at).toLocaleDateString(
-      getLanguage()==="Odia"?"or-IN":"en-IN"
-    )
-   :"";
-
-  return `
-   <article class="news-card">
-    <h3>${safeText(item.title)}</h3>
-    <div>${safeText(date)}</div>
-    <p>${safeText(item.content)}</p>
-    ${image?`<img src="${safeText(image)}" alt="Village news photo" loading="lazy">`:""}
-   </article>
-  `;
+  const date=item.created_at?new Date(item.created_at).toLocaleDateString(
+   getLanguage()==="Odia"?"or-IN":"en-IN"):"";
+  return `<article class="news-card">
+   <h3>${safeText(item.title)}</h3>
+   <div>${safeText(date)}</div>
+   <p>${safeText(item.content)}</p>
+   ${image?`<img src="${safeText(image)}" alt="Village news photo" loading="lazy">`:""}
+  </article>`;
  }).join("");
 }
 
-loadNews();
-</script>
+function urlBase64ToUint8Array(base64String){
+ const padding="=".repeat((4-base64String.length%4)%4);
+ const base64=(base64String+padding).replace(/-/g,"+").replace(/_/g,"/");
+ const raw=atob(base64);
+ return Uint8Array.from([...raw].map(char=>char.charCodeAt(0)));
+}
 
+async function setupNotifications(){
+ const area=document.getElementById("notificationArea");
+ const button=document.getElementById("enableNotifications");
+ const status=document.getElementById("notificationStatus");
+
+ try{
+  const {data:{user}}=await db.auth.getUser();
+  if(!user)return;
+
+  const {data:profile}=await db.from("profiles")
+   .select("village,account_status").eq("id",user.id).single();
+
+  if(!profile||profile.village!=="Bandel"||profile.account_status!=="approved")return;
+
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)){
+   area.hidden=false;
+   button.hidden=true;
+   status.textContent="Push notifications are not supported by this browser.";
+   return;
+  }
+
+  area.hidden=false;
+
+  if(Notification.permission==="denied"){
+   button.hidden=true;
+   status.textContent="Notifications are blocked in browser settings.";
+   return;
+  }
+
+  const registration=await navigator.serviceWorker.register("./sw.js");
+  const existing=await registration.pushManager.getSubscription();
+
+  if(existing){
+   const saved=await db.from("push_subscriptions").upsert({
+    user_id:user.id,
+    endpoint:existing.endpoint,
+    p256dh:existing.toJSON().keys.p256dh,
+    auth:existing.toJSON().keys.auth
+   },{onConflict:"endpoint"});
+
+   if(saved.error)throw saved.error;
+   button.hidden=true;
+   status.textContent="Notifications are enabled on this device.";
+  }
+ }catch(error){
+  console.error("Notification setup:",error);
+  status.textContent="Could not check notification settings. Please try again.";
+ }
+}
+
+document.getElementById("enableNotifications").addEventListener("click",async()=>{
+ const button=document.getElementById("enableNotifications");
+ const status=document.getElementById("notificationStatus");
+ button.disabled=true;
+ status.textContent="Please wait...";
+
+ try{
+  const {data:{user},error:authError}=await db.auth.getUser();
+  if(authError||!user)throw new Error("Please login first.");
+
+  const {data:profile,error:profileError}=await db.from("profiles")
+   .select("village,account_status").eq("id",user.id).single();
+
+  if(profileError||!profile||profile.village!=="Bandel"||profile.account_status!=="approved"){
+   throw new Error("Only approved Bandel members can enable notifications.");
+  }
+
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)){
+   throw new Error("This browser does not support push notifications.");
+  }
+
+  const permission=await Notification.requestPermission();
+  if(permission!=="granted")throw new Error("Notification permission was not granted.");
+
+  const registration=await navigator.serviceWorker.register("./sw.js");
+  const subscription=await registration.pushManager.subscribe({
+   userVisibleOnly:true,
+   applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+  });
+
+  const keys=subscription.toJSON().keys;
+  const {error}=await db.from("push_subscriptions").upsert({
+   user_id:user.id,
+   endpoint:subscription.endpoint,
+   p256dh:keys.p256dh,
+   auth:keys.auth
+  },{onConflict:"endpoint"});
+
+  if(error)throw error;
+
+  button.hidden=true;
+  status.textContent="Notifications enabled successfully on this device!";
+ }catch(error){
+  console.error(error);
+  status.textContent=error.message||"Could not enable notifications.";
+  button.disabled=false;
+ }
+});
+
+loadNews();
+setupNotifications();
+</script>
 </body>
 </html>

@@ -27,6 +27,7 @@ button{background:#198754;color:white;border:0;font-weight:bold;cursor:pointer}
 .small{font-size:13px;color:#47745a}
 .hidden{display:none}
 h2,h3{margin-top:5px}
+.notification-target{outline:3px solid #f59e0b;background:#fffbea;scroll-margin-top:20px}
 </style>
 </head>
 
@@ -84,6 +85,7 @@ const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
 const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+const requestedEventId=new URLSearchParams(window.location.search).get("id");
 let currentUser=null;
 let editingId=null;
 
@@ -213,7 +215,7 @@ async function sendLink(){
   email,
   options:{
    shouldCreateUser:false,
-   emailRedirectTo:location.origin+location.pathname
+   emailRedirectTo:window.location.href
   }
  });
 
@@ -335,6 +337,7 @@ async function loadEvents(){
  data.forEach(item=>{
   const card=document.createElement("div");
   card.className="card";
+  card.dataset.eventId=String(item.id);
 
   const title=document.createElement("h3");
   title.textContent="🎉 "+item.title;
@@ -369,7 +372,16 @@ async function loadEvents(){
   }
 
   list.append(card);
+  if(requestedEventId && String(item.id)===requestedEventId){
+   card.classList.add("notification-target");
+   setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"center"}),250);
+  }
  });
+ if(requestedEventId && !Array.from(list.children).some(el=>el.dataset.eventId===requestedEventId)){
+  const note=document.createElement("p");
+  note.textContent="This event could not be found. It may have been removed.";
+  list.prepend(note);
+ }
 }
 
 async function logout(){

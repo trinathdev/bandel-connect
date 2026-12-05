@@ -26,6 +26,7 @@ button:disabled{opacity:.6}
 .hidden{display:none}
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>*{flex:1}
+.notification-target{outline:3px solid #f59e0b;background:#fffbea;scroll-margin-top:20px}
 </style>
 </head>
 <body>
@@ -112,6 +113,7 @@ const SUPABASE_KEY = "sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+const requestedItemId=new URLSearchParams(window.location.search).get("id");
 let currentUser = null;
 let approvedMember = false;
 let currentLanguage = "English";
@@ -358,6 +360,7 @@ async function loadItems(){
  for(const item of items){
   const card=document.createElement("div");
   card.className="item";
+  card.dataset.itemId=String(item.id);
 
   const heading=document.createElement("h3");
   heading.textContent=item.item_name;
@@ -405,6 +408,15 @@ async function loadItems(){
   card.appendChild(date);
 
   box.appendChild(card);
+  if(requestedItemId && String(item.id)===requestedItemId){
+   card.classList.add("notification-target");
+   setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"center"}),250);
+  }
+ }
+ if(requestedItemId && !Array.from(box.children).some(el=>el.dataset.itemId===requestedItemId)){
+  const note=document.createElement("p");
+  note.textContent="This listing could not be found. It may have been removed or is not available.";
+  box.prepend(note);
  }
 }
 

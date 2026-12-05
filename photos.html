@@ -1,14 +1,16 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
 <title>Bandel Connect - Village Photos</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#fff;color:#174d2b}
@@ -40,6 +42,7 @@ select{padding:9px;border-radius:7px;border:1px solid #a7d7b0;font-size:15px}
 #viewerCaption{position:absolute;bottom:10px;left:12px;right:12px;color:white;text-align:center;font-size:15px;overflow-wrap:anywhere}
 </style>
 </head>
+
 <body>
 <header>
 <h1>🌿 BANDEL CONNECT</h1>
@@ -82,7 +85,7 @@ select{padding:9px;border-radius:7px;border:1px solid #a7d7b0;font-size:15px}
 <button type="submit" id="uploadButton">Upload Photo</button>
 </form>
 <div class="message" id="uploadMessage"></div>
-<p id="sizeNote">Maximum photo size: 50 MB</p>
+<p id="sizeNote">Maximum photo size: 100 MB</p>
 </div>
 
 <div class="card">
@@ -103,7 +106,12 @@ select{padding:9px;border-radius:7px;border:1px solid #a7d7b0;font-size:15px}
 const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
 const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const MAX_PHOTO_SIZE=50*1024*1024;
+
+const MAX_PHOTO_SIZE=100*1024*1024;
+
+// Notification se aayi Photo ID
+const requestedPhotoId=new URLSearchParams(location.search).get("id");
+let requestedPhotoOpened=false;
 
 const translations={
 English:{
@@ -113,18 +121,19 @@ emailPlaceholder:"Enter your registered email",loginButton:"Send Login Link",sen
 welcomeTitle:"Welcome to Bandel Photos! 📸",logoutButton:"Logout",
 uploadTitle:"Upload Village Photo",selectPhotoLabel:"Select Photo",captionLabel:"Photo Caption",
 captionPlaceholder:"Write photo caption...",uploadButton:"Upload Photo",uploading:"Uploading...",
-sizeNote:"Maximum photo size: 50 MB",galleryTitle:"🌿 Bandel Village Gallery",
+sizeNote:"Maximum photo size: 100 MB",galleryTitle:"🌿 Bandel Village Gallery",
 loggedIn:"Logged in as: ",loginSent:"Login link sent! Apna email inbox check karein.",
 notApproved:"Your account is not approved yet. Please contact the Main Admin.",
 loginFirst:"Please login first.",selectImage:"Please select an image.",
-invalidImage:"Please select a valid image.",fileTooLarge:"Photo must be 50 MB or smaller.",
+invalidImage:"Please select a valid image.",fileTooLarge:"Photo must be 100 MB or smaller.",
 uploadSuccess:"Photo uploaded successfully! 🌿",uploadError:"Upload error: ",
 loading:"Loading photos...",empty:"No photos have been uploaded yet.",
 loadError:"Photos could not be loaded.",galleryError:"Gallery error: ",
 error:"Error: ",logoutSuccess:"Logout successful.",
-dateLocale:"en-IN",villagePhoto:"Bandel Village Photo",village:"Bandel Village",
+villagePhoto:"Bandel Village Photo",village:"Bandel Village",
 delete:"🗑️ Delete Photo",deleting:"Deleting...",deleteConfirm:"Are you sure you want to delete this photo?",
-deleteSuccess:"Photo deleted successfully.",deleteError:"Delete error: "
+deleteSuccess:"Photo deleted successfully.",deleteError:"Delete error: ",
+photoNotFound:"Requested photo could not be found."
 },
 Odia:{
 pageTitle:"📸 ବଣ୍ଡେଲ ଗ୍ରାମର ଫଟୋ",languageLabel:"ଭାଷା:",
@@ -135,27 +144,32 @@ sending:"ପଠାଯାଉଛି...",welcomeTitle:"ବଣ୍ଡେଲ ଫଟୋ
 logoutButton:"ଲଗଆଉଟ୍",uploadTitle:"ଗାଁର ଫଟୋ ଅପଲୋଡ୍ କରନ୍ତୁ",
 selectPhotoLabel:"ଫଟୋ ବାଛନ୍ତୁ",captionLabel:"ଫଟୋର ବର୍ଣ୍ଣନା",
 captionPlaceholder:"ଫଟୋ ବିଷୟରେ ଲେଖନ୍ତୁ...",uploadButton:"ଫଟୋ ଅପଲୋଡ୍ କରନ୍ତୁ",
-uploading:"ଅପଲୋଡ୍ ହେଉଛି...",sizeNote:"ଫଟୋର ସର୍ବାଧିକ ଆକାର: ୫୦ MB",
+uploading:"ଅପଲୋଡ୍ ହେଉଛି...",sizeNote:"ଫଟୋର ସର୍ବାଧିକ ଆକାର: ୧୦୦ MB",
 galleryTitle:"🌿 ବଣ୍ଡେଲ ଗ୍ରାମର ଫଟୋ ଗ୍ୟାଲେରୀ",
 loggedIn:"ଲଗଇନ୍ ହୋଇଛନ୍ତି: ",loginSent:"ଲଗଇନ୍ ଲିଙ୍କ୍ ପଠାଯାଇଛି! ନିଜ ଇମେଲ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
 notApproved:"ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ଅନୁମୋଦିତ ହୋଇନାହିଁ। ମୁଖ୍ୟ ଆଡମିନ୍ ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ।",
 loginFirst:"ଦୟାକରି ପ୍ରଥମେ ଲଗଇନ୍ କରନ୍ତୁ।",selectImage:"ଦୟାକରି ଏକ ଫଟୋ ବାଛନ୍ତୁ।",
 invalidImage:"ଦୟାକରି ଏକ ସଠିକ୍ ଫଟୋ ବାଛନ୍ତୁ।",
-fileTooLarge:"ଫଟୋର ଆକାର ୫୦ MB କିମ୍ବା ତାଠାରୁ କମ୍ ହେବା ଆବଶ୍ୟକ।",
+fileTooLarge:"ଫଟୋର ଆକାର ୧୦୦ MB କିମ୍ବା ତାଠାରୁ କମ୍ ହେବା ଆବଶ୍ୟକ।",
 uploadSuccess:"ଫଟୋ ସଫଳତାର ସହିତ ଅପଲୋଡ୍ ହୋଇଛି!",
 uploadError:"ଅପଲୋଡ୍ ତ୍ରୁଟି: ",loading:"ଫଟୋ ଲୋଡ୍ ହେଉଛି...",
 empty:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଫଟୋ ଅପଲୋଡ୍ ହୋଇନାହିଁ।",
 loadError:"ଫଟୋ ଲୋଡ୍ ହୋଇପାରୁନାହିଁ।",galleryError:"ଗ୍ୟାଲେରୀ ତ୍ରୁଟି: ",
 error:"ତ୍ରୁଟି: ",logoutSuccess:"ସଫଳତାର ସହିତ ଲଗଆଉଟ୍ ହୋଇଛି।",
-dateLocale:"or-IN",villagePhoto:"ବଣ୍ଡେଲ ଗ୍ରାମର ଫଟୋ",village:"ବଣ୍ଡେଲ ଗ୍ରାମ",
+villagePhoto:"ବଣ୍ଡେଲ ଗ୍ରାମର ଫଟୋ",village:"ବଣ୍ଡେଲ ଗ୍ରାମ",
 delete:"🗑️ ଫଟୋ ଡିଲିଟ୍ କରନ୍ତୁ",deleting:"ଡିଲିଟ୍ ହେଉଛି...",
 deleteConfirm:"ଆପଣ ଏହି ଫଟୋ ଡିଲିଟ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
-deleteSuccess:"ଫଟୋ ସଫଳତାର ସହିତ ଡିଲିଟ୍ ହୋଇଛି।",deleteError:"ଡିଲିଟ୍ ତ୍ରୁଟି: "
+deleteSuccess:"ଫଟୋ ସଫଳତାର ସହିତ ଡିଲିଟ୍ ହୋଇଛି।",deleteError:"ଡିଲିଟ୍ ତ୍ରୁଟି: ",
+photoNotFound:"ଅନୁରୋଧ କରାଯାଇଥିବା ଫଟୋ ମିଳିଲା ନାହିଁ।"
 }
 };
 
-function getLanguage(){return localStorage.getItem("bandel_language")==="Odia"?"Odia":"English";}
-function t(key){return translations[getLanguage()][key]||translations.English[key]||key;}
+function getLanguage(){
+return localStorage.getItem("bandel_language")==="Odia"?"Odia":"English";
+}
+function t(key){
+return translations[getLanguage()][key]||translations.English[key]||key;
+}
 
 const loginArea=document.getElementById("loginArea");
 const memberArea=document.getElementById("memberArea");
@@ -187,152 +201,334 @@ if(uploading)document.getElementById("uploadButton").textContent=t("uploading");
 if(loadingPhotos)galleryMessage.textContent=t("loading");
 if(emptyPhotos)galleryMessage.textContent=t("empty");
 }
+
 document.getElementById("bandelLanguage").addEventListener("change",function(){
-localStorage.setItem("bandel_language",this.value);applyLanguage();loadPhotos();
+localStorage.setItem("bandel_language",this.value);
+applyLanguage();
+loadPhotos();
 });
 
 function openPhoto(url,caption){
-viewerImage.src=url;viewerImage.alt=caption||t("villagePhoto");
-viewerCaption.textContent=caption||"";photoViewer.classList.add("active");
+viewerImage.src=url;
+viewerImage.alt=caption||t("villagePhoto");
+viewerCaption.textContent=caption||"";
+photoViewer.classList.add("active");
 document.body.style.overflow="hidden";
 }
+
 function closePhoto(){
-photoViewer.classList.remove("active");viewerImage.src="";
-viewerCaption.textContent="";document.body.style.overflow="";
+photoViewer.classList.remove("active");
+viewerImage.src="";
+viewerCaption.textContent="";
+document.body.style.overflow="";
 }
+
 document.getElementById("closeViewer").addEventListener("click",closePhoto);
-photoViewer.addEventListener("click",e=>{if(e.target===photoViewer)closePhoto();});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closePhoto();});
+photoViewer.addEventListener("click",e=>{
+if(e.target===photoViewer)closePhoto();
+});
+document.addEventListener("keydown",e=>{
+if(e.key==="Escape")closePhoto();
+});
 
 async function checkMember(){
 if(checking)return;
 checking=true;
+
 try{
 const {data,error}=await db.auth.getSession();
 if(error)throw error;
+
 const session=data.session;
-if(!session){currentUser=null;currentRole="";loginArea.style.display="block";memberArea.style.display="none";return;}
-currentUser=session.user;
-const {data:profile,error:profileError}=await db.from("profiles")
-.select("full_name,village,account_status,role").eq("id",currentUser.id).maybeSingle();
-if(profileError)throw profileError;
-if(!profile||profile.village!=="Bandel"||profile.account_status!=="approved"){
-await db.auth.signOut();currentUser=null;currentRole="";
-loginArea.style.display="block";memberArea.style.display="none";
-loginMessage.textContent=t("notApproved");return;
+
+if(!session){
+currentUser=null;
+currentRole="";
+loginArea.style.display="block";
+memberArea.style.display="none";
+return;
 }
+
+currentUser=session.user;
+
+const {data:profile,error:profileError}=await db.from("profiles")
+.select("full_name,village,account_status,role")
+.eq("id",currentUser.id).maybeSingle();
+
+if(profileError)throw profileError;
+
+if(!profile||profile.village!=="Bandel"||profile.account_status!=="approved"){
+await db.auth.signOut();
+currentUser=null;
+currentRole="";
+loginArea.style.display="block";
+memberArea.style.display="none";
+loginMessage.textContent=t("notApproved");
+return;
+}
+
 currentRole=profile.role||"";
-loginArea.style.display="none";memberArea.style.display="block";
+loginArea.style.display="none";
+memberArea.style.display="block";
 document.getElementById("memberEmail").textContent=t("loggedIn")+currentUser.email;
+
 await loadPhotos();
-}catch(error){loginMessage.textContent=t("error")+error.message;}
-finally{checking=false;}
+
+}catch(error){
+loginMessage.textContent=t("error")+error.message;
+}finally{
+checking=false;
+}
 }
 
 document.getElementById("loginForm").addEventListener("submit",async function(e){
 e.preventDefault();
+
 const email=document.getElementById("email").value.trim();
 const button=document.getElementById("loginButton");
-button.disabled=true;button.textContent=t("sending");loginMessage.textContent="";
+
+button.disabled=true;
+button.textContent=t("sending");
+loginMessage.textContent="";
+
 try{
-const {error}=await db.auth.signInWithOtp({email,options:{
-shouldCreateUser:false,emailRedirectTo:"https://trinathdev.github.io/bandel-connect/photos.html"}});
+const redirectUrl=new URL("photos.html",location.href);
+if(requestedPhotoId)redirectUrl.searchParams.set("id",requestedPhotoId);
+
+const {error}=await db.auth.signInWithOtp({
+email,
+options:{
+shouldCreateUser:false,
+emailRedirectTo:redirectUrl.href
+}
+});
+
 if(error)throw error;
 loginMessage.textContent=t("loginSent");
-}catch(error){loginMessage.textContent=t("error")+error.message;}
-finally{button.disabled=false;button.textContent=t("loginButton");}
+
+}catch(error){
+loginMessage.textContent=t("error")+error.message;
+}finally{
+button.disabled=false;
+button.textContent=t("loginButton");
+}
 });
 
 document.getElementById("uploadForm").addEventListener("submit",async function(e){
 e.preventDefault();
-if(!currentUser){uploadMessage.textContent=t("loginFirst");return;}
+
+if(!currentUser){
+uploadMessage.textContent=t("loginFirst");
+return;
+}
+
 const file=document.getElementById("photoFile").files[0];
 const caption=document.getElementById("photoCaption").value.trim();
 const button=document.getElementById("uploadButton");
-if(!file){uploadMessage.textContent=t("selectImage");return;}
-if(!file.type.startsWith("image/")){uploadMessage.textContent=t("invalidImage");return;}
-if(file.size>MAX_PHOTO_SIZE){uploadMessage.textContent=t("fileTooLarge");return;}
-uploading=true;button.disabled=true;button.textContent=t("uploading");uploadMessage.textContent="";
+
+if(!file){
+uploadMessage.textContent=t("selectImage");
+return;
+}
+if(!file.type.startsWith("image/")){
+uploadMessage.textContent=t("invalidImage");
+return;
+}
+if(file.size>MAX_PHOTO_SIZE){
+uploadMessage.textContent=t("fileTooLarge");
+return;
+}
+
+uploading=true;
+button.disabled=true;
+button.textContent=t("uploading");
+uploadMessage.textContent="";
+
 const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
 const filePath=currentUser.id+"/"+Date.now()+"-"+safeName;
+
 try{
 const {error:storageError}=await db.storage.from("bandel-photos")
 .upload(filePath,file,{contentType:file.type});
+
 if(storageError)throw storageError;
+
 const {error:insertError}=await db.from("photos").insert({
-image_path:filePath,caption:caption,uploaded_by:currentUser.id});
-if(insertError){await db.storage.from("bandel-photos").remove([filePath]);throw insertError;}
+image_path:filePath,
+caption:caption,
+uploaded_by:currentUser.id
+});
+
+if(insertError){
+await db.storage.from("bandel-photos").remove([filePath]);
+throw insertError;
+}
+
 uploadMessage.textContent=t("uploadSuccess");
-document.getElementById("uploadForm").reset();await loadPhotos();
-}catch(error){uploadMessage.textContent=t("uploadError")+error.message;}
-finally{uploading=false;button.disabled=false;button.textContent=t("uploadButton");}
+document.getElementById("uploadForm").reset();
+await loadPhotos();
+
+}catch(error){
+uploadMessage.textContent=t("uploadError")+error.message;
+}finally{
+uploading=false;
+button.disabled=false;
+button.textContent=t("uploadButton");
+}
 });
 
 function canDelete(photo){
-return photo.uploaded_by===currentUser.id||currentRole==="admin"||currentRole==="sub_admin";
+return photo.uploaded_by===currentUser.id||
+currentRole==="admin"||
+currentRole==="sub_admin";
 }
 
 async function deletePhoto(photo,button){
 if(!confirm(t("deleteConfirm")))return;
-button.disabled=true;button.textContent=t("deleting");
+
+button.disabled=true;
+button.textContent=t("deleting");
+
 try{
 const {error:dbError}=await db.from("photos").delete().eq("id",photo.id);
 if(dbError)throw dbError;
+
 const {error:storageError}=await db.storage.from("bandel-photos").remove([photo.image_path]);
-if(storageError)throw new Error("Database record deleted, but storage cleanup failed: "+storageError.message);
+
+if(storageError){
+throw new Error("Database record deleted, but storage cleanup failed: "+storageError.message);
+}
+
 galleryMessage.textContent=t("deleteSuccess");
 await loadPhotos();
+
 }catch(error){
-button.disabled=false;button.textContent=t("delete");
+button.disabled=false;
+button.textContent=t("delete");
 galleryMessage.textContent=t("deleteError")+error.message;
 }
 }
 
 async function loadPhotos(){
 const gallery=document.getElementById("photoGallery");
-gallery.innerHTML="";loadingPhotos=true;emptyPhotos=false;galleryMessage.textContent=t("loading");
+
+gallery.innerHTML="";
+loadingPhotos=true;
+emptyPhotos=false;
+galleryMessage.textContent=t("loading");
+
 try{
 const {data:photos,error}=await db.from("photos")
-.select("id,image_path,caption,created_at,uploaded_by").order("created_at",{ascending:false});
+.select("id,image_path,caption,created_at,uploaded_by")
+.order("created_at",{ascending:false});
+
 if(error)throw error;
+
 loadingPhotos=false;
-if(!photos||photos.length===0){emptyPhotos=true;galleryMessage.textContent=t("empty");return;}
-emptyPhotos=false;galleryMessage.textContent="";
+
+if(!photos||photos.length===0){
+emptyPhotos=true;
+galleryMessage.textContent=requestedPhotoId?t("photoNotFound"):t("empty");
+return;
+}
+
+emptyPhotos=false;
+galleryMessage.textContent="";
+
+let requestedPhotoFound=false;
+
 for(const photo of photos){
-const {data,error:signedError}=await db.storage.from("bandel-photos").createSignedUrl(photo.image_path,3600);
+
+const {data,error:signedError}=await db.storage.from("bandel-photos")
+.createSignedUrl(photo.image_path,3600);
+
 if(signedError||!data)continue;
-const item=document.createElement("div");item.className="photo";
-const img=document.createElement("img");img.src=data.signedUrl;
-img.alt=photo.caption||t("villagePhoto");img.loading="lazy";
-img.addEventListener("click",()=>openPhoto(data.signedUrl,photo.caption||t("villagePhoto")));
-const caption=document.createElement("div");caption.className="caption";
+
+const item=document.createElement("div");
+item.className="photo";
+
+const img=document.createElement("img");
+img.src=data.signedUrl;
+img.alt=photo.caption||t("villagePhoto");
+img.loading="lazy";
+
+img.addEventListener("click",()=>{
+openPhoto(data.signedUrl,photo.caption||t("villagePhoto"));
+});
+
+const caption=document.createElement("div");
+caption.className="caption";
 caption.textContent=photo.caption||t("village");
+
 item.append(img,caption);
+
 if(canDelete(photo)){
-const actions=document.createElement("div");actions.className="photo-actions";
-const del=document.createElement("button");del.className="delete-button";
-del.type="button";del.textContent=t("delete");
+const actions=document.createElement("div");
+actions.className="photo-actions";
+
+const del=document.createElement("button");
+del.className="delete-button";
+del.type="button";
+del.textContent=t("delete");
 del.addEventListener("click",()=>deletePhoto(photo,del));
-actions.appendChild(del);item.appendChild(actions);
+
+actions.appendChild(del);
+item.appendChild(actions);
 }
+
 gallery.appendChild(item);
+
+// Notification ID वाली Photo अपने आप खोलें
+if(requestedPhotoId && photo.id===requestedPhotoId && !requestedPhotoOpened){
+requestedPhotoFound=true;
+requestedPhotoOpened=true;
+openPhoto(data.signedUrl,photo.caption||t("villagePhoto"));
 }
-if(!gallery.children.length)galleryMessage.textContent=t("loadError");
-}catch(error){loadingPhotos=false;galleryMessage.textContent=t("galleryError")+error.message;}
+}
+
+if(requestedPhotoId&&!requestedPhotoFound){
+galleryMessage.textContent=t("photoNotFound");
+}else if(!gallery.children.length){
+galleryMessage.textContent=t("loadError");
+}
+
+}catch(error){
+loadingPhotos=false;
+galleryMessage.textContent=t("galleryError")+error.message;
+}
 }
 
 document.getElementById("logoutButton").addEventListener("click",async function(){
 const {error}=await db.auth.signOut();
-if(error){alert(error.message);return;}
-currentUser=null;currentRole="";memberArea.style.display="none";
-loginArea.style.display="block";loginMessage.textContent=t("logoutSuccess");
+
+if(error){
+alert(error.message);
+return;
+}
+
+currentUser=null;
+currentRole="";
+memberArea.style.display="none";
+loginArea.style.display="block";
+loginMessage.textContent=t("logoutSuccess");
 });
 
 db.auth.onAuthStateChange((event)=>{
-if(event==="SIGNED_IN"||event==="INITIAL_SESSION")setTimeout(checkMember,100);
-if(event==="SIGNED_OUT"){currentUser=null;currentRole="";memberArea.style.display="none";loginArea.style.display="block";closePhoto();}
+if(event==="SIGNED_IN"||event==="INITIAL_SESSION"){
+setTimeout(checkMember,100);
+}
+
+if(event==="SIGNED_OUT"){
+currentUser=null;
+currentRole="";
+memberArea.style.display="none";
+loginArea.style.display="block";
+closePhoto();
+}
 });
-applyLanguage();checkMember();
+
+applyLanguage();
+checkMember();
 </script>
 </body>
 </html>

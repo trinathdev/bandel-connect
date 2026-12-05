@@ -15,7 +15,9 @@ self.addEventListener("push", event => {
   } catch (error) {
     data = {
       title: "Bandel Connect",
-      body: event.data ? event.data.text() : "You have a new notification."
+      body: event.data
+        ? event.data.text()
+        : "You have a new notification."
     };
   }
 
@@ -39,25 +41,45 @@ self.addEventListener("push", event => {
 self.addEventListener("notificationclick", event => {
   event.notification.close();
 
-  const targetUrl = new URL(
-    event.notification.data?.url || "./",
-    self.location.origin
-  );
+  event.waitUntil((async () => {
+    const scopeUrl = new URL(self.registration.scope);
+    const rawUrl = event.notification.data?.url || "./";
 
-  if (targetUrl.origin !== self.location.origin) return;
+    let targetUrl;
 
-  event.waitUntil(
-    self.clients.matchAll({
+    try {
+      targetUrl = new URL(rawUrl, scopeUrl);
+    } catch (error) {
+      targetUrl = scopeUrl;
+    }
+
+    // Only allow URLs inside the Bandel Connect website.
+    if (
+      targetUrl.origin !== scopeUrl.origin ||
+      !targetUrl.pathname.startsWith(scopeUrl.pathname)
+    ) {
+      targetUrl = scopeUrl;
+    }
+
+    const windows = await self.clients.matchAll({
       type: "window",
       includeUncontrolled: true
-    }).then(clients => {
-      for (const client of clients) {
-        if ("focus" in client) {
-          return client.navigate(targetUrl.href).then(c => c.focus());
+    });
+
+    for (const client of windows) {
+      if (
+        client.url.startsWith(scopeUrl.origin + scopeUrl.pathname) &&
+        "navigate" in client
+      ) {
+        try {
+          await client.navigate(targetUrl.href);
+          return await client.focus();
+        } catch (error) {
+          // Open a new window if navigation fails.
         }
       }
+    }
 
-      return self.clients.openWindow(targetUrl.href);
-    })
-  );
+    return self.clients.openWindow(targetUrl.href);
+  })());
 });

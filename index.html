@@ -78,9 +78,9 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 <a class="item" href="videos.html"><span class="emoji">🎥</span><span id="videos">Videos</span></a>
 <a class="item" href="events.html"><span class="emoji">🎉</span><span id="events">Events</span></a>
 <a class="item" href="jobs.html"><span class="emoji">💼</span><span id="jobs">Village Jobs</span></a>
-<a class="item" href="chat.html"><span class="emoji">💬</span><span id="chat">Chat</span></a>
 <a class="item" href="buy-sell.html"><span class="emoji">🛒</span><span id="buySell">Buy & Sell</span></a>
 <a class="item" href="profile.html"><span class="emoji">👤</span><span id="profile">My Profile</span></a>
+
 <div class="item language-item">
 <span class="emoji">🌐</span>
 <label for="bandelLanguage" id="languageLabel">Language</label>
@@ -106,7 +106,7 @@ const translations = {
   latestNews:"📰 Latest Village News",
   explore:"🌿 Explore Bandel",
   news:"News",photos:"Photos",videos:"Videos",
-  events:"Events",jobs:"Village Jobs",chat:"Chat",
+  events:"Events",jobs:"Village Jobs",
   buySell:"Buy & Sell",profile:"My Profile",
   languageLabel:"Language",
   copyright:"© 2026 Bandel Connect",
@@ -126,7 +126,7 @@ const translations = {
   explore:"🌿 ବଣ୍ଡେଲକୁ ଜାଣନ୍ତୁ",
   news:"ଖବର",photos:"ଫଟୋ",videos:"ଭିଡିଓ",
   events:"କାର୍ଯ୍ୟକ୍ରମ",jobs:"ଗାଁର କାମ",
-  chat:"ଚାଟ୍",buySell:"କିଣା ଓ ବିକ୍ରି",
+  buySell:"କିଣା ଓ ବିକ୍ରି",
   profile:"ମୋ ପ୍ରୋଫାଇଲ୍",
   languageLabel:"Language",
   copyright:"© 2026 ବଣ୍ଡେଲ କନେକ୍ଟ",
@@ -272,7 +272,6 @@ function urlBase64ToUint8Array(base64String){
 }
 
 /*
- IMPORTANT:
  Do not use upsert here.
  First check whether this exact endpoint is already saved
  for the logged-in user. Only INSERT when it is not saved.
@@ -355,7 +354,6 @@ async function setupNotifications(){
  }catch(error){
   console.error("Notification setup:",error);
 
-  // Keep the button available so the user can retry.
   area.hidden=false;
   button.hidden=false;
   status.textContent=error.message||"Could not check notification settings. Please try again.";

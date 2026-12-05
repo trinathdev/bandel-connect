@@ -26,6 +26,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .job{border-bottom:1px solid #ddd;padding:12px 0}
 .small{color:#666;font-size:13px}
 .hidden{display:none}
+.notification-target{outline:3px solid #f59e0b;background:#fffbea;scroll-margin-top:20px}
 </style>
 </head>
 
@@ -95,6 +96,7 @@ const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
 
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
+const requestedJobId=new URLSearchParams(window.location.search).get("id");
 let currentUser=null;
 let currentProfile=null;
 
@@ -320,6 +322,7 @@ async function loadJobs(){
  data.forEach(job=>{
   const div=document.createElement("div");
   div.className="job";
+  div.dataset.jobId=String(job.id);
 
   const heading=document.createElement("h3");
   heading.textContent=job.title;
@@ -335,7 +338,16 @@ async function loadJobs(){
 
   div.append(heading,details,description,contact);
   box.appendChild(div);
+  if(requestedJobId && String(job.id)===requestedJobId){
+   div.classList.add("notification-target");
+   setTimeout(()=>div.scrollIntoView({behavior:"smooth",block:"center"}),250);
+  }
  });
+ if(requestedJobId && !Array.from(box.children).some(el=>el.dataset.jobId===requestedJobId)){
+  const note=document.createElement("p");
+  note.textContent="This job could not be found. It may have been removed or is no longer approved.";
+  box.prepend(note);
+ }
 }
 
 document.getElementById("jobForm").addEventListener("submit",async function(e){

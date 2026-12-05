@@ -26,6 +26,7 @@ video{width:100%;max-height:400px;background:#111;border-radius:9px}
 .language-box{margin:12px 0}
 select{padding:9px;border-radius:7px;border:1px solid #b7dfc5;font-size:15px}
 .delete-button{background:#dc2626}
+.notification-target{outline:3px solid #f59e0b;background:#fffbea;scroll-margin-top:20px}
 </style>
 </head>
 <body>
@@ -75,7 +76,7 @@ select{padding:9px;border-radius:7px;border:1px solid #b7dfc5;font-size:15px}
 const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
 const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const MAX_VIDEO_SIZE=50*1024*1024;
+const MAX_VIDEO_SIZE=500*1024*1024;
 
 const translations={
 English:{
@@ -86,11 +87,11 @@ emailPlaceholder:"Registered email address",loginButton:"Send Login Link",
 sending:"Sending...",welcome:"Welcome, ",logoutButton:"Logout",
 uploadTitle:"Upload Village Video",captionPlaceholder:"Video caption",
 uploadButton:"Upload Video",uploading:"Uploading...",
-sizeNote:"Maximum video size: 50 MB",
+sizeNote:"Maximum video size: 500 MB",
 galleryTitle:"📹 Bandel Village Gallery",emailRequired:"Please enter your email.",
 loginSent:"Login link sent to your email. Please check your inbox.",
 loginError:"Login error: ",notApproved:"Your Bandel Connect account is not approved.",
-videoSelect:"Please select a video.",videoLarge:"Video must be 50 MB or smaller.",
+videoSelect:"Please select a video.",videoLarge:"Video must be 500 MB or smaller.",
 videoType:"Only MP4, WebM or MOV videos are allowed.",
 uploadSuccess:"Video uploaded successfully!",
 uploadError:"Upload error: ",loading:"Loading videos...",
@@ -110,14 +111,14 @@ sending:"ପଠାଯାଉଛି...",welcome:"ସ୍ୱାଗତ, ",logoutButto
 uploadTitle:"ଗାଁର ଭିଡିଓ ଅପଲୋଡ୍ କରନ୍ତୁ",
 captionPlaceholder:"ଭିଡିଓର ବର୍ଣ୍ଣନା ଲେଖନ୍ତୁ",
 uploadButton:"ଭିଡିଓ ଅପଲୋଡ୍ କରନ୍ତୁ",uploading:"ଅପଲୋଡ୍ ହେଉଛି...",
-sizeNote:"ଭିଡିଓର ସର୍ବାଧିକ ଆକାର: ୫୦ MB",
+sizeNote:"ଭିଡିଓର ସର୍ବାଧିକ ଆକାର: ୫୦୦ MB",
 galleryTitle:"📹 ବଣ୍ଡେଲ ଗ୍ରାମର ଭିଡିଓ ଗ୍ୟାଲେରୀ",
 emailRequired:"ଦୟାକରି ନିଜ ଇମେଲ୍ ଲେଖନ୍ତୁ।",
 loginSent:"ଆପଣଙ୍କ ଇମେଲ୍‌କୁ ଲଗଇନ୍ ଲିଙ୍କ୍ ପଠାଯାଇଛି। ଇନବକ୍ସ ଯାଞ୍ଚ କରନ୍ତୁ।",
 loginError:"ଲଗଇନ୍ ତ୍ରୁଟି: ",
 notApproved:"ଆପଣଙ୍କ ବଣ୍ଡେଲ କନେକ୍ଟ ଆକାଉଣ୍ଟ ଅନୁମୋଦିତ ହୋଇନାହିଁ।",
 videoSelect:"ଦୟାକରି ଏକ ଭିଡିଓ ବାଛନ୍ତୁ।",
-videoLarge:"ଭିଡିଓର ଆକାର ୫୦ MB କିମ୍ବା ତାଠାରୁ କମ୍ ହେବା ଆବଶ୍ୟକ।",
+videoLarge:"ଭିଡିଓର ଆକାର ୫୦୦ MB କିମ୍ବା ତାଠାରୁ କମ୍ ହେବା ଆବଶ୍ୟକ।",
 videoType:"କେବଳ MP4, WebM କିମ୍ବା MOV ଭିଡିଓ ଅପଲୋଡ୍ କରନ୍ତୁ।",
 uploadSuccess:"ଭିଡିଓ ସଫଳତାର ସହିତ ଅପଲୋଡ୍ ହୋଇଛି!",
 uploadError:"ଅପଲୋଡ୍ ତ୍ରୁଟି: ",loading:"ଭିଡିଓ ଲୋଡ୍ ହେଉଛି...",
@@ -136,6 +137,7 @@ function getLanguage(){return localStorage.getItem("bandel_language")==="Odia"?"
 function t(key){return translations[getLanguage()][key]||translations.English[key]||key;}
 
 let currentName="";
+const requestedVideoId=new URLSearchParams(window.location.search).get("id");
 let currentUser=null;
 let currentRole="";
 let uploading=false;
@@ -168,7 +170,7 @@ if(!email){msg.textContent=t("emailRequired");return;}
 button.disabled=true;button.textContent=t("sending");msg.textContent="";
 try{
 const {error}=await db.auth.signInWithOtp({email,options:{
-shouldCreateUser:false,emailRedirectTo:"https://trinathdev.github.io/bandel-connect/videos.html"}});
+shouldCreateUser:false,emailRedirectTo:window.location.href}});
 if(error)throw error;
 msg.textContent=t("loginSent");
 }catch(error){msg.textContent=t("loginError")+error.message;}
@@ -268,7 +270,7 @@ for(const item of data){
 const {data:signed,error:signedError}=await db.storage.from("bandel-videos")
 .createSignedUrl(item.video_path,3600);
 if(signedError||!signed)continue;
-const card=document.createElement("div");card.className="card";
+const card=document.createElement("div");card.className="card";card.dataset.videoId=String(item.id);
 const video=document.createElement("video");
 video.controls=true;video.preload="metadata";video.src=signed.signedUrl;
 const text=document.createElement("p");
@@ -284,8 +286,15 @@ del.addEventListener("click",()=>deleteVideo(item,del));
 card.appendChild(del);
 }
 gallery.appendChild(card);
+if(requestedVideoId && String(item.id)===requestedVideoId){
+card.classList.add("notification-target");
+setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"center"}),250);
+}
 }
 if(!gallery.children.length)gallery.textContent=t("noVideos");
+else if(requestedVideoId && !Array.from(gallery.children).some(el=>el.dataset.videoId===requestedVideoId)){
+const p=document.createElement("p");p.textContent="This video could not be found. It may have been removed.";gallery.prepend(p);
+}
 const notice=gallery.dataset.notice;
 if(notice){const p=document.createElement("p");p.textContent=notice;gallery.prepend(p);delete gallery.dataset.notice;}
 }catch(error){loadingVideos=false;gallery.textContent=t("galleryError")+error.message;}

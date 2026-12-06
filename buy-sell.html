@@ -1,136 +1,490 @@
 
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<title>Bandel Connect - Buy & Sell</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5faf5;color:#174d2b;font-family:Arial,sans-serif}
+header{background:#14532d;color:white;padding:18px;text-align:center}
+header h2{margin:0 0 6px}
+.container{max-width:750px;margin:20px auto;padding:0 12px}
+.card,.item{background:white;border:1px solid #d5e8d8;border-radius:12px;padding:14px;margin-bottom:16px;box-shadow:0 2px 6px #0000000d}
+input,select,textarea,button{width:100%;padding:12px;margin-top:10px;border-radius:8px;font-size:15px}
+input,select,textarea{border:1px solid #b7d4bd;background:white;color:#174d2b}
+textarea{min-height:85px;resize:vertical}
+button{border:0;background:#198754;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6}
+.item img{width:100%;max-height:350px;object-fit:contain;background:#f1f5f1;border-radius:8px}
+.item h3{margin-top:0}
+.price{font-size:20px;font-weight:bold;color:#198754}
+.contact{display:block;text-align:center;background:#198754;color:white;text-decoration:none;padding:12px;border-radius:8px;margin-top:12px;font-weight:bold}
+.small{font-size:13px;color:#66806c}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#message{white-space:pre-wrap}
+.notification-target{border:3px solid #198754;background:#f0fff3}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🌿 BANDEL CONNECT</h2>
+<div>Buy & Sell</div>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h3>Sell Your Item</h3>
+
+<form id="uploadForm">
+
+<input id="itemName" type="text"
+placeholder="Item name" maxlength="100" required>
+
+<input id="category" type="text"
+placeholder="Category (e.g. Electronics, Furniture)" maxlength="50" required>
+
+<select id="itemCondition" required>
+<option value="">Select condition</option>
+<option value="New">New</option>
+<option value="Second-hand">Second-hand</option>
+</select>
+
+<input id="price" type="number"
+placeholder="Price in ₹" min="1" step="1" required>
+
+<textarea id="description"
+placeholder="Write item details"></textarea>
+
+<input id="contactNumber" type="tel"
+placeholder="Seller contact number" maxlength="20" required>
+
+<label class="small">Item photo (optional)</label>
+<input id="itemPhoto" type="file" accept="image/*">
+
+<button type="submit" id="uploadButton">Post Item</button>
+
+</form>
+
+<p class="small">Only approved Bandel members can post listings.</p>
+<p id="message"></p>
+</div>
+
+<h3>Available Items</h3>
+
+<div class="filters">
+<select id="filterCategory">
+<option value="">All Categories</option>
+</select>
+
+<select id="filterCondition">
+<option value="">All Conditions</option>
+<option value="New">New</option>
+<option value="Second-hand">Second-hand</option>
+</select>
+</div>
+
+<div id="listings">Loading...</div>
+
+</div>
+
+<script>
+const SUPABASE_URL =
+"https://khehpylzvawykhqypuhe.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+let currentUser = null;
+let currentProfile = null;
+let approvedMember = false;
 let itemsLoadToken = 0;
+let postingItem = false;
+
+const requestedItemId =
+new URLSearchParams(location.search).get("id");
+
+const box = document.getElementById("listings");
+const message = document.getElementById("message");
+const uploadForm = document.getElementById("uploadForm");
+const uploadButton = document.getElementById("uploadButton");
+
+function showMessage(text){
+message.textContent = text;
+}
+
+async function checkMember(){
+
+const {data:{session},error:sessionError} =
+await db.auth.getSession();
+
+if(sessionError) throw sessionError;
+
+if(!session){
+location.href="./login.html";
+return false;
+}
+
+currentUser = session.user;
+
+const {data:profile,error} = await db
+.from("profiles")
+.select("id,full_name,village,account_status,role")
+.eq("id",currentUser.id)
+.single();
+
+if(error) throw error;
+
+currentProfile = profile;
+
+approvedMember =
+profile.village === "Bandel" &&
+profile.account_status === "approved";
+
+if(!approvedMember){
+document.querySelector(".container").innerHTML =
+"<div class='card'>Only approved Bandel members can access Buy & Sell.</div>";
+return false;
+}
+
+return true;
+}
 
 async function loadItems(){
- const box = document.getElementById("listings");
 
- if(!currentUser || !approvedMember){
-  box.textContent = t("approvedRequired");
-  return;
- }
-
- const token = ++itemsLoadToken;
- box.textContent = t("loading");
-
- let query = db.from("marketplace_items")
-  .select("*")
-  .order("created_at",{ascending:false});
-
- const category = document.getElementById("filterCategory").value;
- const condition = document.getElementById("filterCondition").value;
-
- if(category) query = query.eq("category",category);
- if(condition) query = query.eq("item_condition",condition);
-
- try{
-  const {data:items,error} = await query;
-
-  if(error) throw error;
-  if(token !== itemsLoadToken) return;
-
-  if(!items || !items.length){
-   box.textContent = t("noItems");
-   return;
-  }
-
-  const fragment = document.createDocumentFragment();
-  const seenIds = new Set();
-
-  for(const item of items){
-
-   if(seenIds.has(String(item.id))) continue;
-   seenIds.add(String(item.id));
-
-   const card = document.createElement("div");
-   card.className = "item";
-   card.dataset.itemId = String(item.id);
-
-   const heading = document.createElement("h3");
-   heading.textContent = item.item_name;
-   card.appendChild(heading);
-
-   if(item.image_path){
-    const {data:imageData,error:imageError} = await db.storage
-     .from("marketplace-photos")
-     .createSignedUrl(item.image_path,3600);
-
-    if(token !== itemsLoadToken) return;
-
-    if(!imageError && imageData){
-     const img = document.createElement("img");
-     img.src = imageData.signedUrl;
-     img.alt = item.item_name;
-     card.appendChild(img);
-    }
-   }
-
-   const price = document.createElement("p");
-   price.className = "price";
-   price.textContent = "₹"+Number(item.price).toLocaleString("en-IN");
-   card.appendChild(price);
-
-   const details = document.createElement("p");
-   const conditionText = item.item_condition === "New"
-    ? t("new")
-    : item.item_condition === "Second-hand"
-    ? t("secondHand")
-    : item.item_condition;
-
-   details.textContent = item.category+" • "+conditionText;
-   card.appendChild(details);
-
-   if(item.description){
-    const desc = document.createElement("p");
-    desc.textContent = item.description;
-    card.appendChild(desc);
-   }
-
-   const contact = document.createElement("a");
-   contact.className = "contact";
-   contact.href = "tel:"+(item.contact_number || "").replace(/[^0-9+]/g,"");
-   contact.textContent = t("contactSeller");
-   card.appendChild(contact);
-
-   const date = document.createElement("p");
-   date.className = "small";
-   date.textContent = t("posted")+
-    new Date(item.created_at).toLocaleDateString("en-IN");
-   card.appendChild(date);
-
-   fragment.appendChild(card);
-
-   if(requestedItemId && String(item.id) === requestedItemId){
-    card.classList.add("notification-target");
-   }
-  }
-
-  if(token !== itemsLoadToken) return;
-
-  box.replaceChildren(fragment);
-
-  if(requestedItemId &&
-   !Array.from(box.children).some(
-    el => el.dataset.itemId === requestedItemId
-   )){
-   const note = document.createElement("p");
-   note.textContent =
-    "This listing could not be found. It may have been removed or is not available.";
-   box.prepend(note);
-  }
-
-  if(requestedItemId){
-   const target = box.querySelector(".notification-target");
-   if(target){
-    setTimeout(()=>target.scrollIntoView({
-     behavior:"smooth",
-     block:"center"
-    }),250);
-   }
-  }
-
- }catch(error){
-  if(token === itemsLoadToken){
-   box.textContent = "Error: "+error.message;
-  }
- }
+if(!currentUser || !approvedMember){
+box.textContent = "Only approved members can view listings.";
+return;
 }
+
+const token = ++itemsLoadToken;
+
+box.textContent = "Loading items...";
+
+let query = db.from("marketplace_items")
+.select("*")
+.order("created_at",{ascending:false});
+
+const category =
+document.getElementById("filterCategory").value;
+
+const condition =
+document.getElementById("filterCondition").value;
+
+if(category) query = query.eq("category",category);
+if(condition) query = query.eq("item_condition",condition);
+
+try{
+
+const {data:items,error} = await query;
+
+if(error) throw error;
+
+if(token !== itemsLoadToken) return;
+
+if(!items || !items.length){
+box.textContent = "No items available yet.";
+return;
+}
+
+const fragment = document.createDocumentFragment();
+const seenIds = new Set();
+const categories = new Set();
+
+for(const item of items){
+
+if(seenIds.has(String(item.id))) continue;
+seenIds.add(String(item.id));
+
+if(item.category) categories.add(item.category);
+
+const card = document.createElement("div");
+card.className = "item";
+card.dataset.itemId = String(item.id);
+
+const heading = document.createElement("h3");
+heading.textContent = item.item_name || "Item";
+card.appendChild(heading);
+
+if(item.image_path){
+
+const {data:imageData,error:imageError} =
+await db.storage.from("marketplace-photos")
+.createSignedUrl(item.image_path,3600);
+
+if(token !== itemsLoadToken) return;
+
+if(!imageError && imageData){
+
+const img = document.createElement("img");
+img.src = imageData.signedUrl;
+img.alt = item.item_name || "Item photo";
+
+card.appendChild(img);
+}
+}
+
+const price = document.createElement("p");
+price.className = "price";
+price.textContent =
+"₹" + Number(item.price).toLocaleString("en-IN");
+
+card.appendChild(price);
+
+const details = document.createElement("p");
+
+details.textContent =
+(item.category || "") + " • " +
+(item.item_condition || "");
+
+card.appendChild(details);
+
+if(item.description){
+
+const desc = document.createElement("p");
+desc.textContent = item.description;
+card.appendChild(desc);
+
+}
+
+const contact = document.createElement("a");
+contact.className = "contact";
+contact.href = "tel:" +
+(item.contact_number || "").replace(/[^0-9+]/g,"");
+contact.textContent = "Contact Seller";
+
+card.appendChild(contact);
+
+const date = document.createElement("p");
+date.className = "small";
+date.textContent =
+"Posted: " +
+new Date(item.created_at).toLocaleDateString("en-IN");
+
+card.appendChild(date);
+
+if(
+requestedItemId &&
+String(item.id) === requestedItemId
+){
+card.classList.add("notification-target");
+}
+
+fragment.appendChild(card);
+}
+
+if(token !== itemsLoadToken) return;
+
+box.replaceChildren(fragment);
+
+// Update category filter without removing selected value
+const filter = document.getElementById("filterCategory");
+const selectedCategory = filter.value;
+
+filter.replaceChildren();
+
+const allOption = document.createElement("option");
+allOption.value = "";
+allOption.textContent = "All Categories";
+filter.appendChild(allOption);
+
+Array.from(categories).sort().forEach(categoryName=>{
+const option = document.createElement("option");
+option.value = categoryName;
+option.textContent = categoryName;
+filter.appendChild(option);
+});
+
+filter.value = selectedCategory;
+
+if(
+requestedItemId &&
+!Array.from(box.children).some(
+el=>el.dataset.itemId === requestedItemId
+)
+){
+const note = document.createElement("p");
+note.textContent =
+"This listing could not be found. It may have been removed or is not available.";
+box.prepend(note);
+}
+
+if(requestedItemId){
+const target = box.querySelector(".notification-target");
+
+if(target){
+setTimeout(()=>{
+target.scrollIntoView({
+behavior:"smooth",
+block:"center"
+});
+},250);
+}
+}
+
+}catch(error){
+
+if(token === itemsLoadToken){
+box.textContent = "Error: " + error.message;
+}
+
+}
+}
+
+uploadForm.addEventListener("submit",async function(event){
+
+event.preventDefault();
+
+if(postingItem) return;
+
+const itemName =
+document.getElementById("itemName").value.trim();
+
+const category =
+document.getElementById("category").value.trim();
+
+const condition =
+document.getElementById("itemCondition").value;
+
+const price =
+Number(document.getElementById("price").value);
+
+const description =
+document.getElementById("description").value.trim();
+
+const contactNumber =
+document.getElementById("contactNumber").value.trim();
+
+const photo =
+document.getElementById("itemPhoto").files[0];
+
+if(!itemName || !category || !condition ||
+!price || price <= 0 || !contactNumber){
+showMessage("Please fill all required fields correctly.");
+return;
+}
+
+if(photo && !photo.type.startsWith("image/")){
+showMessage("Please select a valid image.");
+return;
+}
+
+postingItem = true;
+uploadButton.disabled = true;
+uploadButton.textContent = "Posting...";
+showMessage("Please wait. Posting your item...");
+
+let uploadedPath = null;
+let databaseInserted = false;
+
+try{
+
+let imagePath = null;
+
+if(photo){
+
+const extension =
+photo.name.split(".").pop().replace(/[^a-zA-Z0-9]/g,"") || "jpg";
+
+const filePath =
+currentUser.id + "/" + Date.now() + "_" +
+Math.random().toString(36).slice(2) + "." + extension;
+
+const {data:uploaded,error:uploadError} =
+await db.storage.from("marketplace-photos")
+.upload(filePath,photo,{
+upsert:false,
+contentType:photo.type
+});
+
+if(uploadError) throw uploadError;
+
+uploadedPath = uploaded.path;
+imagePath = uploadedPath;
+
+}
+
+const {error:insertError} = await db
+.from("marketplace_items")
+.insert({
+item_name:itemName,
+category:category,
+item_condition:condition,
+price:price,
+description:description,
+contact_number:contactNumber,
+image_path:imagePath,
+uploaded_by:currentUser.id
+});
+
+if(insertError) throw insertError;
+
+databaseInserted = true;
+
+uploadForm.reset();
+
+showMessage("Your item was posted successfully!");
+
+await loadItems();
+
+}catch(error){
+
+if(uploadedPath && !databaseInserted){
+await db.storage.from("marketplace-photos")
+.remove([uploadedPath]);
+}
+
+showMessage("Posting failed: " + error.message);
+
+}finally{
+
+postingItem = false;
+uploadButton.disabled = false;
+uploadButton.textContent = "Post Item";
+
+}
+
+});
+
+document.getElementById("filterCategory")
+.addEventListener("change",loadItems);
+
+document.getElementById("filterCondition")
+.addEventListener("change",loadItems);
+
+async function start(){
+
+try{
+
+const allowed = await checkMember();
+
+if(allowed){
+await loadItems();
+}
+
+}catch(error){
+
+box.textContent = "Error: " + error.message;
+
+}
+
+}
+
+start();
+</script>
+
+</body>
+</html>

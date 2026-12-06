@@ -1,10 +1,12 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
 <title>Bandel Connect Admin</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#f5faf6;color:#14532d}
@@ -15,12 +17,15 @@ input,textarea{width:100%;padding:13px;margin:10px 0;border:1px solid #b7dfc5;bo
 textarea{min-height:120px}
 button{padding:11px 15px;background:#198754;color:white;border:0;border-radius:7px;margin:5px;cursor:pointer}
 button:disabled{opacity:.6}
-.reject,.remove{background:#b42318}
+.reject,.remove,.delete{background:#b42318}
 .logout{background:#555}
 .hidden{display:none}
 .notice{background:#e9f7ee;padding:12px;border-radius:8px}
+.member-actions{display:flex;flex-wrap:wrap;gap:5px}
+.member-actions button{flex:1}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -33,15 +38,19 @@ button:disabled{opacity:.6}
 <div class="panel" id="loginBox">
 <h3 data-i18n="loginTitle">Main Admin Login</h3>
 <p data-i18n="loginInfo">Apne registered admin email aur password se login karein.</p>
-<input type="email" id="email" placeholder="Admin email address" data-i18n-placeholder="emailPlaceholder">
-<input type="password" id="password" placeholder="Admin password" data-i18n-placeholder="passwordPlaceholder">
-<button id="loginBtn" onclick="adminLogin()" data-i18n="login">Login</button>
+
+<input type="email" id="email" placeholder="Admin email address">
+<input type="password" id="password" placeholder="Admin password">
+
+<button id="loginBtn" onclick="adminLogin()">Login</button>
 <p id="loginMessage"></p>
 </div>
 
 <div id="dashboard" class="hidden">
+
 <h2 data-i18n="welcome">Welcome, Main Admin 👑</h2>
 <p id="adminName"></p>
+
 <button class="logout" onclick="logout()" data-i18n="logout">Logout</button>
 
 <div class="notice" data-i18n="notice">
@@ -55,6 +64,9 @@ Bandel members ki registration requests yahan manage karein.
 
 <div class="panel">
 <h3 data-i18n="approvedTitle">👥 Approved Members</h3>
+<p class="small" data-i18n="deleteInfo">
+Main Admin approved normal members ko permanently delete kar sakta hai.
+</p>
 <div id="approvedUsers">Loading...</div>
 </div>
 
@@ -66,49 +78,54 @@ Bandel members ki registration requests yahan manage karein.
 
 <div class="panel">
 <h3 data-i18n="newsTitle">📰 Publish Village News</h3>
-<input id="newsTitle" placeholder="News ka Title" data-i18n-placeholder="newsTitlePlaceholder">
-<textarea id="newsContent" placeholder="News ki Details" data-i18n-placeholder="newsContentPlaceholder"></textarea>
-<input type="url" id="newsImage" placeholder="Photo URL (Optional)" data-i18n-placeholder="newsImagePlaceholder">
-<button id="publishBtn" onclick="publishNews()" data-i18n="publish">Publish News</button>
+
+<input id="newsTitle" placeholder="News ka Title">
+<textarea id="newsContent" placeholder="News ki Details"></textarea>
+<input type="url" id="newsImage" placeholder="Photo URL (Optional)">
+
+<button id="publishBtn" onclick="publishNews">Publish News</button>
 <p id="newsMessage"></p>
 </div>
+
 </div>
 
 <p id="message"></p>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
+
 const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
 const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
 
 let currentLanguage="English";
 
 const translations={
+
 English:{
 headerTitle:"Main Admin Dashboard 👑",
 loginTitle:"Main Admin Login",
 loginInfo:"Login with your registered admin email and password.",
-emailPlaceholder:"Admin email address",
-passwordPlaceholder:"Admin password",
 login:"Login",
-checking:"Checking...",
-pleaseWait:"Please wait...",
 welcome:"Welcome, Main Admin 👑",
 logout:"Logout",
 notice:"Manage Bandel members' registration requests here.",
 pendingTitle:"⏳ Pending Member Requests",
 approvedTitle:"👥 Approved Members",
+deleteInfo:"Main Admin can permanently delete approved normal members.",
 subAdminTitle:"🛡️ Sub Admin Management",
 subAdminInfo:"You can appoint only one approved Bandel member as Sub Admin.",
 newsTitle:"📰 Publish Village News",
-newsTitlePlaceholder:"News Title",
-newsContentPlaceholder:"News Details",
-newsImagePlaceholder:"Photo URL (Optional)",
-publish:"Publish News",
 emailPasswordRequired:"Please enter both email and password.",
+checking:"Checking...",
+pleaseWait:"Please wait...",
 loginError:"Login error: ",
 accessDenied:"Access denied. Approved Main Admin account required.",
 loggedIn:"Logged in as: ",
@@ -120,6 +137,7 @@ approve:"Approve",
 reject:"Reject",
 makeSubAdmin:"Make Sub Admin",
 removeSubAdmin:"Remove Sub Admin",
+deleteMember:"Delete Member",
 member:"Member",
 approveConfirm:"Do you want to mark this member as ",
 successMember:"Member successfully ",
@@ -131,34 +149,33 @@ subAdminDone:"Sub Admin appointed successfully.",
 removeConfirm:"Are you sure you want to remove ",
 removeConfirm2:" as Sub Admin?\n\nThey will become a normal approved member.\nTheir account will not be deleted.",
 removeDone:" is no longer Sub Admin. Account is safe.",
+deleteConfirm:"PERMANENTLY DELETE ",
+deleteConfirm2:"?\n\nThis will delete their login account and profile. This cannot be undone.",
+deleteDone:"Member account permanently deleted.",
+deleteFailed:"Member deletion failed: ",
 newsRequired:"Please enter both title and details.",
 invalidUrl:"Please enter a valid photo URL.",
 loginAgain:"Please login again.",
 publishing:"Publishing...",
-newsSuccess:"News successfully published! 🎉",
-titleDetails:"Title and details are required."
+newsSuccess:"News successfully published! 🎉"
 },
+
 Odia:{
 headerTitle:"ମୁଖ୍ୟ ଆଡମିନ୍ ଡ୍ୟାସବୋର୍ଡ 👑",
 loginTitle:"ମୁଖ୍ୟ ଆଡମିନ୍ ଲଗଇନ୍",
 loginInfo:"ଆପଣଙ୍କ ଆଡମିନ୍ ଇମେଲ୍ ଓ ପାସୱାର୍ଡ ଦ୍ୱାରା ଲଗଇନ୍ କରନ୍ତୁ।",
-emailPlaceholder:"ଆଡମିନ୍ ଇମେଲ୍ ଠିକଣା",
-passwordPlaceholder:"ଆଡମିନ୍ ପାସୱାର୍ଡ",
 login:"ଲଗଇନ୍",
-checking:"ଯାଞ୍ଚ ହେଉଛି...",
-pleaseWait:"ଦୟାକରି ଅପେକ୍ଷା କରନ୍ତୁ...",
 welcome:"ସ୍ୱାଗତ, ମୁଖ୍ୟ ଆଡମିନ୍ 👑",
 logout:"ଲଗଆଉଟ୍",
 notice:"ବଣ୍ଡେଲ ସଦସ୍ୟଙ୍କ ପଞ୍ଜୀକରଣ ଅନୁରୋଧ ଏଠାରେ ପରିଚାଳନା କରନ୍ତୁ।",
 pendingTitle:"⏳ ଅନୁମୋଦନ ଅପେକ୍ଷାରେ ଥିବା ସଦସ୍ୟ",
 approvedTitle:"👥 ଅନୁମୋଦିତ ସଦସ୍ୟ",
+deleteInfo:"ମୁଖ୍ୟ ଆଡମିନ୍ ଅନୁମୋଦିତ ସାଧାରଣ ସଦସ୍ୟଙ୍କୁ ସ୍ଥାୟୀ ଭାବେ ଡିଲିଟ୍ କରିପାରିବେ।",
 subAdminTitle:"🛡️ ସବ୍ ଆଡମିନ୍ ପରିଚାଳନା",
 subAdminInfo:"ଆପଣ କେବଳ ଜଣେ ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟଙ୍କୁ ସବ୍ ଆଡମିନ୍ କରିପାରିବେ।",
 newsTitle:"📰 ଗାଁର ଖବର ପ୍ରକାଶ କରନ୍ତୁ",
-newsTitlePlaceholder:"ଖବରର ଶୀର୍ଷକ",
-newsContentPlaceholder:"ଖବରର ବିବରଣୀ",
-newsImagePlaceholder:"ଫଟୋ URL (ଇଚ୍ଛାଧୀନ)",
-publish:"ଖବର ପ୍ରକାଶ କରନ୍ତୁ",
+checking:"ଯାଞ୍ଚ ହେଉଛି...",
+pleaseWait:"ଦୟାକରି ଅପେକ୍ଷା କରନ୍ତୁ...",
 emailPasswordRequired:"ଦୟାକରି ଇମେଲ୍ ଓ ପାସୱାର୍ଡ ଲେଖନ୍ତୁ।",
 loginError:"ଲଗଇନ୍ ତ୍ରୁଟି: ",
 accessDenied:"ପ୍ରବେଶ ଅନୁମତି ନାହିଁ। ଅନୁମୋଦିତ ମୁଖ୍ୟ ଆଡମିନ୍ ଆକାଉଣ୍ଟ ଆବଶ୍ୟକ।",
@@ -171,6 +188,7 @@ approve:"ଅନୁମୋଦନ",
 reject:"ପ୍ରତ୍ୟାଖ୍ୟାନ",
 makeSubAdmin:"ସବ୍ ଆଡମିନ୍ କରନ୍ତୁ",
 removeSubAdmin:"ସବ୍ ଆଡମିନ୍ ପଦ ହଟାନ୍ତୁ",
+deleteMember:"ସଦସ୍ୟଙ୍କୁ ଡିଲିଟ୍ କରନ୍ତୁ",
 member:"ସଦସ୍ୟ",
 approveConfirm:"ଏହି ସଦସ୍ୟଙ୍କୁ ଏହି ସ୍ଥିତିରେ ରଖିବେ କି: ",
 successMember:"ସଦସ୍ୟ ସଫଳତାର ସହିତ ",
@@ -180,308 +198,480 @@ rejectDone:"ପ୍ରତ୍ୟାଖ୍ୟାନ",
 makeConfirm:"ଏହି ସଦସ୍ୟଙ୍କୁ ସବ୍ ଆଡମିନ୍ କରିବେ କି?",
 subAdminDone:"ସବ୍ ଆଡମିନ୍ ସଫଳତାର ସହିତ ନିଯୁକ୍ତ ହୋଇଛନ୍ତି।",
 removeConfirm:"ଆପଣ ନିଶ୍ଚିତ ଭାବେ ",
-removeConfirm2:"ଙ୍କୁ ସବ୍ ଆଡମିନ୍ ପଦରୁ ହଟାଇବାକୁ ଚାହୁଁଛନ୍ତି କି?\n\nସେ ସାଧାରଣ ଅନୁମୋଦିତ ସଦସ୍ୟ ହୋଇଯିବେ।\nତାଙ୍କ ଆକାଉଣ୍ଟ ଡିଲିଟ୍ ହେବ ନାହିଁ।",
-removeDone:" ଆଉ ସବ୍ ଆଡମିନ୍ ନୁହନ୍ତି। ଆକାଉଣ୍ଟ ସୁରକ୍ଷିତ ଅଛି।",
+removeConfirm2:"ଙ୍କୁ ସବ୍ ଆଡମିନ୍ ପଦରୁ ହଟାଇବାକୁ ଚାହୁଁଛନ୍ତି କି?\n\nତାଙ୍କ ଆକାଉଣ୍ଟ ଡିଲିଟ୍ ହେବ ନାହିଁ।",
+removeDone:" ଆଉ ସବ୍ ଆଡମିନ୍ ନୁହନ୍ତି।",
+deleteConfirm:"ସ୍ଥାୟୀ ଭାବେ ଡିଲିଟ୍ କରିବେ ",
+deleteConfirm2:"?\n\nତାଙ୍କ ଲଗଇନ୍ ଆକାଉଣ୍ଟ ଓ ପ୍ରୋଫାଇଲ୍ ଡିଲିଟ୍ ହେବ। ଏହାକୁ ପୁନର୍ବାର ଫେରାଇ ହେବ ନାହିଁ।",
+deleteDone:"ସଦସ୍ୟଙ୍କ ଆକାଉଣ୍ଟ ସ୍ଥାୟୀ ଭାବେ ଡିଲିଟ୍ ହୋଇଛି।",
+deleteFailed:"ସଦସ୍ୟଙ୍କୁ ଡିଲିଟ୍ କରିବାରେ ତ୍ରୁଟି: ",
 newsRequired:"ଦୟାକରି ଶୀର୍ଷକ ଓ ବିବରଣୀ ଲେଖନ୍ତୁ।",
 invalidUrl:"ଦୟାକରି ସଠିକ୍ ଫଟୋ URL ଲେଖନ୍ତୁ।",
 loginAgain:"ଦୟାକରି ପୁଣି ଲଗଇନ୍ କରନ୍ତୁ।",
 publishing:"ପ୍ରକାଶ ହେଉଛି...",
-newsSuccess:"ଖବର ସଫଳତାର ସହିତ ପ୍ରକାଶ ହୋଇଛି! 🎉",
-titleDetails:"ଶୀର୍ଷକ ଓ ବିବରଣୀ ଆବଶ୍ୟକ।"
+newsSuccess:"ଖବର ସଫଳତାର ସହିତ ପ୍ରକାଶ ହୋଇଛି! 🎉"
 }
+
 };
 
 function t(key){
- return translations[currentLanguage][key] || translations.English[key] || key;
+return translations[currentLanguage][key] ||
+translations.English[key] || key;
 }
 
 function applyLanguage(){
- currentLanguage=localStorage.getItem("bandel_language")==="Odia"?"Odia":"English";
- document.documentElement.lang=currentLanguage==="Odia"?"or":"en";
 
- document.querySelectorAll("[data-i18n]").forEach(el=>{
-  el.textContent=t(el.getAttribute("data-i18n"));
- });
+currentLanguage =
+localStorage.getItem("bandel_language")==="Odia"
+?"Odia":"English";
 
- document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
-  el.placeholder=t(el.getAttribute("data-i18n-placeholder"));
- });
+document.documentElement.lang =
+currentLanguage==="Odia"?"or":"en";
+
+document.querySelectorAll("[data-i18n]").forEach(el=>{
+el.textContent=t(el.getAttribute("data-i18n"));
+});
+
 }
 
 function showMessage(text){
- document.getElementById("message").textContent=text;
+document.getElementById("message").textContent=text;
 }
 
 async function adminLogin(){
- const email=document.getElementById("email").value.trim().toLowerCase();
- const password=document.getElementById("password").value;
- const msg=document.getElementById("loginMessage");
- const btn=document.getElementById("loginBtn");
 
- if(!email||!password){
-  msg.textContent=t("emailPasswordRequired");
-  return;
- }
+const email=document.getElementById("email").value.trim().toLowerCase();
+const password=document.getElementById("password").value;
+const msg=document.getElementById("loginMessage");
+const btn=document.getElementById("loginBtn");
 
- btn.disabled=true;
- btn.textContent=t("checking");
- msg.textContent=t("pleaseWait");
+if(!email||!password){
+msg.textContent=t("emailPasswordRequired");
+return;
+}
 
- try{
-  const {error}=await db.auth.signInWithPassword({email,password});
-  if(error)throw error;
-  await checkAdmin();
- }catch(e){
-  msg.textContent=t("loginError")+e.message;
- }finally{
-  btn.disabled=false;
-  btn.textContent=t("login");
- }
+btn.disabled=true;
+btn.textContent=t("checking");
+msg.textContent=t("pleaseWait");
+
+try{
+
+const {error}=await db.auth.signInWithPassword({
+email,password
+});
+
+if(error)throw error;
+
+await checkAdmin();
+
+}catch(e){
+
+msg.textContent=t("loginError")+e.message;
+
+}finally{
+
+btn.disabled=false;
+btn.textContent=t("login");
+
+}
+
 }
 
 async function checkAdmin(){
- const {data:{session}}=await db.auth.getSession();
 
- if(!session){
-  document.getElementById("loginBox").classList.remove("hidden");
-  document.getElementById("dashboard").classList.add("hidden");
-  return;
- }
+const {data:{session}}=await db.auth.getSession();
 
- const {data:p,error}=await db.from("profiles")
-  .select("full_name,village,role,account_status")
-  .eq("id",session.user.id).maybeSingle();
+if(!session){
 
- if(error||!p||p.role!=="admin"||p.account_status!=="approved"||p.village!=="Bandel"){
-  await db.auth.signOut();
-  document.getElementById("loginBox").classList.remove("hidden");
-  document.getElementById("dashboard").classList.add("hidden");
-  document.getElementById("loginMessage").textContent=t("accessDenied");
-  return;
- }
+document.getElementById("loginBox").classList.remove("hidden");
+document.getElementById("dashboard").classList.add("hidden");
+return;
 
- document.getElementById("loginBox").classList.add("hidden");
- document.getElementById("dashboard").classList.remove("hidden");
- document.getElementById("adminName").textContent=t("loggedIn")+p.full_name;
+}
 
- await loadUsers();
+const {data:p,error}=await db.from("profiles")
+.select("full_name,village,role,account_status")
+.eq("id",session.user.id)
+.maybeSingle();
+
+if(
+error ||
+!p ||
+p.role!=="admin" ||
+p.account_status!=="approved" ||
+p.village!=="Bandel"
+){
+
+await db.auth.signOut();
+
+document.getElementById("loginBox").classList.remove("hidden");
+document.getElementById("dashboard").classList.add("hidden");
+document.getElementById("loginMessage").textContent=t("accessDenied");
+
+return;
+
+}
+
+document.getElementById("loginBox").classList.add("hidden");
+document.getElementById("dashboard").classList.remove("hidden");
+
+document.getElementById("adminName").textContent=
+t("loggedIn")+p.full_name;
+
+await loadUsers();
+
 }
 
 async function loadUsers(){
- const pending=document.getElementById("pendingUsers");
- const approved=document.getElementById("approvedUsers");
- const subs=document.getElementById("subAdminUsers");
 
- pending.textContent=t("loading");
- approved.textContent=t("loading");
- subs.textContent=t("loading");
+const pending=document.getElementById("pendingUsers");
+const approved=document.getElementById("approvedUsers");
+const subs=document.getElementById("subAdminUsers");
 
- const {data:users,error}=await db.from("profiles")
-  .select("id,full_name,village,language,account_status,role,created_at")
-  .order("created_at",{ascending:false});
+pending.textContent=t("loading");
+approved.textContent=t("loading");
+subs.textContent=t("loading");
 
- if(error){
-  pending.textContent=t("error")+error.message;
-  return;
- }
+const {data:users,error}=await db.from("profiles")
+.select("id,full_name,village,language,account_status,role,created_at")
+.order("created_at",{ascending:false});
 
- const list=users||[];
+if(error){
+pending.textContent=t("error")+error.message;
+return;
+}
 
- const pendingList=list.filter(u=>
-  u.village==="Bandel"&&u.role==="user"&&u.account_status==="pending"
- );
+const list=users||[];
 
- const approvedList=list.filter(u=>
-  u.village==="Bandel"&&u.role==="user"&&u.account_status==="approved"
- );
+const pendingList=list.filter(u=>
+u.village==="Bandel" &&
+u.role==="user" &&
+u.account_status==="pending"
+);
 
- const subList=list.filter(u=>
-  u.village==="Bandel"&&u.role==="sub_admin"&&u.account_status==="approved"
- );
+const approvedList=list.filter(u=>
+u.village==="Bandel" &&
+u.role==="user" &&
+u.account_status==="approved"
+);
 
- pending.replaceChildren();
- approved.replaceChildren();
- subs.replaceChildren();
+const subList=list.filter(u=>
+u.village==="Bandel" &&
+u.role==="sub_admin" &&
+u.account_status==="approved"
+);
 
- if(!pendingList.length)pending.textContent=t("noPending");
+pending.replaceChildren();
+approved.replaceChildren();
+subs.replaceChildren();
 
- pendingList.forEach(u=>{
-  const c=makeCard(u);
-  c.append(
-   makeButton(t("approve"),()=>updateStatus(u.id,"approved")),
-   makeButton(t("reject"),()=>updateStatus(u.id,"rejected"),"reject")
-  );
-  pending.append(c);
- });
+if(!pendingList.length){
+pending.textContent=t("noPending");
+}
 
- if(!approvedList.length)approved.textContent=t("noApproved");
+pendingList.forEach(u=>{
 
- approvedList.forEach(u=>{
-  const c=makeCard(u);
+const c=makeCard(u);
 
-  if(!subList.length){
-   c.append(makeButton(t("makeSubAdmin"),()=>makeSubAdmin(u.id)));
-  }
+c.append(
+makeButton(t("approve"),()=>updateStatus(u.id,"approved")),
+makeButton(t("reject"),()=>updateStatus(u.id,"rejected"),"reject")
+);
 
-  approved.append(c);
- });
+pending.append(c);
 
- if(!subList.length){
-  subs.textContent=t("noSubAdmin");
- }
+});
 
- subList.forEach(u=>{
-  const c=makeCard(u);
-  c.append(
-   makeButton(t("removeSubAdmin"),()=>removeSubAdmin(u.id,u.full_name),"remove")
-  );
-  subs.append(c);
- });
+if(!approvedList.length){
+approved.textContent=t("noApproved");
+}
+
+approvedList.forEach(u=>{
+
+const c=makeCard(u);
+
+if(!subList.length){
+
+c.append(
+makeButton(t("makeSubAdmin"),()=>makeSubAdmin(u.id))
+);
+
+}
+
+c.append(
+makeButton(
+t("deleteMember"),
+()=>deleteMember(u.id,u.full_name),
+"delete"
+)
+);
+
+approved.append(c);
+
+});
+
+if(!subList.length){
+subs.textContent=t("noSubAdmin");
+}
+
+subList.forEach(u=>{
+
+const c=makeCard(u);
+
+c.append(
+makeButton(
+t("removeSubAdmin"),
+()=>removeSubAdmin(u.id,u.full_name),
+"remove"
+)
+);
+
+subs.append(c);
+
+});
+
 }
 
 function makeCard(u){
- const c=document.createElement("div");
- c.className="card";
 
- const n=document.createElement("strong");
- n.textContent=u.full_name||t("member");
+const c=document.createElement("div");
+c.className="card";
 
- const p=document.createElement("p");
- p.textContent=(u.village||"")+" | "+(u.language||"");
+const n=document.createElement("strong");
+n.textContent=u.full_name||t("member");
 
- c.append(n,p);
- return c;
+const p=document.createElement("p");
+p.textContent=(u.village||"")+" | "+(u.language||"");
+
+c.append(n,p);
+
+return c;
+
 }
 
 function makeButton(label,fn,cls=""){
- const b=document.createElement("button");
- b.textContent=label;
- if(cls)b.className=cls;
- b.onclick=fn;
- return b;
+
+const b=document.createElement("button");
+
+b.textContent=label;
+
+if(cls)b.className=cls;
+
+b.onclick=fn;
+
+return b;
+
 }
 
 async function updateStatus(id,status){
- const translatedStatus=status==="approved"?t("approveDone"):t("rejectDone");
- if(!confirm(t("approveConfirm")+translatedStatus+"?"))return;
 
- const {error}=await db.from("profiles")
-  .update({account_status:status})
-  .eq("id",id)
-  .eq("role","user")
-  .eq("village","Bandel")
-  .eq("account_status","pending");
+const translatedStatus=
+status==="approved"?t("approveDone"):t("rejectDone");
 
- if(error){
-  showMessage(t("error")+error.message);
- }else{
-  showMessage(t("successMember")+translatedStatus+".");
-  await loadUsers();
- }
+if(!confirm(t("approveConfirm")+translatedStatus+"?"))return;
+
+const {error}=await db.from("profiles")
+.update({account_status:status})
+.eq("id",id)
+.eq("role","user")
+.eq("village","Bandel")
+.eq("account_status","pending");
+
+if(error){
+
+showMessage(t("error")+error.message);
+
+}else{
+
+showMessage(t("successMember")+translatedStatus+".");
+
+await loadUsers();
+
+}
+
+}
+
+async function deleteMember(id,name){
+
+const confirmed=confirm(
+t("deleteConfirm")+name+t("deleteConfirm2")
+);
+
+if(!confirmed)return;
+
+showMessage("Deleting member...");
+
+try{
+
+const {data,error}=await db.rpc(
+"delete_approved_bandel_member",
+{
+target_user_id:id
+}
+);
+
+if(error)throw error;
+
+showMessage(data||t("deleteDone"));
+
+await loadUsers();
+
+}catch(error){
+
+showMessage(t("deleteFailed")+error.message);
+
+}
+
 }
 
 async function makeSubAdmin(id){
- if(!confirm(t("makeConfirm")))return;
 
- const {data,error}=await db.rpc("assign_sub_admin",{
-  target_user_id:id
- });
+if(!confirm(t("makeConfirm")))return;
 
- if(error){
-  showMessage(t("error")+error.message);
- }else{
-  showMessage(data||t("subAdminDone"));
-  await loadUsers();
- }
+const {data,error}=await db.rpc("assign_sub_admin",{
+target_user_id:id
+});
+
+if(error){
+
+showMessage(t("error")+error.message);
+
+}else{
+
+showMessage(data||t("subAdminDone"));
+
+await loadUsers();
+
+}
+
 }
 
 async function removeSubAdmin(id,name){
- const confirmed=confirm(
-  t("removeConfirm")+name+t("removeConfirm2")
- );
 
- if(!confirmed)return;
+const confirmed=confirm(
+t("removeConfirm")+name+t("removeConfirm2")
+);
 
- const {data,error}=await db.rpc("remove_sub_admin",{
-  target_user_id:id
- });
+if(!confirmed)return;
 
- if(error){
-  showMessage(t("error")+error.message);
- }else{
-  showMessage(name+t("removeDone"));
-  await loadUsers();
- }
+const {data,error}=await db.rpc("remove_sub_admin",{
+target_user_id:id
+});
+
+if(error){
+
+showMessage(t("error")+error.message);
+
+}else{
+
+showMessage(name+t("removeDone"));
+
+await loadUsers();
+
+}
+
 }
 
 async function publishNews(){
- const title=document.getElementById("newsTitle").value.trim();
- const content=document.getElementById("newsContent").value.trim();
- const imageUrl=document.getElementById("newsImage").value.trim();
- const msg=document.getElementById("newsMessage");
- const btn=document.getElementById("publishBtn");
 
- if(!title||!content){
-  msg.textContent=t("newsRequired");
-  return;
- }
+const title=document.getElementById("newsTitle").value.trim();
+const content=document.getElementById("newsContent").value.trim();
+const imageUrl=document.getElementById("newsImage").value.trim();
 
- if(imageUrl){
-  try{
-   const u=new URL(imageUrl);
-   if(!["https:","http:"].includes(u.protocol))throw new Error();
-  }catch(e){
-   msg.textContent=t("invalidUrl");
-   return;
-  }
- }
+const msg=document.getElementById("newsMessage");
+const btn=document.getElementById("publishBtn");
 
- const {data:{session}}=await db.auth.getSession();
+if(!title||!content){
 
- if(!session){
-  msg.textContent=t("loginAgain");
-  return;
- }
+msg.textContent=t("newsRequired");
+return;
 
- btn.disabled=true;
- msg.textContent=t("publishing");
+}
 
- try{
-  const {error}=await db.from("news").insert({
-   title:title,
-   content:content,
-   image_url:imageUrl||null,
-   created_by:session.user.id
-  });
+if(imageUrl){
 
-  if(error)throw error;
+try{
 
-  msg.textContent=t("newsSuccess");
-  document.getElementById("newsTitle").value="";
-  document.getElementById("newsContent").value="";
-  document.getElementById("newsImage").value="";
+const u=new URL(imageUrl);
 
- }catch(e){
-  msg.textContent=t("error")+e.message;
- }finally{
-  btn.disabled=false;
- }
+if(!["https:","http:"].includes(u.protocol)){
+throw new Error();
+}
+
+}catch(e){
+
+msg.textContent=t("invalidUrl");
+return;
+
+}
+
+}
+
+const {data:{session}}=await db.auth.getSession();
+
+if(!session){
+
+msg.textContent=t("loginAgain");
+return;
+
+}
+
+btn.disabled=true;
+msg.textContent=t("publishing");
+
+try{
+
+const {error}=await db.from("news").insert({
+
+title:title,
+content:content,
+image_url:imageUrl||null,
+created_by:session.user.id
+
+});
+
+if(error)throw error;
+
+msg.textContent=t("newsSuccess");
+
+document.getElementById("newsTitle").value="";
+document.getElementById("newsContent").value="";
+document.getElementById("newsImage").value="";
+
+}catch(e){
+
+msg.textContent=t("error")+e.message;
+
+}finally{
+
+btn.disabled=false;
+
+}
+
 }
 
 async function logout(){
- await db.auth.signOut();
- location.reload();
+
+await db.auth.signOut();
+location.reload();
+
 }
 
 applyLanguage();
 
+document.getElementById("publishBtn")
+.addEventListener("click",publishNews);
+
 db.auth.onAuthStateChange((event)=>{
- if(event==="SIGNED_IN"||event==="INITIAL_SESSION"){
-  setTimeout(checkAdmin,0);
- }
+
+if(event==="SIGNED_IN"||event==="INITIAL_SESSION"){
+setTimeout(checkAdmin,0);
+}
+
 });
 
 checkAdmin();
+
 </script>
+
 </body>
 </html>

@@ -1,510 +1,136 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bandel Connect - Buy & Sell</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f5faf5;color:#174d2b;font-family:Arial,sans-serif}
-header{background:#14532d;color:white;padding:20px;text-align:center}
-header h2{margin:0 0 6px}
-main{max-width:850px;margin:20px auto;padding:12px}
-.card{background:white;border:1px solid #cce5d1;border-radius:12px;padding:18px;margin-bottom:18px}
-h3{margin-top:0;color:#166534}
-input,select,textarea{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #b8d8bd;border-radius:8px;font-size:15px}
-button,.btn{background:#15803d;color:white;border:0;border-radius:8px;padding:12px 18px;font-size:15px;cursor:pointer}
-button:disabled{opacity:.6}
-.small{color:#64748b;font-size:13px}
-.item{border:1px solid #d5e8d8;border-radius:10px;padding:14px;margin:12px 0}
-.item img{width:100%;max-height:260px;object-fit:contain;border-radius:8px;background:#f1f5f1}
-.price{font-size:21px;font-weight:bold;color:#15803d}
-.contact{display:inline-block;margin-top:8px;background:#15803d;color:white;padding:10px 14px;border-radius:8px;text-decoration:none}
-#message{padding:10px;border-radius:8px;margin:10px 0;white-space:pre-wrap}
-.hidden{display:none}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.row>*{flex:1}
-.notification-target{outline:3px solid #f59e0b;background:#fffbea;scroll-margin-top:20px}
-</style>
-</head>
-<body>
-
-<header>
-<h2>🌿 BANDEL CONNECT</h2>
-<div data-i18n="heading">🛒 Buy & Sell</div>
-<p data-i18n="subtitle">Buy and sell items in our village</p>
-</header>
-
-<main>
-<div class="card">
-<h3 data-i18n="loginTitle">Member Login</h3>
-<p class="small" data-i18n="loginInfo">Approved Bandel members apne registered email se login karein.</p>
-<input type="email" id="email" data-i18n-placeholder="emailPlaceholder" placeholder="Enter your registered email">
-<button id="loginBtn" onclick="sendLogin()" data-i18n="sendLogin">Send Login Link</button>
-<button id="logoutBtn" class="hidden" onclick="logout()" data-i18n="logout">Logout</button>
-<div id="message"></div>
-<div id="userInfo" class="small"></div>
-</div>
-
-<div id="postSection" class="card hidden">
-<h3 data-i18n="sellTitle">➕ Sell Your Item</h3>
-
-<form id="itemForm">
-<label data-i18n="categoryLabel">Item Category</label>
-<select id="category" required>
-<option value="" data-i18n="selectCategory">Select category</option>
-<option>Mobile & Electronics</option>
-<option>Cycle, Bike & Scooter</option>
-<option>Farming Items</option>
-<option>Tools & Equipment</option>
-</select>
-
-<label data-i18n="conditionLabel">Item Condition</label>
-<select id="condition" required>
-<option value="" data-i18n="selectCondition">Select condition</option>
-<option value="New" data-i18n="new">New</option>
-<option value="Second-hand" data-i18n="secondHand">Second-hand</option>
-</select>
-
-<label data-i18n="itemNameLabel">Item Name</label>
-<input id="itemName" maxlength="100" data-i18n-placeholder="itemPlaceholder" placeholder="Example: Samsung Mobile" required>
-
-<label data-i18n="priceLabel">Price (₹)</label>
-<input id="price" type="number" min="0" step="0.01" data-i18n-placeholder="pricePlaceholder" placeholder="Enter price" required>
-
-<label data-i18n="descriptionLabel">Description</label>
-<textarea id="description" maxlength="1000" rows="4" data-i18n-placeholder="descriptionPlaceholder" placeholder="Item details"></textarea>
-
-<label data-i18n="contactLabel">Seller Contact Number</label>
-<input id="contact" type="tel" maxlength="20" data-i18n-placeholder="contactPlaceholder" placeholder="Enter contact number" required>
-
-<label data-i18n="photoLabel">Item Photo</label>
-<input id="photo" type="file" accept="image/jpeg,image/png,image/webp" required>
-<p class="small" data-i18n="photoInfo">JPG, PNG or WEBP image. Maximum size 5 MB.</p>
-
-<button id="postBtn" type="submit" data-i18n="postItem">Post Item</button>
-</form>
-</div>
-
-<div class="card">
-<h3 data-i18n="findTitle">🔎 Find Items</h3>
-<select id="filterCategory" onchange="loadItems()">
-<option value="" data-i18n="allCategories">All Categories</option>
-<option>Mobile & Electronics</option>
-<option>Cycle, Bike & Scooter</option>
-<option>Farming Items</option>
-<option>Tools & Equipment</option>
-</select>
-<select id="filterCondition" onchange="loadItems()">
-<option value="" data-i18n="allConditions">New & Second-hand</option>
-<option value="New" data-i18n="new">New</option>
-<option value="Second-hand" data-i18n="secondHand">Second-hand</option>
-</select>
-<div id="listings">Login karke available items dekhein.</div>
-</div>
-
-</main>
-
-<script>
-const SUPABASE_URL = "https://khehpylzvawykhqypuhe.supabase.co";
-const SUPABASE_KEY = "sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
-
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-const requestedItemId=new URLSearchParams(window.location.search).get("id");
-let currentUser = null;
-let approvedMember = false;
-let currentLanguage = "English";
-
-const translations = {
-English: {
-heading:"🛒 Buy & Sell",
-subtitle:"Buy and sell items in our village",
-loginTitle:"Member Login",
-loginInfo:"Approved Bandel members apne registered email se login karein.",
-emailPlaceholder:"Enter your registered email",
-sendLogin:"Send Login Link",
-logout:"Logout",
-sellTitle:"➕ Sell Your Item",
-categoryLabel:"Item Category",
-selectCategory:"Select category",
-conditionLabel:"Item Condition",
-selectCondition:"Select condition",
-new:"New",
-secondHand:"Second-hand",
-itemNameLabel:"Item Name",
-itemPlaceholder:"Example: Samsung Mobile",
-priceLabel:"Price (₹)",
-pricePlaceholder:"Enter price",
-descriptionLabel:"Description",
-descriptionPlaceholder:"Item details",
-contactLabel:"Seller Contact Number",
-contactPlaceholder:"Enter contact number",
-photoLabel:"Item Photo",
-photoInfo:"JPG, PNG or WEBP image. Maximum size 5 MB.",
-postItem:"Post Item",
-findTitle:"🔎 Find Items",
-allCategories:"All Categories",
-allConditions:"New & Second-hand",
-emailRequired:"Please enter your email address.",
-sending:"Sending login link...",
-loginSent:"Login link sent to your email. Please check your email.",
-loginRequired:"Login required.",
-profileError:"Profile error: ",
-notApproved:"Your account is not approved yet. You can use Buy & Sell after Admin approval.",
-onlyMembers:"Only approved Bandel members can view items.",
-loggedIn:"Logged in: ",
-approved:"Approved Bandel Member",
-loading:"Loading items...",
-approvedRequired:"Approved member login required.",
-noItems:"No items available right now.",
-contactSeller:"📞 Contact Seller",
-posted:"Posted: ",
-photoRequired:"Please select an item photo.",
-photoTooLarge:"Photo must be smaller than 5 MB.",
-photoInvalid:"Only JPG, PNG or WEBP photos are allowed.",
-uploading:"Uploading...",
-postSuccess:"✅ Item successfully posted! Members can now see it.",
-postError:"Error: ",
-enterEmail:"Please enter your email address."
-},
-Odia: {
-heading:"🛒 କିଣନ୍ତୁ ଓ ବିକ୍ରି କରନ୍ତୁ",
-subtitle:"ଆମ ଗାଁରେ ଜିନିଷ କିଣନ୍ତୁ ଓ ବିକ୍ରି କରନ୍ତୁ",
-loginTitle:"ସଦସ୍ୟ ଲଗଇନ୍",
-loginInfo:"ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟମାନେ ନିଜ ଇମେଲ୍ ଦ୍ୱାରା ଲଗଇନ୍ କରନ୍ତୁ।",
-emailPlaceholder:"ଆପଣଙ୍କ ପଞ୍ଜୀକୃତ ଇମେଲ୍ ଲେଖନ୍ତୁ",
-sendLogin:"ଲଗଇନ୍ ଲିଙ୍କ୍ ପଠାନ୍ତୁ",
-logout:"ଲଗଆଉଟ୍",
-sellTitle:"➕ ଆପଣଙ୍କ ଜିନିଷ ବିକ୍ରି କରନ୍ତୁ",
-categoryLabel:"ଜିନିଷର ବର୍ଗ",
-selectCategory:"ବର୍ଗ ବାଛନ୍ତୁ",
-conditionLabel:"ଜିନିଷର ଅବସ୍ଥା",
-selectCondition:"ଅବସ୍ଥା ବାଛନ୍ତୁ",
-new:"ନୂଆ",
-secondHand:"ପୁରୁଣା",
-itemNameLabel:"ଜିନିଷର ନାମ",
-itemPlaceholder:"ଉଦାହରଣ: ସାମସଙ୍ଗ ମୋବାଇଲ୍",
-priceLabel:"ମୂଲ୍ୟ (₹)",
-pricePlaceholder:"ମୂଲ୍ୟ ଲେଖନ୍ତୁ",
-descriptionLabel:"ବିବରଣୀ",
-descriptionPlaceholder:"ଜିନିଷ ବିଷୟରେ ଲେଖନ୍ତୁ",
-contactLabel:"ବିକ୍ରେତାଙ୍କ ଫୋନ୍ ନମ୍ବର",
-contactPlaceholder:"ଫୋନ୍ ନମ୍ବର ଲେଖନ୍ତୁ",
-photoLabel:"ଜିନିଷର ଫଟୋ",
-photoInfo:"JPG, PNG କିମ୍ବା WEBP ଫଟୋ। ସର୍ବାଧିକ ୫ MB।",
-postItem:"ଜିନିଷ ପୋଷ୍ଟ କରନ୍ତୁ",
-findTitle:"🔎 ଜିନିଷ ଖୋଜନ୍ତୁ",
-allCategories:"ସମସ୍ତ ବର୍ଗ",
-allConditions:"ନୂଆ ଓ ପୁରୁଣା",
-emailRequired:"ଦୟାକରି ଆପଣଙ୍କ ଇମେଲ୍ ଲେଖନ୍ତୁ।",
-sending:"ଲଗଇନ୍ ଲିଙ୍କ୍ ପଠାଯାଉଛି...",
-loginSent:"ଆପଣଙ୍କ ଇମେଲ୍‌କୁ ଲଗଇନ୍ ଲିଙ୍କ୍ ପଠାଯାଇଛି। ଇମେଲ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
-loginRequired:"ଲଗଇନ୍ ଆବଶ୍ୟକ।",
-profileError:"ପ୍ରୋଫାଇଲ୍ ତ୍ରୁଟି: ",
-notApproved:"ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ଏପର୍ଯ୍ୟନ୍ତ ଅନୁମୋଦିତ ହୋଇନାହିଁ। ଆଡମିନ୍ ଅନୁମୋଦନ ପରେ Buy & Sell ବ୍ୟବହାର କରିପାରିବେ।",
-onlyMembers:"କେବଳ ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟମାନେ ଜିନିଷ ଦେଖିପାରିବେ।",
-loggedIn:"ଲଗଇନ୍: ",
-approved:"ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟ",
-loading:"ଜିନିଷ ଲୋଡ୍ ହେଉଛି...",
-approvedRequired:"ଅନୁମୋଦିତ ସଦସ୍ୟଙ୍କ ଲଗଇନ୍ ଆବଶ୍ୟକ।",
-noItems:"ବର୍ତ୍ତମାନ କୌଣସି ଜିନିଷ ଉପଲବ୍ଧ ନାହିଁ।",
-contactSeller:"📞 ବିକ୍ରେତାଙ୍କୁ ଯୋଗାଯୋଗ କରନ୍ତୁ",
-posted:"ପୋଷ୍ଟ ତାରିଖ: ",
-photoRequired:"ଦୟାକରି ଜିନିଷର ଫଟୋ ବାଛନ୍ତୁ।",
-photoTooLarge:"ଫଟୋ ୫ MB ରୁ କମ୍ ହେବା ଆବଶ୍ୟକ।",
-photoInvalid:"କେବଳ JPG, PNG କିମ୍ବା WEBP ଫଟୋ ଅନୁମତି ଅଛି।",
-uploading:"ଅପଲୋଡ୍ ହେଉଛି...",
-postSuccess:"✅ ଜିନିଷ ସଫଳତାର ସହିତ ପୋଷ୍ଟ ହୋଇଛି! ସଦସ୍ୟମାନେ ଏହାକୁ ଦେଖିପାରିବେ।",
-postError:"ତ୍ରୁଟି: ",
-enterEmail:"ଦୟାକରି ଆପଣଙ୍କ ଇମେଲ୍ ଲେଖନ୍ତୁ।"
-}
-};
-
-function t(key){
- return translations[currentLanguage][key] || translations.English[key] || key;
-}
-
-function applyLanguage(){
- const saved = localStorage.getItem("bandel_language");
- currentLanguage = saved === "Odia" ? "Odia" : "English";
-
- document.documentElement.lang = currentLanguage === "Odia" ? "or" : "en";
-
- document.querySelectorAll("[data-i18n]").forEach(el=>{
-  const key=el.getAttribute("data-i18n");
-  el.textContent=t(key);
- });
-
- document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
-  const key=el.getAttribute("data-i18n-placeholder");
-  el.placeholder=t(key);
- });
-
- const listings=document.getElementById("listings");
- if(!currentUser){
-  listings.textContent=currentLanguage==="Odia"
-   ?"ଉପଲବ୍ଧ ଜିନିଷ ଦେଖିବା ପାଇଁ ଲଗଇନ୍ କରନ୍ତୁ।"
-   :"Login karke available items dekhein.";
- }
-}
-
-function message(text){
- document.getElementById("message").textContent = text;
-}
-
-async function sendLogin(){
- const email=document.getElementById("email").value.trim();
- if(!email){message(t("emailRequired"));return;}
-
- const btn=document.getElementById("loginBtn");
- btn.disabled=true;
- message(t("sending"));
-
- const {error}=await db.auth.signInWithOtp({
-  email:email,
-  options:{emailRedirectTo:window.location.href}
- });
-
- btn.disabled=false;
- message(error ? "Error: "+error.message : t("loginSent"));
-}
-
-async function logout(){
- await db.auth.signOut();
- location.reload();
-}
-
-function showLoginState(){
- document.getElementById("loginBtn").classList.toggle("hidden",!!currentUser);
- document.getElementById("logoutBtn").classList.toggle("hidden",!currentUser);
-}
-
-async function checkMember(){
- const info=document.getElementById("userInfo");
- const post=document.getElementById("postSection");
-
- if(!currentUser){
-  approvedMember=false;
-  post.classList.add("hidden");
-  info.textContent=t("loginRequired");
-  document.getElementById("listings").textContent=
-   currentLanguage==="Odia"
-   ?"ଉପଲବ୍ଧ ଜିନିଷ ଦେଖିବା ପାଇଁ ଲଗଇନ୍ କରନ୍ତୁ।"
-   :"Login karke available items dekhein.";
-  showLoginState();
-  return;
- }
-
- const {data:profile,error}=await db
-  .from("profiles")
-  .select("full_name,village,account_status")
-  .eq("id",currentUser.id)
-  .maybeSingle();
-
- if(error){
-  info.textContent=t("profileError")+error.message;
-  post.classList.add("hidden");
-  return;
- }
-
- if(!profile || profile.village!=="Bandel" || profile.account_status!=="approved"){
-  approvedMember=false;
-  post.classList.add("hidden");
-  info.textContent=t("notApproved");
-  document.getElementById("listings").textContent=t("onlyMembers");
-  return;
- }
-
- approvedMember=true;
- post.classList.remove("hidden");
- info.textContent=t("loggedIn")+(profile.full_name || currentUser.email)+" | "+t("approved");
- showLoginState();
- await loadItems();
-}
+let itemsLoadToken = 0;
 
 async function loadItems(){
- const box=document.getElementById("listings");
+ const box = document.getElementById("listings");
 
  if(!currentUser || !approvedMember){
-  box.textContent=t("approvedRequired");
+  box.textContent = t("approvedRequired");
   return;
  }
 
- box.textContent=t("loading");
+ const token = ++itemsLoadToken;
+ box.textContent = t("loading");
 
- let query=db.from("marketplace_items").select("*").order("created_at",{ascending:false});
+ let query = db.from("marketplace_items")
+  .select("*")
+  .order("created_at",{ascending:false});
 
- const category=document.getElementById("filterCategory").value;
- const condition=document.getElementById("filterCondition").value;
+ const category = document.getElementById("filterCategory").value;
+ const condition = document.getElementById("filterCondition").value;
 
- if(category) query=query.eq("category",category);
- if(condition) query=query.eq("item_condition",condition);
+ if(category) query = query.eq("category",category);
+ if(condition) query = query.eq("item_condition",condition);
 
- const {data:items,error}=await query;
+ try{
+  const {data:items,error} = await query;
 
- if(error){
-  box.textContent="Error: "+error.message;
-  return;
- }
+  if(error) throw error;
+  if(token !== itemsLoadToken) return;
 
- if(!items || items.length===0){
-  box.textContent=t("noItems");
-  return;
- }
+  if(!items || !items.length){
+   box.textContent = t("noItems");
+   return;
+  }
 
- box.replaceChildren();
+  const fragment = document.createDocumentFragment();
+  const seenIds = new Set();
 
- for(const item of items){
-  const card=document.createElement("div");
-  card.className="item";
-  card.dataset.itemId=String(item.id);
+  for(const item of items){
 
-  const heading=document.createElement("h3");
-  heading.textContent=item.item_name;
-  card.appendChild(heading);
+   if(seenIds.has(String(item.id))) continue;
+   seenIds.add(String(item.id));
 
-  if(item.image_path){
-   const {data:imageData,error:imageError}=await db.storage
-    .from("marketplace-photos")
-    .createSignedUrl(item.image_path,3600);
+   const card = document.createElement("div");
+   card.className = "item";
+   card.dataset.itemId = String(item.id);
 
-   if(!imageError && imageData){
-    const img=document.createElement("img");
-    img.src=imageData.signedUrl;
-    img.alt=item.item_name;
-    card.appendChild(img);
+   const heading = document.createElement("h3");
+   heading.textContent = item.item_name;
+   card.appendChild(heading);
+
+   if(item.image_path){
+    const {data:imageData,error:imageError} = await db.storage
+     .from("marketplace-photos")
+     .createSignedUrl(item.image_path,3600);
+
+    if(token !== itemsLoadToken) return;
+
+    if(!imageError && imageData){
+     const img = document.createElement("img");
+     img.src = imageData.signedUrl;
+     img.alt = item.item_name;
+     card.appendChild(img);
+    }
+   }
+
+   const price = document.createElement("p");
+   price.className = "price";
+   price.textContent = "₹"+Number(item.price).toLocaleString("en-IN");
+   card.appendChild(price);
+
+   const details = document.createElement("p");
+   const conditionText = item.item_condition === "New"
+    ? t("new")
+    : item.item_condition === "Second-hand"
+    ? t("secondHand")
+    : item.item_condition;
+
+   details.textContent = item.category+" • "+conditionText;
+   card.appendChild(details);
+
+   if(item.description){
+    const desc = document.createElement("p");
+    desc.textContent = item.description;
+    card.appendChild(desc);
+   }
+
+   const contact = document.createElement("a");
+   contact.className = "contact";
+   contact.href = "tel:"+(item.contact_number || "").replace(/[^0-9+]/g,"");
+   contact.textContent = t("contactSeller");
+   card.appendChild(contact);
+
+   const date = document.createElement("p");
+   date.className = "small";
+   date.textContent = t("posted")+
+    new Date(item.created_at).toLocaleDateString("en-IN");
+   card.appendChild(date);
+
+   fragment.appendChild(card);
+
+   if(requestedItemId && String(item.id) === requestedItemId){
+    card.classList.add("notification-target");
    }
   }
 
-  const price=document.createElement("p");
-  price.className="price";
-  price.textContent="₹"+Number(item.price).toLocaleString("en-IN");
-  card.appendChild(price);
+  if(token !== itemsLoadToken) return;
 
-  const details=document.createElement("p");
-  const conditionText=item.item_condition==="New"?t("new"):
-   item.item_condition==="Second-hand"?t("secondHand"):item.item_condition;
-  details.textContent=item.category+" • "+conditionText;
-  card.appendChild(details);
+  box.replaceChildren(fragment);
 
-  if(item.description){
-   const desc=document.createElement("p");
-   desc.textContent=item.description;
-   card.appendChild(desc);
+  if(requestedItemId &&
+   !Array.from(box.children).some(
+    el => el.dataset.itemId === requestedItemId
+   )){
+   const note = document.createElement("p");
+   note.textContent =
+    "This listing could not be found. It may have been removed or is not available.";
+   box.prepend(note);
   }
 
-  const contact=document.createElement("a");
-  contact.className="contact";
-  contact.href="tel:"+(item.contact_number || "").replace(/[^0-9+]/g,"");
-  contact.textContent=t("contactSeller");
-  card.appendChild(contact);
-
-  const date=document.createElement("p");
-  date.className="small";
-  date.textContent=t("posted")+new Date(item.created_at).toLocaleDateString("en-IN");
-  card.appendChild(date);
-
-  box.appendChild(card);
-  if(requestedItemId && String(item.id)===requestedItemId){
-   card.classList.add("notification-target");
-   setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"center"}),250);
+  if(requestedItemId){
+   const target = box.querySelector(".notification-target");
+   if(target){
+    setTimeout(()=>target.scrollIntoView({
+     behavior:"smooth",
+     block:"center"
+    }),250);
+   }
   }
- }
- if(requestedItemId && !Array.from(box.children).some(el=>el.dataset.itemId===requestedItemId)){
-  const note=document.createElement("p");
-  note.textContent="This listing could not be found. It may have been removed or is not available.";
-  box.prepend(note);
- }
-}
-
-document.getElementById("itemForm").addEventListener("submit",async function(e){
- e.preventDefault();
-
- if(!currentUser || !approvedMember){
-  message(t("approvedRequired"));
-  return;
- }
-
- const photo=document.getElementById("photo").files[0];
-
- if(!photo){
-  message(t("photoRequired"));
-  return;
- }
-
- if(photo.size>5*1024*1024){
-  message(t("photoTooLarge"));
-  return;
- }
-
- const allowed=["image/jpeg","image/png","image/webp"];
- if(!allowed.includes(photo.type)){
-  message(t("photoInvalid"));
-  return;
- }
-
- const btn=document.getElementById("postBtn");
- btn.disabled=true;
- btn.textContent=t("uploading");
-
- let imagePath=null;
-
- try{
-  const extension=photo.name.split(".").pop().toLowerCase();
-  imagePath=currentUser.id+"/"+crypto.randomUUID()+"."+extension;
-
-  const {error:uploadError}=await db.storage
-   .from("marketplace-photos")
-   .upload(imagePath,photo,{contentType:photo.type,upsert:false});
-
-  if(uploadError) throw uploadError;
-
-  const item={
-   seller_id:currentUser.id,
-   item_name:document.getElementById("itemName").value.trim(),
-   category:document.getElementById("category").value,
-   item_condition:document.getElementById("condition").value,
-   price:Number(document.getElementById("price").value),
-   description:document.getElementById("description").value.trim(),
-   contact_number:document.getElementById("contact").value.trim(),
-   image_path:imagePath
-  };
-
-  const {error:insertError}=await db.from("marketplace_items").insert(item);
-
-  if(insertError) throw insertError;
-
-  message(t("postSuccess"));
-  document.getElementById("itemForm").reset();
-  await loadItems();
 
  }catch(error){
-  if(imagePath){
-   await db.storage.from("marketplace-photos").remove([imagePath]);
+  if(token === itemsLoadToken){
+   box.textContent = "Error: "+error.message;
   }
-  message(t("postError")+error.message);
- }finally{
-  btn.disabled=false;
-  btn.textContent=t("postItem");
  }
-});
-
-async function start(){
- applyLanguage();
- const {data:{session}}=await db.auth.getSession();
- currentUser=session ? session.user : null;
- await checkMember();
 }
-
-db.auth.onAuthStateChange((_event,session)=>{
- currentUser=session ? session.user : null;
- setTimeout(()=>checkMember(),0);
-});
-
-start();
-</script>
-</body>
-</html>

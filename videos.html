@@ -1,42 +1,233 @@
 
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<title>Bandel Connect - Videos</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#f5faf5;
+  color:#174d2b;
+  font-family:Arial,sans-serif;
+}
+header{
+  background:#14532d;
+  color:white;
+  padding:18px 14px;
+  text-align:center;
+}
+header h2{margin:0 0 6px}
+.container{
+  max-width:750px;
+  margin:20px auto;
+  padding:0 12px;
+}
+.card{
+  background:white;
+  border:1px solid #d5e8d8;
+  border-radius:12px;
+  padding:14px;
+  margin-bottom:16px;
+  box-shadow:0 2px 6px #0000000d;
+}
+video{
+  width:100%;
+  max-height:420px;
+  background:#000;
+  border-radius:8px;
+}
+input,button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border-radius:8px;
+  font-size:15px;
+}
+input{
+  border:1px solid #b7d4bd;
+  background:white;
+}
+button{
+  border:0;
+  background:#198754;
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled{opacity:.6}
+.delete-button{background:#dc3545}
+.home-button{background:#14532d}
+.small{font-size:13px;color:#66806c}
+#message{white-space:pre-wrap;margin-top:12px}
+.notification-target{
+  border:3px solid #198754;
+  background:#f0fff3;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>🌿 BANDEL CONNECT</h2>
+  <div>Village Videos</div>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <button class="home-button" onclick="location.href='./index.html'">
+      ← Home
+    </button>
+    <h3>Upload New Video</h3>
+    <form id="uploadForm">
+      <input
+        type="file"
+        id="videoFile"
+        accept="video/*"
+        required
+      >
+      <input
+        type="text"
+        id="caption"
+        maxlength="200"
+        placeholder="Write video caption"
+      >
+      <button type="submit" id="uploadButton">
+        Upload Video
+      </button>
+    </form>
+    <p class="small">Maximum video size: 500 MB</p>
+    <p id="message"></p>
+  </div>
+
+  <h3>Latest Village Videos</h3>
+  <div id="gallery">Loading videos...</div>
+
+</div>
+
+<script>
+const SUPABASE_URL =
+  "https://khehpylzvawykhqypuhe.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let currentUser = null;
+let currentProfile = null;
+let loadingVideos = false;
+let postingVideo = false;
+let noVideosFound = false;
+
+const requestedVideoId =
+  new URLSearchParams(location.search).get("id");
+
+const gallery = document.getElementById("gallery");
+const message = document.getElementById("message");
+const uploadForm = document.getElementById("uploadForm");
+const uploadButton = document.getElementById("uploadButton");
+
+function showMessage(text){
+  message.textContent = text;
+}
+
+async function checkMember(){
+  const {data:{session},error:sessionError} =
+    await db.auth.getSession();
+
+  if(sessionError) throw sessionError;
+
+  if(!session){
+    location.href="./login.html";
+    return false;
+  }
+
+  currentUser = session.user;
+
+  const {data:profile,error} = await db
+    .from("profiles")
+    .select("id,full_name,village,account_status,role")
+    .eq("id",currentUser.id)
+    .single();
+
+  if(error) throw error;
+
+  currentProfile = profile;
+
+  if(
+    profile.village !== "Bandel" ||
+    profile.account_status !== "approved"
+  ){
+    document.querySelector(".container").innerHTML =
+      "<div class='card'>Only approved Bandel members can access videos.</div>";
+    return false;
+  }
+
+  return true;
+}
+
+function canDelete(item){
+  if(!currentUser || !currentProfile) return false;
+
+  return (
+    item.uploaded_by === currentUser.id ||
+    currentProfile.role === "admin" ||
+    currentProfile.role === "sub_admin"
+  );
+}
+
 async function loadVideos(){
   const gallery = document.getElementById("gallery");
 
-  // Prevent two gallery loads from running together
-  if (loadingVideos) return;
+  if(loadingVideos) return;
 
   loadingVideos = true;
   noVideosFound = false;
   gallery.innerHTML = "";
-  gallery.textContent = t("loading");
+  gallery.textContent = "Loading videos...";
 
-  try {
-    const { data, error } = await db.from("videos")
+  try{
+    const {data,error} = await db
+      .from("videos")
       .select("id,video_path,caption,created_at,uploaded_by")
-      .order("created_at", { ascending: false });
+      .order("created_at",{ascending:false});
 
-    if (error) throw error;
+    if(error) throw error;
 
-    if (!data || !data.length) {
+    if(!data || !data.length){
       noVideosFound = true;
-      gallery.textContent = t("noVideos");
+      gallery.textContent = "No videos available yet.";
       return;
     }
 
     gallery.innerHTML = "";
+
     const fragment = document.createDocumentFragment();
     const seenIds = new Set();
 
-    for (const item of data) {
-      // Never render the same database record twice
-      if (seenIds.has(String(item.id))) continue;
+    for(const item of data){
+
+      if(seenIds.has(String(item.id))) continue;
       seenIds.add(String(item.id));
 
-      const { data: signed, error: signedError } =
-        await db.storage.from("bandel-videos")
-          .createSignedUrl(item.video_path, 3600);
+      const {data:signed,error:signedError} =
+        await db.storage
+          .from("bandel-videos")
+          .createSignedUrl(item.video_path,3600);
 
-      if (signedError || !signed) continue;
+      if(signedError || !signed) continue;
 
       const card = document.createElement("div");
       card.className = "card";
@@ -45,64 +236,211 @@ async function loadVideos(){
       const video = document.createElement("video");
       video.controls = true;
       video.preload = "metadata";
+      video.playsInline = true;
       video.src = signed.signedUrl;
 
       const caption = document.createElement("p");
-      caption.textContent = item.caption || t("videoCaption");
+      caption.textContent = item.caption || "Village Video";
 
       const date = document.createElement("p");
       date.className = "small";
       date.textContent = new Date(item.created_at)
-        .toLocaleString(t("dateLocale"));
+        .toLocaleString();
 
-      card.append(video, caption, date);
+      card.append(video,caption,date);
 
-      if (canDelete(item)) {
+      if(canDelete(item)){
         const del = document.createElement("button");
         del.type = "button";
         del.className = "delete-button";
-        del.textContent = t("delete");
-        del.addEventListener("click", () => deleteVideo(item, del));
+        del.textContent = "Delete Video";
+        del.addEventListener("click",()=>{
+          deleteVideo(item,del);
+        });
         card.appendChild(del);
       }
 
       fragment.appendChild(card);
 
-      if (requestedVideoId && String(item.id) === requestedVideoId) {
+      if(
+        requestedVideoId &&
+        String(item.id) === requestedVideoId
+      ){
         card.classList.add("notification-target");
-        setTimeout(() => card.scrollIntoView({
-          behavior: "smooth",
-          block: "center"
-        }), 250);
+
+        setTimeout(()=>{
+          card.scrollIntoView({
+            behavior:"smooth",
+            block:"center"
+          });
+        },250);
       }
     }
 
     gallery.appendChild(fragment);
 
-    if (!gallery.children.length) {
-      gallery.textContent = t("noVideos");
-    } else if (
+    if(!gallery.children.length){
+      gallery.textContent = "No videos available yet.";
+    }else if(
       requestedVideoId &&
       !Array.from(gallery.children).some(
-        el => el.dataset.videoId === requestedVideoId
+        el=>el.dataset.videoId === requestedVideoId
       )
-    ) {
+    ){
       const p = document.createElement("p");
-      p.textContent = "This video could not be found. It may have been removed.";
+      p.textContent =
+        "This video could not be found. It may have been removed.";
       gallery.prepend(p);
     }
 
-    const notice = gallery.dataset.notice;
-    if (notice) {
-      const p = document.createElement("p");
-      p.textContent = notice;
-      gallery.prepend(p);
-      delete gallery.dataset.notice;
-    }
-
-  } catch (error) {
-    gallery.textContent = t("galleryError") + error.message;
-  } finally {
+  }catch(error){
+    gallery.textContent =
+      "Unable to load videos: " + error.message;
+  }finally{
     loadingVideos = false;
   }
-} 
+}
+
+async function deleteVideo(item,button){
+  if(!canDelete(item)){
+    alert("You are not allowed to delete this video.");
+    return;
+  }
+
+  if(!confirm("Are you sure you want to delete this video?")){
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Deleting...";
+
+  try{
+    const {error:deleteError} = await db
+      .from("videos")
+      .delete()
+      .eq("id",item.id);
+
+    if(deleteError) throw deleteError;
+
+    const {error:storageError} = await db.storage
+      .from("bandel-videos")
+      .remove([item.video_path]);
+
+    if(storageError){
+      console.error("Storage delete error:",storageError);
+    }
+
+    alert("Video deleted successfully.");
+    await loadVideos();
+
+  }catch(error){
+    alert("Delete failed: " + error.message);
+    button.disabled = false;
+    button.textContent = "Delete Video";
+  }
+}
+
+uploadForm.addEventListener("submit",async function(event){
+  event.preventDefault();
+
+  if(postingVideo) return;
+
+  const file = document.getElementById("videoFile").files[0];
+  const caption = document.getElementById("caption").value.trim();
+
+  if(!file){
+    showMessage("Please select a video.");
+    return;
+  }
+
+  const maxSize = 500 * 1024 * 1024;
+
+  if(file.size > maxSize){
+    showMessage("Video size must be 500 MB or less.");
+    return;
+  }
+
+  if(!file.type.startsWith("video/")){
+    showMessage("Please select a valid video file.");
+    return;
+  }
+
+  postingVideo = true;
+  uploadButton.disabled = true;
+  uploadButton.textContent = "Uploading...";
+  showMessage("Uploading video. Please wait...");
+
+  let uploadedPath = null;
+  let databaseInserted = false;
+
+  try{
+    const extension =
+      file.name.split(".").pop().replace(/[^a-zA-Z0-9]/g,"") || "mp4";
+
+    const filePath =
+      currentUser.id + "/" + Date.now() + "_" +
+      Math.random().toString(36).slice(2) + "." + extension;
+
+    const {data:uploaded,error:uploadError} = await db.storage
+      .from("bandel-videos")
+      .upload(filePath,file,{
+        cacheControl:"3600",
+        upsert:false,
+        contentType:file.type
+      });
+
+    if(uploadError) throw uploadError;
+
+    uploadedPath = uploaded.path;
+
+    const {error:insertError} = await db
+      .from("videos")
+      .insert({
+        video_path:uploadedPath,
+        caption:caption,
+        uploaded_by:currentUser.id
+      });
+
+    if(insertError) throw insertError;
+
+    databaseInserted = true;
+
+    uploadForm.reset();
+    showMessage("Video uploaded successfully!");
+
+    await loadVideos();
+
+  }catch(error){
+
+    if(uploadedPath && !databaseInserted){
+      await db.storage
+        .from("bandel-videos")
+        .remove([uploadedPath]);
+    }
+
+    showMessage("Upload failed: " + error.message);
+
+  }finally{
+    postingVideo = false;
+    uploadButton.disabled = false;
+    uploadButton.textContent = "Upload Video";
+  }
+});
+
+async function startPage(){
+  try{
+    const allowed = await checkMember();
+
+    if(allowed){
+      await loadVideos();
+    }
+  }catch(error){
+    gallery.textContent = "Error: " + error.message;
+  }
+}
+
+startPage();
+</script>
+
+</body>
+</html>

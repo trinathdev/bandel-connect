@@ -1,323 +1,108 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Bandel Village Videos</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#14532d}
-html[lang="or"] body{font-family:'Noto Sans Oriya',Arial,sans-serif}
-header{background:#14532d;color:white;text-align:center;padding:22px}
-main{max-width:750px;margin:20px auto;padding:15px}
-.card{border:1px solid #b7dfc5;border-radius:12px;padding:16px;margin:15px 0;background:#f5fff6}
-input,button{width:100%;padding:12px;margin:8px 0;border-radius:7px}
-input{border:1px solid #b7dfc5}
-button{background:#198754;color:white;border:0;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.6}
-video{width:100%;max-height:400px;background:#111;border-radius:9px}
-.small{font-size:13px;color:#47745a}
-.hidden{display:none}
-.language-box{margin:12px 0}
-select{padding:9px;border-radius:7px;border:1px solid #b7dfc5;font-size:15px}
-.delete-button{background:#dc2626}
-.notification-target{outline:3px solid #f59e0b;background:#fffbea;scroll-margin-top:20px}
-</style>
-</head>
-<body>
-<header>
-<h2>🌿 BANDEL CONNECT</h2>
-<h3 id="pageTitle">🎥 Bandel Village Videos</h3>
-<div class="language-box">
-<label id="languageLabel" for="bandelLanguage">Language:</label>
-<select id="bandelLanguage">
-<option value="English">English</option>
-<option value="Odia">ଓଡ଼ିଆ</option>
-</select>
-</div>
-<a href="index.html" id="backHome" style="color:white">← Back to Home</a>
-</header>
-
-<main>
-<div class="card" id="loginBox">
-<h3 id="loginTitle">Member Login</h3>
-<p class="small" id="loginDescription">Approved Bandel members apne registered email se login karein.</p>
-<input type="email" id="email" placeholder="Registered email address">
-<button id="loginButton" onclick="sendLink()">Send Login Link</button>
-<p id="loginMsg"></p>
-</div>
-
-<div id="memberArea" class="hidden">
-<div class="card">
-<h3 id="welcome"></h3>
-<button id="logoutButton" onclick="logout()">Logout</button>
-</div>
-
-<div class="card hidden" id="uploadBox">
-<h3 id="uploadTitle">Upload Village Video</h3>
-<input type="text" id="caption" placeholder="Video caption">
-<input type="file" id="videoFile" accept="video/mp4,video/webm,video/quicktime">
-<button id="uploadButton" onclick="uploadVideo()">Upload Video</button>
-<p id="uploadMsg"></p>
-<p class="small" id="sizeNote">Maximum video size: 50 MB</p>
-</div>
-
-<h3 id="galleryTitle">📹 Bandel Village Gallery</h3>
-<div id="gallery"></div>
-</div>
-</main>
-
-<script>
-const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
-const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const MAX_VIDEO_SIZE=500*1024*1024;
-
-const translations={
-English:{
-pageTitle:"🎥 Bandel Village Videos",languageLabel:"Language:",
-backHome:"← Back to Home",loginTitle:"Member Login",
-loginDescription:"Approved Bandel members apne registered email se login karein.",
-emailPlaceholder:"Registered email address",loginButton:"Send Login Link",
-sending:"Sending...",welcome:"Welcome, ",logoutButton:"Logout",
-uploadTitle:"Upload Village Video",captionPlaceholder:"Video caption",
-uploadButton:"Upload Video",uploading:"Uploading...",
-sizeNote:"Maximum video size: 500 MB",
-galleryTitle:"📹 Bandel Village Gallery",emailRequired:"Please enter your email.",
-loginSent:"Login link sent to your email. Please check your inbox.",
-loginError:"Login error: ",notApproved:"Your Bandel Connect account is not approved.",
-videoSelect:"Please select a video.",videoLarge:"Video must be 500 MB or smaller.",
-videoType:"Only MP4, WebM or MOV videos are allowed.",
-uploadSuccess:"Video uploaded successfully!",
-uploadError:"Upload error: ",loading:"Loading videos...",
-noVideos:"No videos have been uploaded yet.",
-galleryError:"Gallery error: ",logoutError:"Logout error: ",
-loginFirst:"Please login first.",videoCaption:"Bandel Village Video",
-dateLocale:"en-IN",delete:"🗑️ Delete Video",deleting:"Deleting...",
-deleteConfirm:"Are you sure you want to delete this video?",
-deleteSuccess:"Video deleted successfully.",deleteError:"Delete error: "
-},
-Odia:{
-pageTitle:"🎥 ବଣ୍ଡେଲ ଗ୍ରାମର ଭିଡିଓ",languageLabel:"ଭାଷା:",
-backHome:"← ମୁଖ୍ୟ ପୃଷ୍ଠାକୁ ଫେରନ୍ତୁ",loginTitle:"ସଦସ୍ୟ ଲଗଇନ୍",
-loginDescription:"ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟମାନେ ନିଜ ପଞ୍ଜୀକୃତ ଇମେଲ୍ ଦ୍ୱାରା ଲଗଇନ୍ କରନ୍ତୁ।",
-emailPlaceholder:"ପଞ୍ଜୀକୃତ ଇମେଲ୍ ଠିକଣା",loginButton:"ଲଗଇନ୍ ଲିଙ୍କ୍ ପଠାନ୍ତୁ",
-sending:"ପଠାଯାଉଛି...",welcome:"ସ୍ୱାଗତ, ",logoutButton:"ଲଗଆଉଟ୍",
-uploadTitle:"ଗାଁର ଭିଡିଓ ଅପଲୋଡ୍ କରନ୍ତୁ",
-captionPlaceholder:"ଭିଡିଓର ବର୍ଣ୍ଣନା ଲେଖନ୍ତୁ",
-uploadButton:"ଭିଡିଓ ଅପଲୋଡ୍ କରନ୍ତୁ",uploading:"ଅପଲୋଡ୍ ହେଉଛି...",
-sizeNote:"ଭିଡିଓର ସର୍ବାଧିକ ଆକାର: ୫୦୦ MB",
-galleryTitle:"📹 ବଣ୍ଡେଲ ଗ୍ରାମର ଭିଡିଓ ଗ୍ୟାଲେରୀ",
-emailRequired:"ଦୟାକରି ନିଜ ଇମେଲ୍ ଲେଖନ୍ତୁ।",
-loginSent:"ଆପଣଙ୍କ ଇମେଲ୍‌କୁ ଲଗଇନ୍ ଲିଙ୍କ୍ ପଠାଯାଇଛି। ଇନବକ୍ସ ଯାଞ୍ଚ କରନ୍ତୁ।",
-loginError:"ଲଗଇନ୍ ତ୍ରୁଟି: ",
-notApproved:"ଆପଣଙ୍କ ବଣ୍ଡେଲ କନେକ୍ଟ ଆକାଉଣ୍ଟ ଅନୁମୋଦିତ ହୋଇନାହିଁ।",
-videoSelect:"ଦୟାକରି ଏକ ଭିଡିଓ ବାଛନ୍ତୁ।",
-videoLarge:"ଭିଡିଓର ଆକାର ୫୦୦ MB କିମ୍ବା ତାଠାରୁ କମ୍ ହେବା ଆବଶ୍ୟକ।",
-videoType:"କେବଳ MP4, WebM କିମ୍ବା MOV ଭିଡିଓ ଅପଲୋଡ୍ କରନ୍ତୁ।",
-uploadSuccess:"ଭିଡିଓ ସଫଳତାର ସହିତ ଅପଲୋଡ୍ ହୋଇଛି!",
-uploadError:"ଅପଲୋଡ୍ ତ୍ରୁଟି: ",loading:"ଭିଡିଓ ଲୋଡ୍ ହେଉଛି...",
-noVideos:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଭିଡିଓ ଅପଲୋଡ୍ ହୋଇନାହିଁ।",
-galleryError:"ଗ୍ୟାଲେରୀ ତ୍ରୁଟି: ",logoutError:"ଲଗଆଉଟ୍ ତ୍ରୁଟି: ",
-loginFirst:"ଦୟାକରି ପ୍ରଥମେ ଲଗଇନ୍ କରନ୍ତୁ।",
-videoCaption:"ବଣ୍ଡେଲ ଗ୍ରାମର ଭିଡିଓ",dateLocale:"or-IN",
-delete:"🗑️ ଭିଡିଓ ଡିଲିଟ୍ କରନ୍ତୁ",deleting:"ଡିଲିଟ୍ ହେଉଛି...",
-deleteConfirm:"ଆପଣ ଏହି ଭିଡିଓ ଡିଲିଟ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
-deleteSuccess:"ଭିଡିଓ ସଫଳତାର ସହିତ ଡିଲିଟ୍ ହୋଇଛି।",
-deleteError:"ଡିଲିଟ୍ ତ୍ରୁଟି: "
-}
-};
-
-function getLanguage(){return localStorage.getItem("bandel_language")==="Odia"?"Odia":"English";}
-function t(key){return translations[getLanguage()][key]||translations.English[key]||key;}
-
-let currentName="";
-const requestedVideoId=new URLSearchParams(window.location.search).get("id");
-let currentUser=null;
-let currentRole="";
-let uploading=false;
-let loadingVideos=false;
-let noVideosFound=false;
-
-function applyLanguage(){
-const lang=getLanguage();
-document.documentElement.lang=lang==="Odia"?"or":"en";
-document.getElementById("bandelLanguage").value=lang;
-["pageTitle","languageLabel","backHome","loginTitle","loginDescription",
-"loginButton","logoutButton","uploadTitle","uploadButton","galleryTitle","sizeNote"]
-.forEach(id=>document.getElementById(id).textContent=t(id));
-document.getElementById("email").placeholder=t("emailPlaceholder");
-document.getElementById("caption").placeholder=t("captionPlaceholder");
-if(currentName)document.getElementById("welcome").textContent=t("welcome")+currentName;
-if(uploading)document.getElementById("uploadButton").textContent=t("uploading");
-if(loadingVideos)document.getElementById("gallery").textContent=t("loading");
-if(noVideosFound)document.getElementById("gallery").textContent=t("noVideos");
-}
-document.getElementById("bandelLanguage").addEventListener("change",function(){
-localStorage.setItem("bandel_language",this.value);applyLanguage();loadVideos();
-});
-
-async function sendLink(){
-const email=document.getElementById("email").value.trim();
-const msg=document.getElementById("loginMsg");
-const button=document.getElementById("loginButton");
-if(!email){msg.textContent=t("emailRequired");return;}
-button.disabled=true;button.textContent=t("sending");msg.textContent="";
-try{
-const {error}=await db.auth.signInWithOtp({email,options:{
-shouldCreateUser:false,emailRedirectTo:window.location.href}});
-if(error)throw error;
-msg.textContent=t("loginSent");
-}catch(error){msg.textContent=t("loginError")+error.message;}
-finally{button.disabled=false;button.textContent=t("loginButton");}
-}
-
-async function checkMember(){
-const {data:{session},error:sessionError}=await db.auth.getSession();
-if(sessionError){document.getElementById("loginMsg").textContent=sessionError.message;return;}
-if(!session)return;
-currentUser=session.user;
-const {data:profile,error}=await db.from("profiles")
-.select("full_name,village,account_status,role")
-.eq("id",session.user.id).maybeSingle();
-if(error){document.getElementById("loginMsg").textContent=error.message;return;}
-if(!profile||profile.village!=="Bandel"||profile.account_status!=="approved"){
-await db.auth.signOut();
-document.getElementById("loginMsg").textContent=t("notApproved");return;
-}
-currentRole=profile.role||"";
-currentName=profile.full_name||session.user.email;
-document.getElementById("loginBox").classList.add("hidden");
-document.getElementById("memberArea").classList.remove("hidden");
-document.getElementById("welcome").textContent=t("welcome")+currentName;
-if(currentRole==="admin"||currentRole==="sub_admin"){
-document.getElementById("uploadBox").classList.remove("hidden");
-}
-await loadVideos();
-}
-
-function canDelete(item){
-return item.uploaded_by===currentUser.id||
-currentRole==="admin"||currentRole==="sub_admin";
-}
-
-async function uploadVideo(){
-if(!currentUser){document.getElementById("uploadMsg").textContent=t("loginFirst");return;}
-const file=document.getElementById("videoFile").files[0];
-const caption=document.getElementById("caption").value.trim();
-const msg=document.getElementById("uploadMsg");
-if(!file){msg.textContent=t("videoSelect");return;}
-if(file.size>MAX_VIDEO_SIZE){msg.textContent=t("videoLarge");return;}
-if(!["video/mp4","video/webm","video/quicktime"].includes(file.type)){
-msg.textContent=t("videoType");return;
-}
-uploading=true;
-const button=document.getElementById("uploadButton");
-button.disabled=true;button.textContent=t("uploading");msg.textContent="";
-try{
-const {data:{user}}=await db.auth.getUser();
-if(!user)throw new Error(t("loginFirst"));
-const path=user.id+"/"+Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-const {error:uploadError}=await db.storage.from("bandel-videos").upload(path,file);
-if(uploadError)throw uploadError;
-const {error:insertError}=await db.from("videos").insert({
-video_path:path,caption:caption,uploaded_by:user.id
-});
-if(insertError){
-await db.storage.from("bandel-videos").remove([path]);throw insertError;
-}
-msg.textContent=t("uploadSuccess");
-document.getElementById("caption").value="";
-document.getElementById("videoFile").value="";
-await loadVideos();
-}catch(error){msg.textContent=t("uploadError")+error.message;}
-finally{uploading=false;button.disabled=false;button.textContent=t("uploadButton");}
-}
-
-async function deleteVideo(item,button){
-if(!confirm(t("deleteConfirm")))return;
-button.disabled=true;button.textContent=t("deleting");
-try{
-const {error:dbError}=await db.from("videos").delete().eq("id",item.id);
-if(dbError)throw dbError;
-const {error:storageError}=await db.storage.from("bandel-videos").remove([item.video_path]);
-if(storageError)throw new Error("Database record deleted, but storage cleanup failed: "+storageError.message);
-document.getElementById("gallery").dataset.notice=t("deleteSuccess");
-await loadVideos();
-}catch(error){
-button.disabled=false;button.textContent=t("delete");
-document.getElementById("gallery").textContent=t("deleteError")+error.message;
-}
-}
-
 async function loadVideos(){
-const gallery=document.getElementById("gallery");
-gallery.innerHTML="";loadingVideos=true;noVideosFound=false;gallery.textContent=t("loading");
-try{
-const {data,error}=await db.from("videos")
-.select("id,video_path,caption,created_at,uploaded_by")
-.order("created_at",{ascending:false});
-if(error)throw error;
-loadingVideos=false;
-if(!data||!data.length){noVideosFound=true;gallery.textContent=t("noVideos");return;}
-noVideosFound=false;gallery.innerHTML="";
-for(const item of data){
-const {data:signed,error:signedError}=await db.storage.from("bandel-videos")
-.createSignedUrl(item.video_path,3600);
-if(signedError||!signed)continue;
-const card=document.createElement("div");card.className="card";card.dataset.videoId=String(item.id);
-const video=document.createElement("video");
-video.controls=true;video.preload="metadata";video.src=signed.signedUrl;
-const text=document.createElement("p");
-text.textContent=item.caption||t("videoCaption");
-const date=document.createElement("p");
-date.className="small";
-date.textContent=new Date(item.created_at).toLocaleString(t("dateLocale"));
-card.append(video,text,date);
-if(canDelete(item)){
-const del=document.createElement("button");
-del.type="button";del.className="delete-button";del.textContent=t("delete");
-del.addEventListener("click",()=>deleteVideo(item,del));
-card.appendChild(del);
-}
-gallery.appendChild(card);
-if(requestedVideoId && String(item.id)===requestedVideoId){
-card.classList.add("notification-target");
-setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"center"}),250);
-}
-}
-if(!gallery.children.length)gallery.textContent=t("noVideos");
-else if(requestedVideoId && !Array.from(gallery.children).some(el=>el.dataset.videoId===requestedVideoId)){
-const p=document.createElement("p");p.textContent="This video could not be found. It may have been removed.";gallery.prepend(p);
-}
-const notice=gallery.dataset.notice;
-if(notice){const p=document.createElement("p");p.textContent=notice;gallery.prepend(p);delete gallery.dataset.notice;}
-}catch(error){loadingVideos=false;gallery.textContent=t("galleryError")+error.message;}
-}
+  const gallery = document.getElementById("gallery");
 
-async function logout(){
-const {error}=await db.auth.signOut();
-if(error){document.getElementById("loginMsg").textContent=t("logoutError")+error.message;return;}
-currentUser=null;currentName="";currentRole="";
-document.getElementById("memberArea").classList.add("hidden");
-document.getElementById("loginBox").classList.remove("hidden");
-}
+  // Prevent two gallery loads from running together
+  if (loadingVideos) return;
 
-db.auth.onAuthStateChange((event)=>{
-if(event==="SIGNED_IN"||event==="INITIAL_SESSION")setTimeout(checkMember,100);
-if(event==="SIGNED_OUT"){
-currentUser=null;currentName="";currentRole="";
-document.getElementById("memberArea").classList.add("hidden");
-document.getElementById("loginBox").classList.remove("hidden");
-}
-});
+  loadingVideos = true;
+  noVideosFound = false;
+  gallery.innerHTML = "";
+  gallery.textContent = t("loading");
 
-applyLanguage();checkMember();
-</script>
-</body>
-</html>
+  try {
+    const { data, error } = await db.from("videos")
+      .select("id,video_path,caption,created_at,uploaded_by")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || !data.length) {
+      noVideosFound = true;
+      gallery.textContent = t("noVideos");
+      return;
+    }
+
+    gallery.innerHTML = "";
+    const fragment = document.createDocumentFragment();
+    const seenIds = new Set();
+
+    for (const item of data) {
+      // Never render the same database record twice
+      if (seenIds.has(String(item.id))) continue;
+      seenIds.add(String(item.id));
+
+      const { data: signed, error: signedError } =
+        await db.storage.from("bandel-videos")
+          .createSignedUrl(item.video_path, 3600);
+
+      if (signedError || !signed) continue;
+
+      const card = document.createElement("div");
+      card.className = "card";
+      card.dataset.videoId = String(item.id);
+
+      const video = document.createElement("video");
+      video.controls = true;
+      video.preload = "metadata";
+      video.src = signed.signedUrl;
+
+      const caption = document.createElement("p");
+      caption.textContent = item.caption || t("videoCaption");
+
+      const date = document.createElement("p");
+      date.className = "small";
+      date.textContent = new Date(item.created_at)
+        .toLocaleString(t("dateLocale"));
+
+      card.append(video, caption, date);
+
+      if (canDelete(item)) {
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "delete-button";
+        del.textContent = t("delete");
+        del.addEventListener("click", () => deleteVideo(item, del));
+        card.appendChild(del);
+      }
+
+      fragment.appendChild(card);
+
+      if (requestedVideoId && String(item.id) === requestedVideoId) {
+        card.classList.add("notification-target");
+        setTimeout(() => card.scrollIntoView({
+          behavior: "smooth",
+          block: "center"
+        }), 250);
+      }
+    }
+
+    gallery.appendChild(fragment);
+
+    if (!gallery.children.length) {
+      gallery.textContent = t("noVideos");
+    } else if (
+      requestedVideoId &&
+      !Array.from(gallery.children).some(
+        el => el.dataset.videoId === requestedVideoId
+      )
+    ) {
+      const p = document.createElement("p");
+      p.textContent = "This video could not be found. It may have been removed.";
+      gallery.prepend(p);
+    }
+
+    const notice = gallery.dataset.notice;
+    if (notice) {
+      const p = document.createElement("p");
+      p.textContent = notice;
+      gallery.prepend(p);
+      delete gallery.dataset.notice;
+    }
+
+  } catch (error) {
+    gallery.textContent = t("galleryError") + error.message;
+  } finally {
+    loadingVideos = false;
+  }
+}

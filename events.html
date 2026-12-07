@@ -1,9 +1,10 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
 <title>Bandel Connect - Events</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,17 +12,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
 
 <style>
 *{box-sizing:border-box}
+html{visibility:hidden}
 body{margin:0;font-family:Arial,sans-serif;background:#fff;color:#14532d}
 html[lang="or"] body{font-family:'Noto Sans Oriya',Arial,sans-serif}
 header{background:#14532d;color:white;text-align:center;padding:22px}
 main{max-width:750px;margin:20px auto;padding:15px}
-.card{border:1px solid #b7dfc5;border-radius:12px;padding:16px;margin:15px 0}
+.card{border:1px solid #b7dfc5;border-radius:12px;padding:16px;margin:15px 0;background:white}
 input,textarea,button{width:100%;padding:12px;margin:8px 0;border-radius:7px;font-size:15px}
 input,textarea{border:1px solid #b7dfc5}
 button{background:#198754;color:white;border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6}
 .delete{background:#b91c1c}
 .edit{background:#2563eb}
 .small{font-size:13px;color:#47745a}
@@ -39,16 +43,6 @@ h2,h3{margin-top:5px}
 </header>
 
 <main>
-
-<div class="card" id="loginBox">
-<h3 id="loginHeading">Member Login</h3>
-<p class="small" id="loginDescription">Approved Bandel members apne registered email se login karein.</p>
-<input type="email" id="email" placeholder="Registered email address">
-<button id="sendButton" onclick="sendLink()">Send Login Link</button>
-<p id="loginMsg"></p>
-</div>
-
-<div id="memberArea" class="hidden">
 
 <div class="card">
 <h3 id="welcome"></h3>
@@ -77,32 +71,26 @@ h2,h3{margin-top:5px}
 <h3 id="eventsHeading">🎉 Village Events</h3>
 <div id="eventList">Loading events...</div>
 
-</div>
 </main>
 
 <script>
-const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
-const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+"use strict";
 
-const requestedEventId=new URLSearchParams(window.location.search).get("id");
-let currentUser=null;
-let editingId=null;
+const db = window.bandelAuth.db;
 
-// Shared language preference from Home Page
-let language=localStorage.getItem("bandel_language") || "English";
-if(language!=="Odia") language="English";
+const requestedEventId = new URLSearchParams(window.location.search).get("id");
 
-const translations={
+let currentUser = null;
+let currentProfile = null;
+let editingId = null;
+let loadingEvents = false;
+
+let language = localStorage.getItem("bandel_language") || "English";
+if(language !== "Odia") language = "English";
+
+const translations = {
  English:{
   pageHeading:"🎉 Bandel Village Events",
-  loginHeading:"Member Login",
-  loginDescription:"Approved Bandel members can log in with their registered email.",
-  emailPlaceholder:"Registered email address",
-  sendButton:"Send Login Link",
-  emailRequired:"Please enter your email.",
-  sending:"Sending...",
-  linkSent:"Login link has been sent to your email.",
   welcome:"Welcome",
   logout:"Logout",
   addEvent:"➕ Add New Event",
@@ -120,23 +108,16 @@ const translations={
   nameRequired:"Please enter the event name.",
   saving:"Saving...",
   saved:"Event saved successfully!",
-  loginNotApproved:"Your Bandel Connect account is not approved.",
   deleteConfirm:"Are you sure you want to delete this event?",
   deleteEvent:"Delete Event",
   editButton:"Edit Event",
   dateUnknown:"Date not announced",
   timeUnknown:"Time not announced",
-  locationUnknown:"Location not announced"
+  locationUnknown:"Location not announced",
+  notFound:"This event could not be found. It may have been removed."
  },
  Odia:{
   pageHeading:"🎉 ବଣ୍ଡେଲ ଗ୍ରାମର କାର୍ଯ୍ୟକ୍ରମ",
-  loginHeading:"ସଦସ୍ୟ ଲଗଇନ୍",
-  loginDescription:"ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟମାନେ ନିଜ ପଞ୍ଜୀକୃତ ଇମେଲ୍ ଦ୍ୱାରା ଲଗଇନ୍ କରନ୍ତୁ।",
-  emailPlaceholder:"ପଞ୍ଜୀକୃତ ଇମେଲ୍ ଠିକଣା",
-  sendButton:"ଲଗଇନ୍ ଲିଙ୍କ ପଠାନ୍ତୁ",
-  emailRequired:"ଦୟାକରି ଇମେଲ୍ ଲେଖନ୍ତୁ।",
-  sending:"ପଠାଯାଉଛି...",
-  linkSent:"ଆପଣଙ୍କ ଇମେଲ୍‌କୁ ଲଗଇନ୍ ଲିଙ୍କ ପଠାଯାଇଛି।",
   welcome:"ସ୍ୱାଗତ",
   logout:"ଲଗଆଉଟ୍",
   addEvent:"➕ ନୂଆ କାର୍ଯ୍ୟକ୍ରମ ଯୋଡନ୍ତୁ",
@@ -154,13 +135,13 @@ const translations={
   nameRequired:"ଦୟାକରି କାର୍ଯ୍ୟକ୍ରମର ନାମ ଲେଖନ୍ତୁ।",
   saving:"ସେଭ୍ ହେଉଛି...",
   saved:"କାର୍ଯ୍ୟକ୍ରମ ସଫଳତାର ସହିତ ସେଭ୍ ହୋଇଛି!",
-  loginNotApproved:"ଆପଣଙ୍କ ବଣ୍ଡେଲ କନେକ୍ଟ ଆକାଉଣ୍ଟ ଅନୁମୋଦିତ ହୋଇନାହିଁ।",
   deleteConfirm:"ଆପଣ ଏହି କାର୍ଯ୍ୟକ୍ରମକୁ ଡିଲିଟ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
   deleteEvent:"କାର୍ଯ୍ୟକ୍ରମ ଡିଲିଟ୍ କରନ୍ତୁ",
   editButton:"ସମ୍ପାଦନ କରନ୍ତୁ",
   dateUnknown:"ତାରିଖ ଘୋଷଣା ହୋଇନାହିଁ",
   timeUnknown:"ସମୟ ଘୋଷଣା ହୋଇନାହିଁ",
-  locationUnknown:"ସ୍ଥାନ ଘୋଷଣା ହୋଇନାହିଁ"
+  locationUnknown:"ସ୍ଥାନ ଘୋଷଣା ହୋଇନାହିଁ",
+  notFound:"ଏହି କାର୍ଯ୍ୟକ୍ରମ ମିଳିଲା ନାହିଁ। ଏହା ଡିଲିଟ୍ ହୋଇଥାଇପାରେ।"
  }
 };
 
@@ -169,231 +150,314 @@ function t(key){
 }
 
 function applyLanguage(){
- document.documentElement.lang=language==="Odia"?"or":"en";
- document.title=language==="Odia"?"ବଣ୍ଡେଲ କନେକ୍ଟ - କାର୍ଯ୍ୟକ୍ରମ":"Bandel Connect - Events";
 
- document.getElementById("pageHeading").textContent=t("pageHeading");
- document.getElementById("loginHeading").textContent=t("loginHeading");
- document.getElementById("loginDescription").textContent=t("loginDescription");
- document.getElementById("email").placeholder=t("emailPlaceholder");
- document.getElementById("sendButton").textContent=t("sendButton");
- document.getElementById("logoutButton").textContent=t("logout");
- document.getElementById("dateLabel").textContent=t("eventDate");
- document.getElementById("timeLabel").textContent=t("eventTime");
- document.getElementById("eventTitle").placeholder=t("eventName");
- document.getElementById("eventDescription").placeholder=t("eventDetails");
- document.getElementById("eventLocation").placeholder=t("eventLocation");
- document.getElementById("saveButton").textContent=t("saveEvent");
- document.getElementById("cancelEdit").textContent=t("cancelEdit");
- document.getElementById("eventsHeading").textContent=t("eventsHeading");
+ document.documentElement.lang = language === "Odia" ? "or" : "en";
+
+ document.title = language === "Odia"
+  ? "ବଣ୍ଡେଲ କନେକ୍ଟ - କାର୍ଯ୍ୟକ୍ରମ"
+  : "Bandel Connect - Events";
+
+ document.getElementById("pageHeading").textContent = t("pageHeading");
+ document.getElementById("logoutButton").textContent = t("logout");
+ document.getElementById("dateLabel").textContent = t("eventDate");
+ document.getElementById("timeLabel").textContent = t("eventTime");
+ document.getElementById("eventTitle").placeholder = t("eventName");
+ document.getElementById("eventDescription").placeholder = t("eventDetails");
+ document.getElementById("eventLocation").placeholder = t("eventLocation");
+ document.getElementById("saveButton").textContent = t("saveEvent");
+ document.getElementById("cancelEdit").textContent = t("cancelEdit");
+ document.getElementById("eventsHeading").textContent = t("eventsHeading");
 
  if(!editingId){
-  document.getElementById("formTitle").textContent=t("addEvent");
+  document.getElementById("formTitle").textContent = t("addEvent");
  }
 
- const welcome=document.getElementById("welcome");
- if(currentUser && welcome.dataset.name){
-  welcome.textContent=t("welcome")+", "+welcome.dataset.name;
+ if(currentProfile){
+  document.getElementById("welcome").textContent =
+   t("welcome") + ", " + currentProfile.full_name;
  }
 
- if(document.getElementById("memberArea").classList.contains("hidden")===false){
+ if(currentUser && !document.getElementById("eventList").textContent.includes("Loading")){
   loadEvents();
  }
 }
 
 applyLanguage();
 
-async function sendLink(){
- const email=document.getElementById("email").value.trim();
- const msg=document.getElementById("loginMsg");
+async function saveEvent(){
 
- if(!email){msg.textContent=t("emailRequired");return;}
-
- msg.textContent=t("sending");
-
- const {error}=await db.auth.signInWithOtp({
-  email,
-  options:{
-   shouldCreateUser:false,
-   emailRedirectTo:window.location.href
-  }
- });
-
- msg.textContent=error?error.message:t("linkSent");
-}
-
-async function checkMember(){
- const {data:{session}}=await db.auth.getSession();
- if(!session)return;
-
- const {data:profile,error}=await db.from("profiles")
-  .select("full_name,village,account_status,role")
-  .eq("id",session.user.id).maybeSingle();
-
- if(error){alert(error.message);return;}
-
- if(!profile || profile.village!=="Bandel" || profile.account_status!=="approved"){
-  await db.auth.signOut();
-  alert(t("loginNotApproved"));
+ if(!currentUser || !currentProfile ||
+    !["admin","sub_admin"].includes(currentProfile.role)){
+  alert("You are not allowed to manage events.");
   return;
  }
 
- currentUser=session.user;
+ const title = document.getElementById("eventTitle").value.trim();
+ const description = document.getElementById("eventDescription").value.trim();
+ const event_date = document.getElementById("eventDate").value || null;
+ const event_time = document.getElementById("eventTime").value || null;
+ const location = document.getElementById("eventLocation").value.trim();
+ const msg = document.getElementById("formMsg");
+ const saveButton = document.getElementById("saveButton");
 
- document.getElementById("loginBox").classList.add("hidden");
- document.getElementById("memberArea").classList.remove("hidden");
-
- const welcome=document.getElementById("welcome");
- welcome.dataset.name=profile.full_name;
- welcome.textContent=t("welcome")+", "+profile.full_name;
-
- if(profile.role==="admin" || profile.role==="sub_admin"){
-  document.getElementById("adminBox").classList.remove("hidden");
+ if(!title){
+  msg.textContent = t("nameRequired");
+  return;
  }
 
- loadEvents();
-}
+ saveButton.disabled = true;
+ msg.textContent = t("saving");
 
-async function saveEvent(){
- const title=document.getElementById("eventTitle").value.trim();
- const description=document.getElementById("eventDescription").value.trim();
- const event_date=document.getElementById("eventDate").value || null;
- const event_time=document.getElementById("eventTime").value || null;
- const location=document.getElementById("eventLocation").value.trim();
- const msg=document.getElementById("formMsg");
+ try{
 
- if(!title){msg.textContent=t("nameRequired");return;}
+  let result;
 
- msg.textContent=t("saving");
+  if(editingId){
 
- let result;
+   result = await db.from("events").update({
+    title,
+    description,
+    event_date,
+    event_time,
+    location
+   }).eq("id",editingId);
 
- if(editingId){
-  result=await db.from("events").update({
-   title,description,event_date,event_time,location
-  }).eq("id",editingId);
- }else{
-  result=await db.from("events").insert({
-   title,description,event_date,event_time,location,
-   created_by:currentUser.id
-  });
+  }else{
+
+   result = await db.from("events").insert({
+    title,
+    description,
+    event_date,
+    event_time,
+    location,
+    created_by:currentUser.id
+   });
+
+  }
+
+  if(result.error) throw result.error;
+
+  msg.textContent = t("saved");
+
+  resetForm();
+  await loadEvents();
+
+ }catch(error){
+
+  msg.textContent = error.message;
+
+ }finally{
+
+  saveButton.disabled = false;
  }
-
- if(result.error){msg.textContent=result.error.message;return;}
-
- msg.textContent=t("saved");
- resetForm();
- loadEvents();
 }
 
 function resetForm(){
- editingId=null;
- document.getElementById("eventTitle").value="";
- document.getElementById("eventDescription").value="";
- document.getElementById("eventDate").value="";
- document.getElementById("eventTime").value="";
- document.getElementById("eventLocation").value="";
- document.getElementById("formTitle").textContent=t("addEvent");
+
+ editingId = null;
+
+ document.getElementById("eventTitle").value = "";
+ document.getElementById("eventDescription").value = "";
+ document.getElementById("eventDate").value = "";
+ document.getElementById("eventTime").value = "";
+ document.getElementById("eventLocation").value = "";
+
+ document.getElementById("formTitle").textContent = t("addEvent");
  document.getElementById("cancelEdit").classList.add("hidden");
 }
 
 async function editEvent(id){
- const {data,error}=await db.from("events").select("*").eq("id",id).single();
- if(error){alert(error.message);return;}
 
- editingId=id;
- document.getElementById("eventTitle").value=data.title || "";
- document.getElementById("eventDescription").value=data.description || "";
- document.getElementById("eventDate").value=data.event_date || "";
- document.getElementById("eventTime").value=data.event_time || "";
- document.getElementById("eventLocation").value=data.location || "";
- document.getElementById("formTitle").textContent=t("editEvent");
+ if(!["admin","sub_admin"].includes(currentProfile.role)) return;
+
+ const {data,error} = await db
+  .from("events")
+  .select("*")
+  .eq("id",id)
+  .single();
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ editingId = id;
+
+ document.getElementById("eventTitle").value = data.title || "";
+ document.getElementById("eventDescription").value = data.description || "";
+ document.getElementById("eventDate").value = data.event_date || "";
+ document.getElementById("eventTime").value = data.event_time || "";
+ document.getElementById("eventLocation").value = data.location || "";
+
+ document.getElementById("formTitle").textContent = t("editEvent");
  document.getElementById("cancelEdit").classList.remove("hidden");
- document.getElementById("adminBox").scrollIntoView({behavior:"smooth"});
+
+ document.getElementById("adminBox").scrollIntoView({
+  behavior:"smooth"
+ });
 }
 
 async function deleteEvent(id){
- if(!confirm(t("deleteConfirm")))return;
 
- const {error}=await db.from("events").delete().eq("id",id);
- if(error){alert(error.message);return;}
+ if(!["admin","sub_admin"].includes(currentProfile.role)) return;
 
- loadEvents();
+ if(!confirm(t("deleteConfirm"))) return;
+
+ const {error} = await db
+  .from("events")
+  .delete()
+  .eq("id",id);
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ await loadEvents();
 }
 
 async function loadEvents(){
- const list=document.getElementById("eventList");
- list.textContent=t("loading");
 
- const {data,error}=await db.from("events")
-  .select("*").order("event_date",{ascending:true,nullsFirst:false});
+ if(loadingEvents) return;
 
- if(error){list.textContent=error.message;return;}
- if(!data.length){list.textContent=t("noEvents");return;}
+ loadingEvents = true;
 
- list.innerHTML="";
- const isAdmin=!document.getElementById("adminBox").classList.contains("hidden");
+ const list = document.getElementById("eventList");
+ list.textContent = t("loading");
 
- data.forEach(item=>{
-  const card=document.createElement("div");
-  card.className="card";
-  card.dataset.eventId=String(item.id);
+ try{
 
-  const title=document.createElement("h3");
-  title.textContent="🎉 "+item.title;
-  card.append(title);
+  const {data,error} = await db
+   .from("events")
+   .select("*")
+   .order("event_date",{ascending:true,nullsFirst:false});
 
-  if(item.description){
-   const desc=document.createElement("p");
-   desc.textContent=item.description;
-   card.append(desc);
+  if(error) throw error;
+
+  if(!data || !data.length){
+   list.textContent = t("noEvents");
+   return;
   }
 
-  const details=document.createElement("p");
-  details.className="small";
-  details.textContent=
-   "📅 "+(item.event_date || t("dateUnknown"))+
-   " | 🕒 "+(item.event_time || t("timeUnknown"))+
-   " | 📍 "+(item.location || t("locationUnknown"));
-  card.append(details);
+  list.innerHTML = "";
 
-  if(isAdmin){
-   const edit=document.createElement("button");
-   edit.className="edit";
-   edit.textContent=t("editButton");
-   edit.onclick=()=>editEvent(item.id);
-   card.append(edit);
+  const isAdmin =
+   currentProfile &&
+   ["admin","sub_admin"].includes(currentProfile.role);
 
-   const del=document.createElement("button");
-   del.className="delete";
-   del.textContent=t("deleteEvent");
-   del.onclick=()=>deleteEvent(item.id);
-   card.append(del);
+  data.forEach(item=>{
+
+   const card = document.createElement("div");
+   card.className = "card";
+   card.dataset.eventId = String(item.id);
+
+   const title = document.createElement("h3");
+   title.textContent = "🎉 " + item.title;
+   card.append(title);
+
+   if(item.description){
+
+    const desc = document.createElement("p");
+    desc.textContent = item.description;
+    card.append(desc);
+   }
+
+   const details = document.createElement("p");
+   details.className = "small";
+
+   details.textContent =
+    "📅 " + (item.event_date || t("dateUnknown")) +
+    " | 🕒 " + (item.event_time || t("timeUnknown")) +
+    " | 📍 " + (item.location || t("locationUnknown"));
+
+   card.append(details);
+
+   if(isAdmin){
+
+    const edit = document.createElement("button");
+    edit.className = "edit";
+    edit.textContent = t("editButton");
+    edit.onclick = ()=>editEvent(item.id);
+    card.append(edit);
+
+    const del = document.createElement("button");
+    del.className = "delete";
+    del.textContent = t("deleteEvent");
+    del.onclick = ()=>deleteEvent(item.id);
+    card.append(del);
+   }
+
+   list.append(card);
+
+   if(requestedEventId && String(item.id) === String(requestedEventId)){
+
+    card.classList.add("notification-target");
+
+    setTimeout(()=>{
+     card.scrollIntoView({
+      behavior:"smooth",
+      block:"center"
+     });
+    },250);
+   }
+  });
+
+  if(requestedEventId &&
+     !Array.from(list.children).some(
+      el=>el.dataset.eventId === String(requestedEventId)
+     )){
+
+   const note = document.createElement("p");
+   note.textContent = t("notFound");
+   list.prepend(note);
   }
 
-  list.append(card);
-  if(requestedEventId && String(item.id)===requestedEventId){
-   card.classList.add("notification-target");
-   setTimeout(()=>card.scrollIntoView({behavior:"smooth",block:"center"}),250);
-  }
- });
- if(requestedEventId && !Array.from(list.children).some(el=>el.dataset.eventId===requestedEventId)){
-  const note=document.createElement("p");
-  note.textContent="This event could not be found. It may have been removed.";
-  list.prepend(note);
+ }catch(error){
+
+  list.textContent = "Unable to load events: " + error.message;
+
+ }finally{
+
+  loadingEvents = false;
  }
 }
 
 async function logout(){
+
  await db.auth.signOut();
- location.reload();
+ window.location.replace("login.html");
 }
 
-db.auth.onAuthStateChange((event,session)=>{
- if(session)setTimeout(checkMember,0);
-});
+async function startPage(){
 
-checkMember();
+ try{
+
+  const member = await window.bandelAuth.requireApprovedMember();
+
+  if(!member) return;
+
+  currentUser = member.user;
+  currentProfile = member.profile;
+
+  document.getElementById("welcome").textContent =
+   t("welcome") + ", " + (currentProfile.full_name || "");
+
+  if(["admin","sub_admin"].includes(currentProfile.role)){
+   document.getElementById("adminBox").classList.remove("hidden");
+  }
+
+  document.documentElement.style.visibility = "visible";
+
+  await loadEvents();
+
+ }catch(error){
+
+  console.error("Events access error:",error);
+ }
+}
+
+startPage();
+
 </script>
 
 </body>

@@ -10,9 +10,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="auth.js"></script>
 
 <style>
+html{visibility:hidden}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:white;color:#174d32}
 html[lang="or"] body,html[lang="or"] button,html[lang="or"] select,html[lang="or"] a,html[lang="or"] h1,html[lang="or"] h2,html[lang="or"] h3,html[lang="or"] p,html[lang="or"] label{font-family:"Noto Sans Oriya",sans-serif}
@@ -171,10 +174,9 @@ document.getElementById("bandelLanguage").addEventListener("change",function(){
 applyLanguage();
 
 const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
-const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
 const VAPID_PUBLIC_KEY="BM3AcdaJmvPPyrxsVL7wJpo34IaCysf1CONboMhqTl4qazvt5XG-AaYHrQAKBbKhQfc_G5eHOVJ5yxbdz33npfc";
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=window.bandelAuth.db;
 
 function safeText(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
@@ -217,7 +219,7 @@ async function loadNews(){
  applyLanguage();
 
  try{
-  const user=await getApprovedUser();
+  await getApprovedUser();
 
   const {data,error}=await db.from("news")
    .select("id,title,content,image_url,created_at")
@@ -270,12 +272,6 @@ function urlBase64ToUint8Array(base64String){
   [...raw].map(char=>char.charCodeAt(0))
  );
 }
-
-/*
- Do not use upsert here.
- First check whether this exact endpoint is already saved
- for the logged-in user. Only INSERT when it is not saved.
-*/
 
 async function saveSubscriptionWithoutUpsert(user,subscription){
  const keys=subscription.toJSON().keys;
@@ -403,8 +399,15 @@ document.getElementById("enableNotifications").addEventListener("click",async()=
  }
 });
 
-loadNews();
-setupNotifications();
+// Only approved Bandel members can use the homepage.
+window.bandelAuth.requireApprovedMember().then(member=>{
+ if(!member)return;
+
+ document.documentElement.style.visibility="visible";
+
+ loadNews();
+ setupNotifications();
+});
 </script>
 </body>
 </html>

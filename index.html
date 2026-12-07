@@ -100,6 +100,8 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 </footer>
 
 <script>
+"use strict";
+
 const translations = {
  English:{
   tagline:"Apna gaon, apne log, apni community.",
@@ -149,6 +151,7 @@ function getLanguage(){
 function applyLanguage(){
  const lang=getLanguage();
  const words=translations[lang];
+
  document.documentElement.lang=lang==="Odia"?"or":"en";
 
  Object.keys(words).forEach(key=>{
@@ -174,6 +177,7 @@ document.getElementById("bandelLanguage").addEventListener("change",function(){
 applyLanguage();
 
 const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
+
 const VAPID_PUBLIC_KEY="BM3AcdaJmvPPyrxsVL7wJpo34IaCysf1CONboMhqTl4qazvt5XG-AaYHrQAKBbKhQfc_G5eHOVJ5yxbdz33npfc";
 
 const db=window.bandelAuth.db;
@@ -214,6 +218,7 @@ async function getApprovedUser(){
 
 async function loadNews(){
  const box=document.getElementById("newsList");
+
  box.dataset.state="loading";
  box.className="news-status";
  applyLanguage();
@@ -239,6 +244,7 @@ async function loadNews(){
 
   box.innerHTML=data.map(item=>{
    const image=safeImageUrl(item.image_url);
+
    const date=item.created_at
     ?new Date(item.created_at).toLocaleDateString(
       getLanguage()==="Odia"?"or-IN":"en-IN")
@@ -399,15 +405,41 @@ document.getElementById("enableNotifications").addEventListener("click",async()=
  }
 });
 
-// Only approved Bandel members can use the homepage.
-window.bandelAuth.requireApprovedMember().then(member=>{
- if(!member)return;
+// Register first, then Login, then approved Homepage.
+(async function(){
 
- document.documentElement.style.visibility="visible";
+ try{
 
- loadNews();
- setupNotifications();
-});
+  const {data,error}=await db.auth.getSession();
+
+  if(error)throw error;
+
+  // No login session: send visitor to Register page.
+  if(!data.session){
+   window.location.replace("register.html");
+   return;
+  }
+
+  // Verify the logged-in member's approval and role.
+  const member=await window.bandelAuth.requireApprovedMember();
+
+  if(!member)return;
+
+  // Only approved members can see the homepage.
+  document.documentElement.style.visibility="visible";
+
+  loadNews();
+  setupNotifications();
+
+ }catch(error){
+
+  console.error("Homepage access error:",error);
+
+  window.location.replace("login.html");
+
+ }
+
+})();
 </script>
 </body>
 </html>

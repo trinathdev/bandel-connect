@@ -29,6 +29,8 @@ button:disabled{opacity:.6}
 .delete{background:#b91c1c}
 .edit{background:#2563eb}
 .small{font-size:13px;color:#47745a}
+.post-author{font-size:13px;color:#14532d;font-weight:bold;margin:12px 0 4px}
+.post-date{font-size:12px;color:#66806c;margin:4px 0 10px}
 .hidden{display:none}
 h2,h3{margin-top:5px}
 .notification-target{outline:3px solid #f59e0b;background:#fffbea;scroll-margin-top:20px}
@@ -114,7 +116,11 @@ const translations = {
   dateUnknown:"Date not announced",
   timeUnknown:"Time not announced",
   locationUnknown:"Location not announced",
-  notFound:"This event could not be found. It may have been removed."
+  notFound:"This event could not be found. It may have been removed.",
+  postedBy:"Posted by:",
+  postDate:"Posted on:",
+  member:"Bandel Member",
+  postDateUnknown:"Date and time unavailable"
  },
  Odia:{
   pageHeading:"🎉 ବଣ୍ଡେଲ ଗ୍ରାମର କାର୍ଯ୍ୟକ୍ରମ",
@@ -141,12 +147,35 @@ const translations = {
   dateUnknown:"ତାରିଖ ଘୋଷଣା ହୋଇନାହିଁ",
   timeUnknown:"ସମୟ ଘୋଷଣା ହୋଇନାହିଁ",
   locationUnknown:"ସ୍ଥାନ ଘୋଷଣା ହୋଇନାହିଁ",
-  notFound:"ଏହି କାର୍ଯ୍ୟକ୍ରମ ମିଳିଲା ନାହିଁ। ଏହା ଡିଲିଟ୍ ହୋଇଥାଇପାରେ।"
+  notFound:"ଏହି କାର୍ଯ୍ୟକ୍ରମ ମିଳିଲା ନାହିଁ। ଏହା ଡିଲିଟ୍ ହୋଇଥାଇପାରେ।",
+  postedBy:"ପୋଷ୍ଟ କରିଛନ୍ତି:",
+  postDate:"ପୋଷ୍ଟ ତାରିଖ:",
+  member:"ବଣ୍ଡେଲ ସଦସ୍ୟ",
+  postDateUnknown:"ତାରିଖ ଓ ସମୟ ଉପଲବ୍ଧ ନାହିଁ"
  }
 };
 
 function t(key){
  return translations[language][key] || translations.English[key] || key;
+}
+
+function formatDateTime(value){
+ if(!value)return t("postDateUnknown");
+
+ const date = new Date(value);
+
+ if(Number.isNaN(date.getTime())){
+  return t("postDateUnknown");
+ }
+
+ return date.toLocaleString(language==="Odia"?"or-IN":"en-IN",{
+  day:"2-digit",
+  month:"short",
+  year:"numeric",
+  hour:"2-digit",
+  minute:"2-digit",
+  hour12:true
+ });
 }
 
 function applyLanguage(){
@@ -177,9 +206,6 @@ function applyLanguage(){
    t("welcome") + ", " + currentProfile.full_name;
  }
 
- if(currentUser && !document.getElementById("eventList").textContent.includes("Loading")){
-  loadEvents();
- }
 }
 
 applyLanguage();
@@ -339,6 +365,29 @@ async function loadEvents(){
    return;
   }
 
+  // Fetch names of event creators
+  const creatorIds = [
+   ...new Set(data.map(item=>item.created_by).filter(Boolean))
+  ];
+
+  const authorNames = {};
+
+  if(creatorIds.length){
+
+   const {data:profiles,error:profileError} = await db
+    .from("profiles")
+    .select("id,full_name")
+    .in("id",creatorIds);
+
+   if(profileError){
+    console.error("Profile names loading error:",profileError);
+   }
+
+   (profiles || []).forEach(profile=>{
+    authorNames[profile.id] = profile.full_name || t("member");
+   });
+  }
+
   list.innerHTML = "";
 
   const isAdmin =
@@ -371,6 +420,22 @@ async function loadEvents(){
     " | 📍 " + (item.location || t("locationUnknown"));
 
    card.append(details);
+
+   // Post author name
+   const author = document.createElement("p");
+   author.className = "post-author";
+   author.textContent = t("postedBy") + " " +
+    (authorNames[item.created_by] || t("member"));
+
+   card.append(author);
+
+   // Post creation date and time
+   const postDate = document.createElement("p");
+   postDate.className = "post-date";
+   postDate.textContent = t("postDate") + " " +
+    formatDateTime(item.created_at);
+
+   card.append(postDate);
 
    if(isAdmin){
 
@@ -453,6 +518,9 @@ async function startPage(){
  }catch(error){
 
   console.error("Events access error:",error);
+  document.documentElement.style.visibility = "visible";
+  document.getElementById("eventList").textContent =
+   "Unable to verify your account. Please login again.";
  }
 }
 

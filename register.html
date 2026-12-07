@@ -1,200 +1,222 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bandel Connect - Register</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    body{font-family:Arial,sans-serif;background:#f5faf5;color:#174d2b;margin:0;padding:20px}
-    .card{max-width:440px;margin:35px auto;background:white;padding:24px;border:1px solid #cde5d1;border-radius:14px}
-    h2{color:#176b35;text-align:center}
-    input,select,button{box-sizing:border-box;width:100%;padding:13px;margin:9px 0;border-radius:8px;font-size:16px}
-    input,select{border:1px solid #b9d9c0}
-    button{background:#198754;color:white;border:0;font-weight:bold;cursor:pointer}
-    button:disabled{opacity:.6}
-    #message{white-space:pre-wrap;line-height:1.5;margin-top:15px}
-    a{color:#176b35}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<title>Bandel Connect - Register</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+html[lang="or"] body,
+html[lang="or"] input,
+html[lang="or"] select,
+html[lang="or"] button{font-family:"Noto Sans Oriya",Arial,sans-serif}
+body{font-family:Arial,sans-serif;background:#f5faf5;color:#174d2b;margin:0;padding:20px}
+.card{max-width:440px;margin:35px auto;background:white;padding:24px;border:1px solid #cde5d1;border-radius:14px}
+h2{color:#176b35;text-align:center}
+input,select,button{box-sizing:border-box;width:100%;padding:13px;margin:9px 0;border-radius:8px;font-size:16px}
+input,select{border:1px solid #b9d9c0}
+button{background:#198754;color:white;border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6}
+#message{white-space:pre-wrap;line-height:1.5;margin-top:15px}
+a{color:#176b35}
+</style>
 </head>
+
 <body>
-
 <div class="card">
-  <h2>🌿 BANDEL CONNECT</h2>
-  <p id="tagline" style="text-align:center">Apna gaon, apne log, apni community.</p>
+<h2>🌿 BANDEL CONNECT</h2>
 
-  <h3 id="heading">Create Account</h3>
+<p id="tagline" style="text-align:center">Apna gaon, apne log, apni community.</p>
 
-  <form id="registerForm">
-    <input id="fullName" type="text" placeholder="Full Name" required>
-    <input id="email" type="email" placeholder="Email Address" required>
-    <input id="password" type="password"
-      placeholder="Create Password (minimum 6 characters)"
-      minlength="6" required>
+<h3 id="heading">Create Account</h3>
 
-    <select id="language" required>
-      <option value="English">English</option>
-      <option value="Odia">ଓଡ଼ିଆ</option>
-    </select>
+<form id="registerForm">
+<input id="fullName" type="text" placeholder="Full Name" autocomplete="name" required>
 
-    <button id="submitBtn" type="submit">Create Account</button>
-  </form>
+<input id="email" type="email" placeholder="Email Address" autocomplete="email" required>
 
-  <div id="message"></div>
+<input id="password" type="password"
+placeholder="Create Password (minimum 6 characters)"
+minlength="6" autocomplete="new-password" required>
 
-  <p>
-    <span id="alreadyText">Already registered?</span>
-    <a href="login.html" id="loginLink">Login here</a>
-  </p>
+<select id="language" required>
+<option value="English">English</option>
+<option value="Odia">ଓଡ଼ିଆ</option>
+</select>
 
-  <p><a href="index.html" id="homeLink">Back to Home</a></p>
+<button id="submitBtn" type="submit">Create Account</button>
+</form>
+
+<div id="message"></div>
+
+<p>
+<span id="alreadyText">Already registered?</span>
+<a href="login.html" id="loginLink">Login here</a>
+</p>
+
+<p><a href="index.html" id="homeLink">Back to Home</a></p>
 </div>
 
 <script>
-const SUPABASE_URL = "https://khehpylzvawykhqypuhe.supabase.co";
-const SUPABASE_KEY = "sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+"use strict";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
+const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
+const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+
+const db=window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY,
+{
+ auth:{
+  persistSession:true,
+  autoRefreshToken:true,
+  detectSessionInUrl:true
+ }
+}
 );
 
-const form = document.getElementById("registerForm");
-const message = document.getElementById("message");
-const submitBtn = document.getElementById("submitBtn");
-const languageSelect = document.getElementById("language");
+const form=document.getElementById("registerForm");
+const message=document.getElementById("message");
+const submitBtn=document.getElementById("submitBtn");
+const languageSelect=document.getElementById("language");
 
-const translations = {
-  English: {
-    tagline: "Apna gaon, apne log, apni community.",
-    heading: "Create Account",
-    fullName: "Full Name",
-    email: "Email Address",
-    password: "Create Password (minimum 6 characters)",
-    submit: "Create Account",
-    creating: "Creating account...",
-    already: "Already registered?",
-    login: "Login here",
-    home: "Back to Home",
-    success: "Registration successful! Your account is pending. An Admin must verify that you are a Bandel resident before you can log in.",
-    confirmation: "Account created. If email confirmation is enabled, confirm your email before logging in. Your account will remain pending until Admin approval.",
-    error: "Registration error: ",
-    failed: "Account could not be created. Please try again."
-  },
-
-  Odia: {
-    tagline: "ଆମ ଗାଁ, ଆମ ଲୋକ, ଆମ ସମ୍ପ୍ରଦାୟ।",
-    heading: "ନୂତନ ଖାତା ଖୋଲନ୍ତୁ",
-    fullName: "ପୂରା ନାମ",
-    email: "ଇମେଲ୍ ଠିକଣା",
-    password: "ପାସୱାର୍ଡ ତିଆରି କରନ୍ତୁ (ସର୍ବନିମ୍ନ ୬ ଅକ୍ଷର)",
-    submit: "ଖାତା ଖୋଲନ୍ତୁ",
-    creating: "ଖାତା ତିଆରି ହେଉଛି...",
-    already: "ପୂର୍ବରୁ ରେଜିଷ୍ଟର କରିଛନ୍ତି?",
-    login: "ଏଠାରେ ଲଗଇନ୍ କରନ୍ତୁ",
-    home: "ହୋମ୍ ପେଜ୍ କୁ ଫେରନ୍ତୁ",
-    success: "ରେଜିଷ୍ଟ୍ରେସନ୍ ସଫଳ ହୋଇଛି! ଆପଣଙ୍କ ଖାତା ଅନୁମୋଦନ ଅପେକ୍ଷାରେ ଅଛି। ଲଗଇନ୍ କରିବା ପୂର୍ବରୁ ଆଡମିନ୍ ଆପଣ ବଣ୍ଡେଲ୍ ଗ୍ରାମର ବାସିନ୍ଦା ବୋଲି ଯାଞ୍ଚ କରିବେ।",
-    confirmation: "ଖାତା ତିଆରି ହୋଇଛି। ଯଦି ଇମେଲ୍ ନିଶ୍ଚିତକରଣ ଚାଲୁ ଅଛି, ତେବେ ଲଗଇନ୍ ପୂର୍ବରୁ ଇମେଲ୍ ନିଶ୍ଚିତ କରନ୍ତୁ। ଆଡମିନ୍ ଅନୁମୋଦନ ନ ମିଳିବା ପର୍ଯ୍ୟନ୍ତ ଆପଣଙ୍କ ଖାତା ଅପେକ୍ଷାରେ ରହିବ।",
-    error: "ରେଜିଷ୍ଟ୍ରେସନ୍ ତ୍ରୁଟି: ",
-    failed: "ଖାତା ତିଆରି ହୋଇପାରିଲା ନାହିଁ। ଦୟାକରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
-  }
+const translations={
+English:{
+ tagline:"Apna gaon, apne log, apni community.",
+ heading:"Create Account",
+ fullName:"Full Name",
+ email:"Email Address",
+ password:"Create Password (minimum 6 characters)",
+ submit:"Create Account",
+ creating:"Creating account...",
+ already:"Already registered?",
+ login:"Login here",
+ home:"Back to Home",
+ success:"Registration successful! Redirecting to Login...",
+ confirmation:"Account created successfully! Please confirm your email if required. Redirecting to Login...",
+ error:"Registration error: ",
+ failed:"Account could not be created. Please try again."
+},
+Odia:{
+ tagline:"ଆମ ଗାଁ, ଆମ ଲୋକ, ଆମ ସମ୍ପ୍ରଦାୟ।",
+ heading:"ନୂତନ ଖାତା ଖୋଲନ୍ତୁ",
+ fullName:"ପୂରା ନାମ",
+ email:"ଇମେଲ୍ ଠିକଣା",
+ password:"ପାସୱାର୍ଡ ତିଆରି କରନ୍ତୁ (ସର୍ବନିମ୍ନ ୬ ଅକ୍ଷର)",
+ submit:"ଖାତା ଖୋଲନ୍ତୁ",
+ creating:"ଖାତା ତିଆରି ହେଉଛି...",
+ already:"ପୂର୍ବରୁ ରେଜିଷ୍ଟର କରିଛନ୍ତି?",
+ login:"ଏଠାରେ ଲଗଇନ୍ କରନ୍ତୁ",
+ home:"ହୋମ୍ ପେଜ୍ କୁ ଫେରନ୍ତୁ",
+ success:"ରେଜିଷ୍ଟ୍ରେସନ୍ ସଫଳ ହୋଇଛି! ଲଗଇନ୍ ପେଜ୍ ଖୋଲୁଛି...",
+ confirmation:"ଖାତା ତିଆରି ହୋଇଛି! ଆବଶ୍ୟକ ହେଲେ ଇମେଲ୍ ନିଶ୍ଚିତ କରନ୍ତୁ। ଲଗଇନ୍ ପେଜ୍ ଖୋଲୁଛି...",
+ error:"ରେଜିଷ୍ଟ୍ରେସନ୍ ତ୍ରୁଟି: ",
+ failed:"ଖାତା ତିଆରି ହୋଇପାରିଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
+}
 };
 
-function getLanguage() {
-  return localStorage.getItem("bandel_language") === "Odia"
-    ? "Odia"
-    : "English";
+function getLanguage(){
+ return localStorage.getItem("bandel_language")==="Odia"
+ ? "Odia":"English";
 }
 
-function applyLanguage(language) {
-  const t = translations[language] || translations.English;
+function applyLanguage(language){
+ const t=translations[language]||translations.English;
 
-  localStorage.setItem("bandel_language", language);
-  languageSelect.value = language;
+ localStorage.setItem("bandel_language",language);
+ languageSelect.value=language;
 
-  document.documentElement.lang =
-    language === "Odia" ? "or" : "en";
+ document.documentElement.lang=language==="Odia"?"or":"en";
 
-  document.getElementById("tagline").textContent = t.tagline;
-  document.getElementById("heading").textContent = t.heading;
-  document.getElementById("fullName").placeholder = t.fullName;
-  document.getElementById("email").placeholder = t.email;
-  document.getElementById("password").placeholder = t.password;
-  document.getElementById("alreadyText").textContent = t.already;
-  document.getElementById("loginLink").textContent = t.login;
-  document.getElementById("homeLink").textContent = t.home;
+ document.getElementById("tagline").textContent=t.tagline;
+ document.getElementById("heading").textContent=t.heading;
+ document.getElementById("fullName").placeholder=t.fullName;
+ document.getElementById("email").placeholder=t.email;
+ document.getElementById("password").placeholder=t.password;
+ document.getElementById("alreadyText").textContent=t.already;
+ document.getElementById("loginLink").textContent=t.login;
+ document.getElementById("homeLink").textContent=t.home;
 
-  if (!submitBtn.disabled) {
-    submitBtn.textContent = t.submit;
-  }
+ if(!submitBtn.disabled){
+  submitBtn.textContent=t.submit;
+ }
 }
 
 applyLanguage(getLanguage());
 
-languageSelect.addEventListener("change", function() {
-  applyLanguage(this.value);
+languageSelect.addEventListener("change",function(){
+ applyLanguage(this.value);
 });
 
-form.addEventListener("submit", async function(e) {
-  e.preventDefault();
+form.addEventListener("submit",async function(e){
+ e.preventDefault();
 
-  message.textContent = "";
-  submitBtn.disabled = true;
+ message.textContent="";
+ submitBtn.disabled=true;
 
-  const language = getLanguage();
-  const t = translations[language];
+ const language=getLanguage();
+ const t=translations[language];
 
-  submitBtn.textContent = t.creating;
+ submitBtn.textContent=t.creating;
 
-  const fullName = document.getElementById("fullName").value.trim();
-  const email = document.getElementById("email").value.trim().toLowerCase();
-  const password = document.getElementById("password").value;
+ const fullName=document.getElementById("fullName").value.trim();
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ const password=document.getElementById("password").value;
 
-  try {
-    const { data, error } = await db.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: fullName,
-          village: "Bandel",
-          language: language
-        }
-      }
-    });
-
-    if (error) throw error;
-
-    if (data.user && data.session) {
-      await db.auth.signOut();
-
-      message.style.color = "green";
-      message.textContent = t.success;
-
-      form.reset();
-      applyLanguage(language);
-
-    } else if (data.user) {
-      message.style.color = "green";
-      message.textContent = t.confirmation;
-
-      form.reset();
-      applyLanguage(language);
-
-    } else {
-      throw new Error(t.failed);
-    }
-
-  } catch (error) {
-    message.style.color = "red";
-    message.textContent = t.error + error.message;
-
-  } finally {
-    submitBtn.disabled = false;
-    submitBtn.textContent = t.submit;
+ try{
+  if(!fullName){
+   throw new Error("Please enter your full name.");
   }
+
+  const {data,error}=await db.auth.signUp({
+   email,
+   password,
+   options:{
+    data:{
+     full_name:fullName,
+     village:"Bandel",
+     language:language
+    }
+   }
+  });
+
+  if(error)throw error;
+
+  if(!data.user){
+   throw new Error(t.failed);
+  }
+
+  // Do not keep the newly registered member logged in.
+  if(data.session){
+   const {error:signOutError}=await db.auth.signOut();
+   if(signOutError)throw signOutError;
+  }
+
+  message.style.color="green";
+  message.textContent=data.session?t.success:t.confirmation;
+
+  form.reset();
+  applyLanguage(language);
+
+  // Every new registration goes to Login page.
+  setTimeout(function(){
+   window.location.replace("login.html?registered=1");
+  },1200);
+
+ }catch(error){
+  console.error("Registration error:",error);
+  message.style.color="red";
+  message.textContent=t.error+error.message;
+
+  submitBtn.disabled=false;
+  submitBtn.textContent=t.submit;
+ }
 });
 </script>
-
 </body>
 </html>

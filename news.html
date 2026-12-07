@@ -29,7 +29,8 @@ button{background:#15803d;color:white;border:0;padding:13px 18px;border-radius:7
 .news-item{background:white;border:1px solid #cce5d2;border-radius:10px;padding:15px;margin:15px 0}
 .news-item h3{margin-top:0;color:#14532d}
 .news-item img{width:100%;max-height:350px;object-fit:cover;border-radius:8px}
-.date{font-size:12px;color:#67836d;margin-bottom:12px}
+.date{font-size:12px;color:#67836d;margin-bottom:8px}
+.author{font-size:13px;color:#14532d;font-weight:bold;margin-bottom:12px}
 .content{white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}
 .message{overflow-wrap:anywhere;margin-top:12px}
 .language-box{margin:12px 0}
@@ -78,6 +79,8 @@ welcome:"Welcome, ",
 loadingNews:"Loading news...",
 noNews:"No village news has been published yet.",
 newsError:"News error: ",
+postedBy:"Posted by: ",
+unknownAuthor:"Bandel Member",
 dateLocale:"en-IN"
 },
 Odia:{
@@ -90,6 +93,8 @@ welcome:"ସ୍ୱାଗତ, ",
 loadingNews:"ଖବର ଲୋଡ୍ ହେଉଛି...",
 noNews:"ଏପର୍ଯ୍ୟନ୍ତ ଗାଁର କୌଣସି ଖବର ପ୍ରକାଶିତ ହୋଇନାହିଁ।",
 newsError:"ଖବର ତ୍ରୁଟି: ",
+postedBy:"ପୋଷ୍ଟ କରିଛନ୍ତି: ",
+unknownAuthor:"ବଣ୍ଡେଲ ସଦସ୍ୟ",
 dateLocale:"or-IN"
 }
 };
@@ -101,6 +106,12 @@ return localStorage.getItem("bandel_language")==="Odia"?"Odia":"English";
 function t(key){
 return translations[getLanguage()][key] || translations.English[key] || key;
 }
+
+const newsMessage=document.getElementById("newsMessage");
+
+let currentMemberName="";
+let newsLoading=false;
+let newsEmpty=false;
 
 function applyLanguage(){
 const lang=getLanguage();
@@ -127,13 +138,8 @@ newsMessage.textContent=t("noNews");
 document.getElementById("bandelLanguage").addEventListener("change",function(){
 localStorage.setItem("bandel_language",this.value);
 applyLanguage();
+loadNews();
 });
-
-const newsMessage=document.getElementById("newsMessage");
-
-let currentMemberName="";
-let newsLoading=false;
-let newsEmpty=false;
 
 async function loadNews(){
 const list=document.getElementById("newsList");
@@ -145,7 +151,7 @@ newsMessage.textContent=t("loadingNews");
 try{
 const {data:news,error}=await db
 .from("news")
-.select("id,title,content,image_url,created_at")
+.select("id,title,content,image_url,created_by,created_at")
 .order("created_at",{ascending:false});
 
 if(error)throw error;
@@ -161,28 +167,58 @@ return;
 newsEmpty=false;
 newsMessage.textContent="";
 
+// Sabhi news authors ki IDs ek saath nikalo
+const authorIds=[...new Set(
+news.map(item=>item.created_by).filter(Boolean)
+)];
+
+const authorNames={};
+
+// Profiles se authors ke naam lao
+if(authorIds.length>0){
+const {data:profiles,error:profileError}=await db
+.from("profiles")
+.select("id,full_name")
+.in("id",authorIds);
+
+if(!profileError && profiles){
+profiles.forEach(profile=>{
+authorNames[profile.id]=profile.full_name || t("unknownAuthor");
+});
+}
+}
+
+// News cards banao
 news.forEach(item=>{
 const article=document.createElement("article");
 article.className="news-item";
 
 const title=document.createElement("h3");
-title.textContent=item.title;
+title.textContent=item.title || "";
+
+const author=document.createElement("div");
+author.className="author";
+author.textContent=t("postedBy")+
+(authorNames[item.created_by] || t("unknownAuthor"));
 
 const date=document.createElement("div");
 date.className="date";
-date.textContent=new Date(item.created_at).toLocaleString(t("dateLocale"));
+date.textContent=item.created_at
+?new Date(item.created_at).toLocaleString(t("dateLocale"))
+:"";
 
 const content=document.createElement("div");
 content.className="content";
-content.textContent=item.content;
+content.textContent=item.content || "";
 
 article.appendChild(title);
+article.appendChild(author);
 article.appendChild(date);
 
 if(item.image_url){
 const img=document.createElement("img");
 img.src=item.image_url;
-img.alt=item.title;
+img.alt=item.title || "Village News";
 img.loading="lazy";
 article.appendChild(img);
 }

@@ -1,15 +1,24 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
 <title>My Profile - Bandel Connect</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
 
 <style>
 *{box-sizing:border-box}
+html{visibility:hidden}
 body{margin:0;background:#f5faf5;color:#14532d;font-family:Arial,sans-serif}
+html[lang="or"] body{font-family:'Noto Sans Oriya',Arial,sans-serif}
 header{background:#14532d;color:white;text-align:center;padding:22px}
 main{max-width:600px;margin:22px auto;padding:12px}
 .card{background:white;border:1px solid #b7e4c7;border-radius:12px;padding:20px}
@@ -34,18 +43,6 @@ button:disabled{opacity:.6}
 <main>
 
 <div class="card">
-<h2 data-i18n="loginTitle">Member Login</h2>
-<p class="small" data-i18n="loginInfo">Apne registered email se login karein.</p>
-
-<input type="email" id="email" data-i18n-placeholder="emailPlaceholder" placeholder="Registered email">
-
-<button id="loginBtn" onclick="sendLogin()" data-i18n="sendLogin">Send Login Link</button>
-<button id="logoutBtn" class="hidden" onclick="logout()" data-i18n="logout">Logout</button>
-
-<div id="message"></div>
-</div>
-
-<div id="profileSection" class="card hidden" style="margin-top:18px">
 
 <h2 data-i18n="profileTitle">👤 My Profile</h2>
 
@@ -76,230 +73,211 @@ alt="Profile photo">
 <p class="small" id="accountStatus"></p>
 
 <button id="saveBtn" onclick="saveProfile()" data-i18n="saveProfile">Save Profile</button>
+
 <button onclick="logout()" data-i18n="logout">Logout</button>
 
+<div id="message"></div>
+
 </div>
+
 </main>
 
 <script>
-const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
-const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+"use strict";
 
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db = window.bandelAuth.db;
 
-let currentUser=null;
-let profile=null;
-let currentLanguage="English";
+let currentUser = null;
+let profile = null;
+let currentLanguage = "English";
+let savingProfile = false;
 
-const translations={
+const translations = {
+
 English:{
-pageTitle:"👤 My Profile",
-loginTitle:"Member Login",
-loginInfo:"Login with your registered email.",
-emailPlaceholder:"Registered email",
-sendLogin:"Send Login Link",
-logout:"Logout",
-profileTitle:"👤 My Profile",
-changePhoto:"Change Profile Photo",
-photoInfo:"JPG, PNG or WEBP. Maximum 5 MB.",
-fullName:"Full Name",
-registeredEmail:"Registered Email",
-village:"Village",
-language:"Language",
-saveProfile:"Save Profile",
-emailRequired:"Please enter your email.",
-sending:"Sending login link...",
-loginSent:"Login link sent to your email. Please check your email.",
-profileError:"Profile error: ",
-recordMissing:"Profile record not found.",
-notApproved:"Your account is not approved yet.",
-approved:"Account Status: Approved Bandel Member",
-saving:"Saving...",
-saveMessage:"Your profile is being saved...",
-nameRequired:"Please enter your full name.",
-photoTooLarge:"Photo must be smaller than 5 MB.",
-photoInvalid:"Please select a JPG, PNG or WEBP photo.",
-success:"✅ Profile successfully updated!",
-error:"Error: "
+ pageTitle:"👤 My Profile",
+ profileTitle:"👤 My Profile",
+ changePhoto:"Change Profile Photo",
+ photoInfo:"JPG, PNG or WEBP. Maximum 5 MB.",
+ fullName:"Full Name",
+ registeredEmail:"Registered Email",
+ village:"Village",
+ language:"Language",
+ saveProfile:"Save Profile",
+ logout:"Logout",
+ approved:"Account Status: Approved Bandel Member",
+ nameRequired:"Please enter your full name.",
+ photoTooLarge:"Photo must be smaller than 5 MB.",
+ photoInvalid:"Please select a JPG, PNG or WEBP photo.",
+ saving:"Saving...",
+ saveMessage:"Your profile is being saved...",
+ success:"✅ Profile successfully updated!",
+ error:"Error: ",
+ photoError:"Unable to load profile photo."
 },
+
 Odia:{
-pageTitle:"👤 ମୋର ପ୍ରୋଫାଇଲ୍",
-loginTitle:"ସଦସ୍ୟ ଲଗଇନ୍",
-loginInfo:"ଆପଣଙ୍କ ପଞ୍ଜୀକୃତ ଇମେଲ୍ ଦ୍ୱାରା ଲଗଇନ୍ କରନ୍ତୁ।",
-emailPlaceholder:"ପଞ୍ଜୀକୃତ ଇମେଲ୍",
-sendLogin:"ଲଗଇନ୍ ଲିଙ୍କ୍ ପଠାନ୍ତୁ",
-logout:"ଲଗଆଉଟ୍",
-profileTitle:"👤 ମୋର ପ୍ରୋଫାଇଲ୍",
-changePhoto:"ପ୍ରୋଫାଇଲ୍ ଫଟୋ ବଦଳାନ୍ତୁ",
-photoInfo:"JPG, PNG କିମ୍ବା WEBP। ସର୍ବାଧିକ ୫ MB।",
-fullName:"ପୂରା ନାମ",
-registeredEmail:"ପଞ୍ଜୀକୃତ ଇମେଲ୍",
-village:"ଗାଁ",
-language:"ଭାଷା",
-saveProfile:"ପ୍ରୋଫାଇଲ୍ ସେଭ୍ କରନ୍ତୁ",
-emailRequired:"ଦୟାକରି ଆପଣଙ୍କ ଇମେଲ୍ ଲେଖନ୍ତୁ।",
-sending:"ଲଗଇନ୍ ଲିଙ୍କ୍ ପଠାଯାଉଛି...",
-loginSent:"ଆପଣଙ୍କ ଇମେଲ୍‌କୁ ଲଗଇନ୍ ଲିଙ୍କ୍ ପଠାଯାଇଛି। ଇମେଲ୍ ଯାଞ୍ଚ କରନ୍ତୁ।",
-profileError:"ପ୍ରୋଫାଇଲ୍ ତ୍ରୁଟି: ",
-recordMissing:"ପ୍ରୋଫାଇଲ୍ ରେକର୍ଡ ମିଳିଲା ନାହିଁ।",
-notApproved:"ଆପଣଙ୍କ ଆକାଉଣ୍ଟ ଏପର୍ଯ୍ୟନ୍ତ ଅନୁମୋଦିତ ହୋଇନାହିଁ।",
-approved:"ଆକାଉଣ୍ଟ ସ୍ଥିତି: ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟ",
-saving:"ସେଭ୍ ହେଉଛି...",
-saveMessage:"ଆପଣଙ୍କ ପ୍ରୋଫାଇଲ୍ ସେଭ୍ ହେଉଛି...",
-nameRequired:"ଦୟାକରି ଆପଣଙ୍କ ପୂରା ନାମ ଲେଖନ୍ତୁ।",
-photoTooLarge:"ଫଟୋ ୫ MB ରୁ କମ୍ ହେବା ଆବଶ୍ୟକ।",
-photoInvalid:"ଦୟାକରି JPG, PNG କିମ୍ବା WEBP ଫଟୋ ବାଛନ୍ତୁ।",
-success:"✅ ପ୍ରୋଫାଇଲ୍ ସଫଳତାର ସହିତ ଅପଡେଟ୍ ହୋଇଛି!",
-error:"ତ୍ରୁଟି: "
+ pageTitle:"👤 ମୋର ପ୍ରୋଫାଇଲ୍",
+ profileTitle:"👤 ମୋର ପ୍ରୋଫାଇଲ୍",
+ changePhoto:"ପ୍ରୋଫାଇଲ୍ ଫଟୋ ବଦଳାନ୍ତୁ",
+ photoInfo:"JPG, PNG କିମ୍ବା WEBP। ସର୍ବାଧିକ ୫ MB।",
+ fullName:"ପୂରା ନାମ",
+ registeredEmail:"ପଞ୍ଜୀକୃତ ଇମେଲ୍",
+ village:"ଗାଁ",
+ language:"ଭାଷା",
+ saveProfile:"ପ୍ରୋଫାଇଲ୍ ସେଭ୍ କରନ୍ତୁ",
+ logout:"ଲଗଆଉଟ୍",
+ approved:"ଆକାଉଣ୍ଟ ସ୍ଥିତି: ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟ",
+ nameRequired:"ଦୟାକରି ଆପଣଙ୍କ ପୂରା ନାମ ଲେଖନ୍ତୁ।",
+ photoTooLarge:"ଫଟୋ ୫ MB ରୁ କମ୍ ହେବା ଆବଶ୍ୟକ।",
+ photoInvalid:"ଦୟାକରି JPG, PNG କିମ୍ବା WEBP ଫଟୋ ବାଛନ୍ତୁ।",
+ saving:"ସେଭ୍ ହେଉଛି...",
+ saveMessage:"ଆପଣଙ୍କ ପ୍ରୋଫାଇଲ୍ ସେଭ୍ ହେଉଛି...",
+ success:"✅ ପ୍ରୋଫାଇଲ୍ ସଫଳତାର ସହିତ ଅପଡେଟ୍ ହୋଇଛି!",
+ error:"ତ୍ରୁଟି: ",
+ photoError:"ପ୍ରୋଫାଇଲ୍ ଫଟୋ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ।"
 }
+
 };
 
 function t(key){
- return translations[currentLanguage][key] || translations.English[key] || key;
+ return translations[currentLanguage][key] ||
+        translations.English[key] || key;
 }
 
 function applyLanguage(){
- const saved=localStorage.getItem("bandel_language");
- currentLanguage=saved==="Odia"?"Odia":"English";
 
- document.documentElement.lang=currentLanguage==="Odia"?"or":"en";
+ const saved = localStorage.getItem("bandel_language");
+
+ currentLanguage = saved === "Odia" ? "Odia" : "English";
+
+ document.documentElement.lang =
+  currentLanguage === "Odia" ? "or" : "en";
+
+ document.title =
+  currentLanguage === "Odia"
+  ? "ବଣ୍ଡେଲ କନେକ୍ଟ - ମୋର ପ୍ରୋଫାଇଲ୍"
+  : "My Profile - Bandel Connect";
 
  document.querySelectorAll("[data-i18n]").forEach(el=>{
-  el.textContent=t(el.getAttribute("data-i18n"));
- });
 
- document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{
-  el.placeholder=t(el.getAttribute("data-i18n-placeholder"));
+  el.textContent = t(el.getAttribute("data-i18n"));
+
  });
 
  if(profile){
-  document.getElementById("accountStatus").textContent=t("approved");
+
+  document.getElementById("accountStatus").textContent =
+   t("approved");
  }
+
+ document.getElementById("saveBtn").textContent =
+  savingProfile ? t("saving") : t("saveProfile");
 }
 
 function showMessage(text){
- document.getElementById("message").textContent=text;
-}
-
-async function sendLogin(){
- const email=document.getElementById("email").value.trim();
-
- if(!email){
-  showMessage(t("emailRequired"));
-  return;
- }
-
- const btn=document.getElementById("loginBtn");
- btn.disabled=true;
- showMessage(t("sending"));
-
- const {error}=await db.auth.signInWithOtp({
-  email:email,
-  options:{
-   emailRedirectTo:window.location.href
-  }
- });
-
- btn.disabled=false;
-
- showMessage(
-  error
-  ?t("error")+error.message
-  :t("loginSent")
- );
+ document.getElementById("message").textContent = text;
 }
 
 async function logout(){
+
  await db.auth.signOut();
- location.reload();
+
+ window.location.replace("login.html");
 }
 
 async function loadProfile(){
 
- const section=document.getElementById("profileSection");
+ if(!currentUser) return;
 
- if(!currentUser){
-  profile=null;
-  section.classList.add("hidden");
-  document.getElementById("loginBtn").classList.remove("hidden");
-  document.getElementById("logoutBtn").classList.add("hidden");
-  return;
- }
-
- document.getElementById("loginBtn").classList.add("hidden");
- document.getElementById("logoutBtn").classList.remove("hidden");
-
- const {data,error}=await db.from("profiles")
-  .select("full_name,village,language,avatar_url,account_status")
+ const {data,error} = await db
+  .from("profiles")
+  .select("id,full_name,village,language,avatar_url,account_status,role")
   .eq("id",currentUser.id)
   .maybeSingle();
 
- if(error){
-  showMessage(t("profileError")+error.message);
-  return;
- }
+ if(error) throw error;
 
  if(!data){
-  showMessage(t("recordMissing"));
+  throw new Error("Profile record not found.");
+ }
+
+ profile = data;
+
+ if(
+  profile.village !== "Bandel" ||
+  profile.account_status !== "approved"
+ ){
+
+  await db.auth.signOut();
+  window.location.replace("login.html");
   return;
  }
 
- profile=data;
+ document.getElementById("fullName").value =
+  profile.full_name || "";
 
- if(data.village!=="Bandel" || data.account_status!=="approved"){
-  showMessage(t("notApproved"));
-  section.classList.add("hidden");
-  return;
- }
+ document.getElementById("profileEmail").value =
+  currentUser.email || "";
 
- section.classList.remove("hidden");
+ document.getElementById("language").value =
+  profile.language === "Odia" ? "Odia" : "English";
 
- document.getElementById("fullName").value=data.full_name||"";
- document.getElementById("profileEmail").value=currentUser.email||"";
- document.getElementById("language").value=data.language||"English";
+ document.getElementById("accountStatus").textContent =
+  t("approved");
 
- document.getElementById("accountStatus").textContent=t("approved");
+ const preview = document.getElementById("photoPreview");
 
- document.getElementById("photoPreview").src=
-  "https://placehold.co/120x120?text=Profile";
+ preview.src = "https://placehold.co/120x120?text=Profile";
 
- if(data.avatar_url){
+ if(profile.avatar_url){
 
-  const {data:imageData,error:imageError}=await db.storage
+  const {data:imageData,error:imageError} = await db
+   .storage
    .from("bandel-photos")
-   .createSignedUrl(data.avatar_url,3600);
+   .createSignedUrl(profile.avatar_url,3600);
 
   if(!imageError && imageData){
-   document.getElementById("photoPreview").src=imageData.signedUrl;
+   preview.src = imageData.signedUrl;
+  }else{
+   console.error("Profile photo error:",imageError);
   }
  }
 }
 
 async function saveProfile(){
 
- if(!currentUser || !profile)return;
+ if(!currentUser || !profile || savingProfile) return;
 
- const btn=document.getElementById("saveBtn");
- btn.disabled=true;
- btn.textContent=t("saving");
+ savingProfile = true;
+
+ const btn = document.getElementById("saveBtn");
+ btn.disabled = true;
+
+ applyLanguage();
  showMessage(t("saveMessage"));
+
+ let uploadedPath = null;
 
  try{
 
-  const name=document.getElementById("fullName").value.trim();
-  const language=document.getElementById("language").value;
+  const name =
+   document.getElementById("fullName").value.trim();
+
+  const selectedLanguage =
+   document.getElementById("language").value;
 
   if(!name){
    throw new Error(t("nameRequired"));
   }
 
-  let avatarPath=profile.avatar_url;
+  let avatarPath = profile.avatar_url;
 
-  const photo=document.getElementById("photo").files[0];
+  const photo = document.getElementById("photo").files[0];
 
   if(photo){
 
-   if(photo.size>5*1024*1024){
+   if(photo.size > 5*1024*1024){
     throw new Error(t("photoTooLarge"));
    }
 
@@ -307,67 +285,109 @@ async function saveProfile(){
     throw new Error(t("photoInvalid"));
    }
 
-   const ext=photo.name.split(".").pop().toLowerCase();
+   const ext = photo.name.split(".").pop().toLowerCase();
 
-   const path=currentUser.id+"/profile-"+crypto.randomUUID()+"."+ext;
+   const path =
+    currentUser.id + "/profile-" +
+    crypto.randomUUID() + "." + ext;
 
-   const {error:uploadError}=await db.storage
+   const {data:uploaded,error:uploadError} = await db
+    .storage
     .from("bandel-photos")
-    .upload(path,photo,{contentType:photo.type});
+    .upload(path,photo,{
+      upsert:false,
+      contentType:photo.type
+    });
 
-   if(uploadError)throw uploadError;
+   if(uploadError) throw uploadError;
 
-   avatarPath=path;
+   uploadedPath = uploaded.path;
+   avatarPath = uploadedPath;
   }
 
-  const {error}=await db.rpc("update_my_profile",{
+  const {error} = await db.rpc("update_my_profile",{
+
    p_full_name:name,
-   p_language:language,
+   p_language:selectedLanguage,
    p_avatar_url:avatarPath
+
   });
 
-  if(error)throw error;
+  if(error) throw error;
 
-  localStorage.setItem("bandel_language",language);
-  currentLanguage=language;
+  localStorage.setItem("bandel_language",selectedLanguage);
+
+  currentLanguage = selectedLanguage;
+
+  await loadProfile();
+
+  document.getElementById("photo").value = "";
+
   applyLanguage();
 
   showMessage(t("success"));
 
-  document.getElementById("photo").value="";
-
-  await loadProfile();
-
  }catch(error){
 
-  showMessage(t("error")+error.message);
+  if(uploadedPath){
+
+   await db.storage
+    .from("bandel-photos")
+    .remove([uploadedPath]);
+  }
+
+  showMessage(t("error") + error.message);
 
  }finally{
 
-  btn.disabled=false;
-  btn.textContent=t("saveProfile");
+  savingProfile = false;
+  btn.disabled = false;
+
+  applyLanguage();
  }
 }
 
 async function start(){
 
- applyLanguage();
+ try{
 
- const {data:{session}}=await db.auth.getSession();
+  const member =
+   await window.bandelAuth.requireApprovedMember();
 
- currentUser=session?session.user:null;
+  if(!member) return;
 
- await loadProfile();
+  currentUser = member.user;
+  profile = member.profile;
+
+  applyLanguage();
+
+  await loadProfile();
+
+  document.documentElement.style.visibility = "visible";
+
+ }catch(error){
+
+  console.error("Profile access error:",error);
+
+  showMessage("Unable to load profile: " + error.message);
+
+  document.documentElement.style.visibility = "visible";
+ }
 }
 
-db.auth.onAuthStateChange((_event,session)=>{
+document.getElementById("language").addEventListener("change",function(){
 
- currentUser=session?session.user:null;
+ const selected = this.value;
 
- setTimeout(()=>loadProfile(),0);
+ localStorage.setItem("bandel_language",selected);
+
+ currentLanguage = selected;
+
+ applyLanguage();
 });
 
 start();
+
 </script>
 
 </body>

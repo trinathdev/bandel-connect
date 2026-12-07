@@ -44,7 +44,6 @@ button:disabled{opacity:.6;cursor:not-allowed}
 </header>
 
 <div class="container">
-
 <div id="mainBox" class="hidden">
 
 <div class="card">
@@ -56,7 +55,6 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <h3 id="postHeading">➕ Post a Village Job</h3>
 
 <form id="jobForm">
-
 <input id="title" placeholder="Job Title" required maxlength="150">
 
 <select id="category" required>
@@ -71,7 +69,6 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <textarea id="description" placeholder="Job Description (optional)" maxlength="2000"></textarea>
 
 <button type="submit" id="submitButton">Submit Job for Approval</button>
-
 </form>
 
 <p id="postMsg"></p>
@@ -94,7 +91,6 @@ button:disabled{opacity:.6;cursor:not-allowed}
 "use strict";
 
 const db = window.bandelAuth.db;
-
 const requestedJobId = new URLSearchParams(window.location.search).get("id");
 
 let currentUser = null;
@@ -106,7 +102,6 @@ let language = localStorage.getItem("bandel_language") || "English";
 if(language !== "Odia") language = "English";
 
 const translations = {
-
 English:{
  pageHeading:"💼 Village Jobs",
  pageDescription:"Local Work & Labour Jobs",
@@ -128,14 +123,16 @@ English:{
  admin:"🛡️ Admin Job Approval",
  loading:"Loading jobs...",
  noJobs:"No approved jobs are available yet.",
- noPosts:"No jobs have been posted yet.",
+ noPosts:"No pending jobs available.",
  contactLabel:"Contact",
  statusLabel:"Status",
  approve:"Approve",
  reject:"Reject",
+ delete:"Delete",
+ confirmDelete:"Are you sure you want to permanently delete this job?",
+ deleted:"Job deleted successfully!",
  approved:"Approved",
  pending:"Pending",
- rejected:"Rejected",
  updated:"Job status updated!",
  error:"Error",
  selectCategory:"Please select a job category.",
@@ -145,7 +142,6 @@ English:{
  member:"Bandel Member",
  postDateUnknown:"Date and time unavailable"
 },
-
 Odia:{
  pageHeading:"💼 ଗ୍ରାମର ଚାକିରି",
  pageDescription:"ସ୍ଥାନୀୟ କାମ ଓ ଶ୍ରମିକ କାମ",
@@ -167,14 +163,16 @@ Odia:{
  admin:"🛡️ ଆଡମିନ୍ ଚାକିରି ଅନୁମୋଦନ",
  loading:"ଚାକିରି ଲୋଡ୍ ହେଉଛି...",
  noJobs:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଅନୁମୋଦିତ ଚାକିରି ନାହିଁ।",
- noPosts:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଚାକିରି ପୋଷ୍ଟ ହୋଇନାହିଁ।",
+ noPosts:"କୌଣସି ଅପେକ୍ଷାରତ ଚାକିରି ନାହିଁ।",
  contactLabel:"ଯୋଗାଯୋଗ",
  statusLabel:"ସ୍ଥିତି",
  approve:"ଅନୁମୋଦନ",
  reject:"ପ୍ରତ୍ୟାଖ୍ୟାନ",
+ delete:"ଡିଲିଟ୍",
+ confirmDelete:"ଆପଣ ନିଶ୍ଚିତ କି ଏହି ଚାକିରିକୁ ସ୍ଥାୟୀ ଭାବେ ଡିଲିଟ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି?",
+ deleted:"ଚାକିରି ସଫଳତାର ସହିତ ଡିଲିଟ୍ ହୋଇଛି!",
  approved:"ଅନୁମୋଦିତ",
  pending:"ଅପେକ୍ଷାରତ",
- rejected:"ପ୍ରତ୍ୟାଖ୍ୟାନ",
  updated:"ଚାକିରିର ସ୍ଥିତି ଅପଡେଟ୍ ହୋଇଛି!",
  error:"ତ୍ରୁଟି",
  selectCategory:"ଦୟାକରି ଚାକିରିର ବର୍ଗ ବାଛନ୍ତୁ।",
@@ -184,7 +182,6 @@ Odia:{
  member:"ବଣ୍ଡେଲ ସଦସ୍ୟ",
  postDateUnknown:"ତାରିଖ ଓ ସମୟ ଉପଲବ୍ଧ ନାହିଁ"
 }
-
 };
 
 function t(key){
@@ -198,12 +195,8 @@ function isAdmin(){
 
 function formatDateTime(value){
  if(!value)return t("postDateUnknown");
-
  const date = new Date(value);
-
- if(Number.isNaN(date.getTime())){
-  return t("postDateUnknown");
- }
+ if(Number.isNaN(date.getTime()))return t("postDateUnknown");
 
  return date.toLocaleString(language==="Odia"?"or-IN":"en-IN",{
   day:"2-digit",
@@ -216,13 +209,8 @@ function formatDateTime(value){
 }
 
 async function getAuthorNames(jobs){
-
- const ids = [
-  ...new Set(jobs.map(job=>job.posted_by).filter(Boolean))
- ];
-
+ const ids = [...new Set(jobs.map(job=>job.posted_by).filter(Boolean))];
  const names = {};
-
  if(!ids.length)return names;
 
  const {data,error} = await db
@@ -243,7 +231,6 @@ async function getAuthorNames(jobs){
 }
 
 function addPostInfo(container,job,authorNames){
-
  const author = document.createElement("p");
  author.className = "post-author";
  author.textContent = t("postedBy") + " " +
@@ -251,14 +238,12 @@ function addPostInfo(container,job,authorNames){
 
  const date = document.createElement("p");
  date.className = "post-date";
- date.textContent = t("postDate") + " " +
-  formatDateTime(job.created_at);
+ date.textContent = t("postDate") + " " + formatDateTime(job.created_at);
 
  container.append(author,date);
 }
 
 function applyLanguage(){
-
  document.documentElement.lang = language === "Odia" ? "or" : "en";
 
  document.title = language === "Odia"
@@ -295,18 +280,14 @@ async function logout(){
 }
 
 async function startPage(){
-
  try{
-
   const member = await window.bandelAuth.requireApprovedMember();
-
   if(!member)return;
 
   currentUser = member.user;
   currentProfile = member.profile;
 
   document.getElementById("mainBox").classList.remove("hidden");
-
   applyLanguage();
 
   if(isAdmin()){
@@ -322,23 +303,19 @@ async function startPage(){
   }
 
  }catch(error){
-
   console.error("Jobs access error:",error);
   document.documentElement.style.visibility = "visible";
  }
 }
 
 async function loadJobs(){
-
  if(loadingJobs)return;
-
  loadingJobs = true;
 
  const box = document.getElementById("jobsList");
  box.textContent = t("loading");
 
  try{
-
   const {data,error} = await db
    .from("village_jobs")
    .select("*")
@@ -353,11 +330,9 @@ async function loadJobs(){
   }
 
   const authorNames = await getAuthorNames(data);
-
   box.innerHTML = "";
 
   data.forEach(job=>{
-
    const div = document.createElement("div");
    div.className = "job";
    div.dataset.jobId = String(job.id);
@@ -366,57 +341,50 @@ async function loadJobs(){
    heading.textContent = job.title;
 
    const details = document.createElement("p");
-   details.textContent =
-    job.category + " | " + job.salary + " | " + job.location;
+   details.textContent = job.category + " | " + job.salary + " | " + job.location;
 
    const description = document.createElement("p");
    description.textContent = job.description || "";
 
    const contact = document.createElement("p");
-   contact.textContent =
-    t("contactLabel") + ": " + job.contact_number;
+   contact.textContent = t("contactLabel") + ": " + job.contact_number;
 
    div.append(heading,details,description,contact);
-
    addPostInfo(div,job,authorNames);
+
+   if(isAdmin()){
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = t("delete");
+    deleteButton.className = "danger";
+    deleteButton.onclick = ()=>deleteJob(job.id);
+    div.appendChild(deleteButton);
+   }
 
    box.appendChild(div);
 
    if(requestedJobId && String(job.id) === String(requestedJobId)){
-
     div.classList.add("notification-target");
-
     setTimeout(()=>{
-     div.scrollIntoView({
-      behavior:"smooth",
-      block:"center"
-     });
+     div.scrollIntoView({behavior:"smooth",block:"center"});
     },250);
    }
   });
 
   if(requestedJobId &&
-     !Array.from(box.children).some(
-      el=>el.dataset.jobId === String(requestedJobId)
-     )){
-
+     !Array.from(box.children).some(el=>el.dataset.jobId === String(requestedJobId))){
    const note = document.createElement("p");
    note.textContent = t("notFound");
    box.prepend(note);
   }
 
  }catch(error){
-
   box.textContent = "Unable to load jobs: " + error.message;
-
  }finally{
-
   loadingJobs = false;
  }
 }
 
 document.getElementById("jobForm").addEventListener("submit",async function(e){
-
  e.preventDefault();
 
  if(!currentUser || !currentProfile ||
@@ -435,14 +403,11 @@ document.getElementById("jobForm").addEventListener("submit",async function(e){
  }
 
  const button = document.getElementById("submitButton");
-
  button.disabled = true;
  button.textContent = t("submitting");
 
  try{
-
   const {error} = await db.from("village_jobs").insert({
-
    title:title,
    category:category,
    salary:document.getElementById("salary").value.trim(),
@@ -451,39 +416,29 @@ document.getElementById("jobForm").addEventListener("submit",async function(e){
    description:document.getElementById("description").value.trim(),
    posted_by:currentUser.id,
    approval_status:"pending"
-
   });
 
   if(error)throw error;
 
   document.getElementById("postMsg").textContent = t("submitted");
-
   this.reset();
 
  }catch(error){
-
-  document.getElementById("postMsg").textContent =
-   t("error") + ": " + error.message;
-
+  document.getElementById("postMsg").textContent = t("error") + ": " + error.message;
  }finally{
-
   button.disabled = false;
   button.textContent = t("submit");
  }
 });
 
 async function loadPendingJobs(){
-
  if(loadingPending || !isAdmin())return;
-
  loadingPending = true;
 
  const box = document.getElementById("pendingList");
  box.textContent = t("loading");
 
  try{
-
-  // Sirf pending jobs Admin Approval list mein dikhenge.
   const {data,error} = await db
    .from("village_jobs")
    .select("*")
@@ -498,11 +453,9 @@ async function loadPendingJobs(){
   }
 
   const authorNames = await getAuthorNames(data);
-
   box.innerHTML = "";
 
   data.forEach(job=>{
-
    const div = document.createElement("div");
    div.className = "job";
 
@@ -510,18 +463,15 @@ async function loadPendingJobs(){
    title.textContent = job.title;
 
    const details = document.createElement("p");
-   details.textContent =
-    job.category + " | " + job.salary + " | " + job.location;
+   details.textContent = job.category + " | " + job.salary + " | " + job.location;
 
    const contact = document.createElement("p");
-   contact.textContent =
-    t("contactLabel") + ": " + job.contact_number;
+   contact.textContent = t("contactLabel") + ": " + job.contact_number;
 
    const status = document.createElement("p");
    status.textContent = t("statusLabel") + ": " + t("pending");
 
    div.append(title,details,contact,status);
-
    addPostInfo(div,job,authorNames);
 
    const approve = document.createElement("button");
@@ -533,23 +483,23 @@ async function loadPendingJobs(){
    reject.className = "danger";
    reject.onclick = ()=>updateJob(job.id,"rejected");
 
-   div.append(approve,reject);
+   const deleteButton = document.createElement("button");
+   deleteButton.textContent = t("delete");
+   deleteButton.className = "danger";
+   deleteButton.onclick = ()=>deleteJob(job.id);
 
+   div.append(approve,reject,deleteButton);
    box.appendChild(div);
   });
 
  }catch(error){
-
   box.textContent = "Unable to load approval list: " + error.message;
-
  }finally{
-
   loadingPending = false;
  }
 }
 
 async function updateJob(id,status){
-
  if(!isAdmin())return;
 
  const {error} = await db
@@ -568,8 +518,28 @@ async function updateJob(id,status){
  await loadPendingJobs();
 }
 
-startPage();
+async function deleteJob(id){
+ if(!isAdmin())return;
 
+ if(!confirm(t("confirmDelete")))return;
+
+ const {error} = await db
+  .from("village_jobs")
+  .delete()
+  .eq("id",id);
+
+ if(error){
+  alert(t("error") + ": " + error.message);
+  return;
+ }
+
+ alert(t("deleted"));
+
+ await loadJobs();
+ await loadPendingJobs();
+}
+
+startPage();
 </script>
 
 </body>

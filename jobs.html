@@ -1,9 +1,10 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
 <title>Bandel Connect - Village Jobs</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,15 +12,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
 
 <style>
 *{box-sizing:border-box}
+html{visibility:hidden}
 body{margin:0;font-family:Arial,sans-serif;background:#f5fff5;color:#164b2b}
 html[lang="or"] body{font-family:'Noto Sans Oriya',Arial,sans-serif}
 header{background:#14532d;color:white;padding:20px;text-align:center}
 .container{max-width:750px;margin:20px auto;padding:15px}
 .card{background:white;padding:18px;margin:15px 0;border:1px solid #b7e4c7;border-radius:12px}
-input,select,textarea{width:100%;padding:12px;margin:8px 0;box-sizing:border-box;border:1px solid #a3c9ad;border-radius:7px}
+input,select,textarea{width:100%;padding:12px;margin:8px 0;border:1px solid #a3c9ad;border-radius:7px;font-size:15px}
 button{background:#16803d;color:white;border:0;padding:12px 18px;border-radius:7px;cursor:pointer;margin:5px}
 button:disabled{opacity:.6;cursor:not-allowed}
 .danger{background:#b91c1c}
@@ -40,14 +43,6 @@ button:disabled{opacity:.6;cursor:not-allowed}
 
 <div class="container">
 
-<div class="card" id="loginBox">
-<h3 id="loginHeading">Member Login</h3>
-<p class="small" id="loginDescription">Approved Bandel members apne registered email se login karein.</p>
-<input type="email" id="email" placeholder="Registered Email Address">
-<button id="loginButton" onclick="sendLogin()">Send Login Link</button>
-<p id="loginMsg"></p>
-</div>
-
 <div id="mainBox" class="hidden">
 
 <div class="card">
@@ -55,11 +50,12 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <button id="logoutButton" onclick="logout()">Logout</button>
 </div>
 
-<div class="card hidden" id="postBox">
+<div class="card" id="postBox">
 <h3 id="postHeading">➕ Post a Village Job</h3>
 
 <form id="jobForm">
-<input id="title" placeholder="Job Title" required>
+
+<input id="title" placeholder="Job Title" required maxlength="150">
 
 <select id="category" required>
 <option value="" id="categoryPlaceholder">Select Job Category</option>
@@ -67,13 +63,15 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <option value="Local Work" id="localOption">Local Work</option>
 </select>
 
-<input id="salary" placeholder="Salary (e.g. ₹500 per day)" required>
-<input id="location" placeholder="Job Location" required>
-<input id="contact" placeholder="Contact Number" required>
-<textarea id="description" placeholder="Job Description (optional)"></textarea>
+<input id="salary" placeholder="Salary (e.g. ₹500 per day)" required maxlength="100">
+<input id="location" placeholder="Job Location" required maxlength="150">
+<input id="contact" type="tel" placeholder="Contact Number" required maxlength="20">
+<textarea id="description" placeholder="Job Description (optional)" maxlength="2000"></textarea>
 
 <button type="submit" id="submitButton">Submit Job for Approval</button>
+
 </form>
+
 <p id="postMsg"></p>
 </div>
 
@@ -91,29 +89,25 @@ button:disabled{opacity:.6;cursor:not-allowed}
 </div>
 
 <script>
-const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
-const SUPABASE_KEY="sb_publishable_4wYsvToMqPcuU9kEOqI23Q_06yUCIf0";
+"use strict";
 
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db = window.bandelAuth.db;
 
-const requestedJobId=new URLSearchParams(window.location.search).get("id");
-let currentUser=null;
-let currentProfile=null;
+const requestedJobId = new URLSearchParams(window.location.search).get("id");
 
-let language=localStorage.getItem("bandel_language") || "English";
-if(language!=="Odia") language="English";
+let currentUser = null;
+let currentProfile = null;
+let loadingJobs = false;
+let loadingPending = false;
 
-const translations={
+let language = localStorage.getItem("bandel_language") || "English";
+if(language !== "Odia") language = "English";
+
+const translations = {
+
 English:{
  pageHeading:"💼 Village Jobs",
  pageDescription:"Local Work & Labour Jobs",
- loginHeading:"Member Login",
- loginDescription:"Approved Bandel members can log in with their registered email.",
- emailPlaceholder:"Registered Email Address",
- loginButton:"Send Login Link",
- emailRequired:"Please enter your email.",
- sending:"Sending...",
- linkSent:"Login link has been sent to your email.",
  logout:"Logout",
  welcome:"Welcome",
  postHeading:"➕ Post a Village Job",
@@ -133,8 +127,6 @@ English:{
  loading:"Loading jobs...",
  noJobs:"No approved jobs are available yet.",
  noPosts:"No jobs have been posted yet.",
- profileMissing:"Profile not found. Please contact Admin.",
- accessDenied:"Only approved Bandel members can access this page.",
  contactLabel:"Contact",
  statusLabel:"Status",
  approve:"Approve",
@@ -145,21 +137,12 @@ English:{
  updated:"Job status updated!",
  error:"Error",
  selectCategory:"Please select a job category.",
- loadingPending:"Loading...",
- approvedStatus:"Approved",
- pendingStatus:"Pending",
- rejectedStatus:"Rejected"
+ notFound:"This job could not be found. It may have been removed or is no longer approved."
 },
+
 Odia:{
  pageHeading:"💼 ଗ୍ରାମର ଚାକିରି",
  pageDescription:"ସ୍ଥାନୀୟ କାମ ଓ ଶ୍ରମିକ କାମ",
- loginHeading:"ସଦସ୍ୟ ଲଗଇନ୍",
- loginDescription:"ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟମାନେ ନିଜ ପଞ୍ଜୀକୃତ ଇମେଲ୍ ଦ୍ୱାରା ଲଗଇନ୍ କରନ୍ତୁ।",
- emailPlaceholder:"ପଞ୍ଜୀକୃତ ଇମେଲ୍ ଠିକଣା",
- loginButton:"ଲଗଇନ୍ ଲିଙ୍କ ପଠାନ୍ତୁ",
- emailRequired:"ଦୟାକରି ଇମେଲ୍ ଲେଖନ୍ତୁ।",
- sending:"ପଠାଯାଉଛି...",
- linkSent:"ଆପଣଙ୍କ ଇମେଲ୍‌କୁ ଲଗଇନ୍ ଲିଙ୍କ ପଠାଯାଇଛି।",
  logout:"ଲଗଆଉଟ୍",
  welcome:"ସ୍ୱାଗତ",
  postHeading:"➕ ଗ୍ରାମର ଚାକିରି ପୋଷ୍ଟ କରନ୍ତୁ",
@@ -179,8 +162,6 @@ Odia:{
  loading:"ଚାକିରି ଲୋଡ୍ ହେଉଛି...",
  noJobs:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଅନୁମୋଦିତ ଚାକିରି ନାହିଁ।",
  noPosts:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଚାକିରି ପୋଷ୍ଟ ହୋଇନାହିଁ।",
- profileMissing:"ପ୍ରୋଫାଇଲ୍ ମିଳିଲା ନାହିଁ। ଦୟାକରି ଆଡମିନ୍‌ଙ୍କ ସହିତ ଯୋଗାଯୋଗ କରନ୍ତୁ।",
- accessDenied:"କେବଳ ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟମାନେ ଏହି ପୃଷ୍ଠା ଖୋଲିପାରିବେ।",
  contactLabel:"ଯୋଗାଯୋଗ",
  statusLabel:"ସ୍ଥିତି",
  approve:"ଅନୁମୋଦନ",
@@ -191,263 +172,330 @@ Odia:{
  updated:"ଚାକିରିର ସ୍ଥିତି ଅପଡେଟ୍ ହୋଇଛି!",
  error:"ତ୍ରୁଟି",
  selectCategory:"ଦୟାକରି ଚାକିରିର ବର୍ଗ ବାଛନ୍ତୁ।",
- loadingPending:"ଲୋଡ୍ ହେଉଛି...",
- approvedStatus:"ଅନୁମୋଦିତ",
- pendingStatus:"ଅପେକ୍ଷାରତ",
- rejectedStatus:"ପ୍ରତ୍ୟାଖ୍ୟାନ"
+ notFound:"ଏହି ଚାକିରି ମିଳିଲା ନାହିଁ। ଏହା ଡିଲିଟ୍ ହୋଇଥାଇପାରେ କିମ୍ବା ଆଉ ଅନୁମୋଦିତ ନୁହେଁ।"
 }
+
 };
 
 function t(key){
  return translations[language][key] || translations.English[key] || key;
 }
 
-function applyLanguage(){
- document.documentElement.lang=language==="Odia"?"or":"en";
- document.title=language==="Odia"?"ବଣ୍ଡେଲ କନେକ୍ଟ - ଗ୍ରାମର ଚାକିରି":"Bandel Connect - Village Jobs";
+function isAdmin(){
+ return currentProfile &&
+  (currentProfile.role === "admin" || currentProfile.role === "sub_admin");
+}
 
- document.getElementById("pageHeading").textContent=t("pageHeading");
- document.getElementById("pageDescription").textContent=t("pageDescription");
- document.getElementById("loginHeading").textContent=t("loginHeading");
- document.getElementById("loginDescription").textContent=t("loginDescription");
- document.getElementById("email").placeholder=t("emailPlaceholder");
- document.getElementById("loginButton").textContent=t("loginButton");
- document.getElementById("logoutButton").textContent=t("logout");
- document.getElementById("postHeading").textContent=t("postHeading");
- document.getElementById("title").placeholder=t("jobTitle");
- document.getElementById("categoryPlaceholder").textContent=t("categoryPlaceholder");
- document.getElementById("labourOption").textContent=t("labour");
- document.getElementById("localOption").textContent=t("local");
- document.getElementById("salary").placeholder=t("salary");
- document.getElementById("location").placeholder=t("location");
- document.getElementById("contact").placeholder=t("contact");
- document.getElementById("description").placeholder=t("description");
- document.getElementById("submitButton").textContent=t("submit");
- document.getElementById("availableHeading").textContent=t("available");
- document.getElementById("adminHeading").textContent=t("admin");
+function applyLanguage(){
+
+ document.documentElement.lang = language === "Odia" ? "or" : "en";
+
+ document.title = language === "Odia"
+  ? "ବଣ୍ଡେଲ କନେକ୍ଟ - ଗ୍ରାମର ଚାକିରି"
+  : "Bandel Connect - Village Jobs";
+
+ document.getElementById("pageHeading").textContent = t("pageHeading");
+ document.getElementById("pageDescription").textContent = t("pageDescription");
+ document.getElementById("logoutButton").textContent = t("logout");
+ document.getElementById("postHeading").textContent = t("postHeading");
+ document.getElementById("title").placeholder = t("jobTitle");
+ document.getElementById("categoryPlaceholder").textContent = t("categoryPlaceholder");
+ document.getElementById("labourOption").textContent = t("labour");
+ document.getElementById("localOption").textContent = t("local");
+ document.getElementById("salary").placeholder = t("salary");
+ document.getElementById("location").placeholder = t("location");
+ document.getElementById("contact").placeholder = t("contact");
+ document.getElementById("description").placeholder = t("description");
+ document.getElementById("submitButton").textContent = t("submit");
+ document.getElementById("availableHeading").textContent = t("available");
+ document.getElementById("adminHeading").textContent = t("admin");
 
  if(currentProfile){
-  document.getElementById("welcome").textContent=t("welcome")+", "+currentProfile.full_name;
+  document.getElementById("welcome").textContent =
+   t("welcome") + ", " + currentProfile.full_name;
  }
 }
 
 applyLanguage();
 
-async function sendLogin(){
- const email=document.getElementById("email").value.trim();
- const msg=document.getElementById("loginMsg");
-
- if(!email){msg.textContent=t("emailRequired");return;}
-
- msg.textContent=t("sending");
-
- const {error}=await client.auth.signInWithOtp({
-  email,
-  options:{
-   shouldCreateUser:false,
-   emailRedirectTo:window.location.href
-  }
- });
-
- msg.textContent=error?error.message:t("linkSent");
-}
-
 async function logout(){
- await client.auth.signOut();
- location.reload();
+ await db.auth.signOut();
+ window.location.replace("login.html");
 }
 
 async function startPage(){
- const {data:{session}}=await client.auth.getSession();
 
- if(!session){
-  document.getElementById("loginBox").classList.remove("hidden");
-  return;
- }
+ try{
 
- currentUser=session.user;
+  const member = await window.bandelAuth.requireApprovedMember();
 
- const {data:profile,error}=await client
-  .from("profiles")
-  .select("*")
-  .eq("id",currentUser.id)
-  .single();
+  if(!member) return;
 
- if(error || !profile){
-  alert(t("profileMissing"));
-  return;
- }
+  currentUser = member.user;
+  currentProfile = member.profile;
 
- if(profile.village!=="Bandel" || profile.account_status!=="approved"){
-  alert(t("accessDenied"));
-  await client.auth.signOut();
-  return;
- }
+  document.getElementById("mainBox").classList.remove("hidden");
 
- currentProfile=profile;
+  applyLanguage();
 
- document.getElementById("loginBox").classList.add("hidden");
- document.getElementById("mainBox").classList.remove("hidden");
+  if(isAdmin()){
+   document.getElementById("adminBox").classList.remove("hidden");
+  }
 
- applyLanguage();
+  document.documentElement.style.visibility = "visible";
 
- document.getElementById("postBox").classList.remove("hidden");
+  await loadJobs();
 
- if(profile.role==="admin" || profile.role==="sub_admin"){
-  document.getElementById("adminBox").classList.remove("hidden");
- }
+  if(isAdmin()){
+   await loadPendingJobs();
+  }
 
- await loadJobs();
+ }catch(error){
 
- if(profile.role==="admin" || profile.role==="sub_admin"){
-  await loadPendingJobs();
+  console.error("Jobs access error:",error);
  }
 }
 
 async function loadJobs(){
- const box=document.getElementById("jobsList");
- box.textContent=t("loading");
 
- const {data,error}=await client
-  .from("village_jobs")
-  .select("*")
-  .eq("approval_status","approved")
-  .order("created_at",{ascending:false});
+ if(loadingJobs) return;
 
- if(error){box.textContent=error.message;return;}
- if(!data.length){box.textContent=t("noJobs");return;}
+ loadingJobs = true;
 
- box.innerHTML="";
+ const box = document.getElementById("jobsList");
+ box.textContent = t("loading");
 
- data.forEach(job=>{
-  const div=document.createElement("div");
-  div.className="job";
-  div.dataset.jobId=String(job.id);
+ try{
 
-  const heading=document.createElement("h3");
-  heading.textContent=job.title;
+  const {data,error} = await db
+   .from("village_jobs")
+   .select("*")
+   .eq("approval_status","approved")
+   .order("created_at",{ascending:false});
 
-  const details=document.createElement("p");
-  details.textContent=job.category+" | "+job.salary+" | "+job.location;
+  if(error) throw error;
 
-  const description=document.createElement("p");
-  description.textContent=job.description || "";
-
-  const contact=document.createElement("p");
-  contact.textContent=t("contactLabel")+": "+job.contact_number;
-
-  div.append(heading,details,description,contact);
-  box.appendChild(div);
-  if(requestedJobId && String(job.id)===requestedJobId){
-   div.classList.add("notification-target");
-   setTimeout(()=>div.scrollIntoView({behavior:"smooth",block:"center"}),250);
+  if(!data || !data.length){
+   box.textContent = t("noJobs");
+   return;
   }
- });
- if(requestedJobId && !Array.from(box.children).some(el=>el.dataset.jobId===requestedJobId)){
-  const note=document.createElement("p");
-  note.textContent="This job could not be found. It may have been removed or is no longer approved.";
-  box.prepend(note);
+
+  box.innerHTML = "";
+
+  data.forEach(job=>{
+
+   const div = document.createElement("div");
+   div.className = "job";
+   div.dataset.jobId = String(job.id);
+
+   const heading = document.createElement("h3");
+   heading.textContent = job.title;
+
+   const details = document.createElement("p");
+   details.textContent =
+    job.category + " | " + job.salary + " | " + job.location;
+
+   const description = document.createElement("p");
+   description.textContent = job.description || "";
+
+   const contact = document.createElement("p");
+   contact.textContent =
+    t("contactLabel") + ": " + job.contact_number;
+
+   div.append(heading,details,description,contact);
+   box.appendChild(div);
+
+   if(requestedJobId && String(job.id) === String(requestedJobId)){
+
+    div.classList.add("notification-target");
+
+    setTimeout(()=>{
+     div.scrollIntoView({
+      behavior:"smooth",
+      block:"center"
+     });
+    },250);
+   }
+  });
+
+  if(requestedJobId &&
+     !Array.from(box.children).some(
+      el=>el.dataset.jobId === String(requestedJobId)
+     )){
+
+   const note = document.createElement("p");
+   note.textContent = t("notFound");
+   box.prepend(note);
+  }
+
+ }catch(error){
+
+  box.textContent = "Unable to load jobs: " + error.message;
+
+ }finally{
+
+  loadingJobs = false;
  }
 }
 
 document.getElementById("jobForm").addEventListener("submit",async function(e){
+
  e.preventDefault();
 
- const button=this.querySelector("button[type=submit]");
- button.disabled=true;
- button.textContent=t("submitting");
+ if(!currentUser || !currentProfile ||
+    currentProfile.account_status !== "approved" ||
+    currentProfile.village !== "Bandel"){
+  alert("Approved Bandel membership required.");
+  return;
+ }
 
- const {error}=await client.from("village_jobs").insert({
-  title:document.getElementById("title").value.trim(),
-  category:document.getElementById("category").value,
-  salary:document.getElementById("salary").value.trim(),
-  location:document.getElementById("location").value.trim(),
-  contact_number:document.getElementById("contact").value.trim(),
-  description:document.getElementById("description").value.trim(),
-  posted_by:currentUser.id,
-  approval_status:"pending"
- });
+ const title = document.getElementById("title").value.trim();
+ const category = document.getElementById("category").value;
 
- button.disabled=false;
- button.textContent=t("submit");
+ if(!["Labour Jobs","Local Work"].includes(category)){
+  document.getElementById("postMsg").textContent = t("selectCategory");
+  return;
+ }
 
- document.getElementById("postMsg").textContent=
-  error?t("error")+": "+error.message:t("submitted");
+ const button = document.getElementById("submitButton");
 
- if(!error)this.reset();
+ button.disabled = true;
+ button.textContent = t("submitting");
+
+ try{
+
+  const {error} = await db.from("village_jobs").insert({
+
+   title:title,
+   category:category,
+   salary:document.getElementById("salary").value.trim(),
+   location:document.getElementById("location").value.trim(),
+   contact_number:document.getElementById("contact").value.trim(),
+   description:document.getElementById("description").value.trim(),
+   posted_by:currentUser.id,
+   approval_status:"pending"
+
+  });
+
+  if(error) throw error;
+
+  document.getElementById("postMsg").textContent = t("submitted");
+
+  this.reset();
+
+ }catch(error){
+
+  document.getElementById("postMsg").textContent =
+   t("error") + ": " + error.message;
+
+ }finally{
+
+  button.disabled = false;
+  button.textContent = t("submit");
+ }
 });
 
 async function loadPendingJobs(){
- const box=document.getElementById("pendingList");
- box.textContent=t("loadingPending");
 
- const {data,error}=await client
-  .from("village_jobs")
-  .select("*")
-  .order("created_at",{ascending:false});
+ if(loadingPending || !isAdmin()) return;
 
- if(error){box.textContent=error.message;return;}
- if(!data.length){box.textContent=t("noPosts");return;}
+ loadingPending = true;
 
- box.innerHTML="";
+ const box = document.getElementById("pendingList");
+ box.textContent = t("loading");
 
- data.forEach(job=>{
-  const div=document.createElement("div");
-  div.className="job";
+ try{
 
-  const title=document.createElement("h3");
-  title.textContent=job.title;
+  const {data,error} = await db
+   .from("village_jobs")
+   .select("*")
+   .order("created_at",{ascending:false});
 
-  const details=document.createElement("p");
-  details.textContent=job.category+" | "+job.salary+" | "+job.location;
+  if(error) throw error;
 
-  const contact=document.createElement("p");
-  contact.textContent=t("contactLabel")+": "+job.contact_number;
-
-  const status=document.createElement("p");
-  const statusText=job.approval_status==="approved"?t("approvedStatus"):
-   job.approval_status==="rejected"?t("rejectedStatus"):t("pendingStatus");
-  status.textContent=t("statusLabel")+": "+statusText;
-
-  div.append(title,details,contact,status);
-
-  if(job.approval_status!=="approved"){
-   const approve=document.createElement("button");
-   approve.textContent=t("approve");
-   approve.onclick=()=>updateJob(job.id,"approved");
-
-   const reject=document.createElement("button");
-   reject.textContent=t("reject");
-   reject.className="danger";
-   reject.onclick=()=>updateJob(job.id,"rejected");
-
-   div.append(approve,reject);
+  if(!data || !data.length){
+   box.textContent = t("noPosts");
+   return;
   }
 
-  box.appendChild(div);
- });
+  box.innerHTML = "";
+
+  data.forEach(job=>{
+
+   const div = document.createElement("div");
+   div.className = "job";
+
+   const title = document.createElement("h3");
+   title.textContent = job.title;
+
+   const details = document.createElement("p");
+   details.textContent =
+    job.category + " | " + job.salary + " | " + job.location;
+
+   const contact = document.createElement("p");
+   contact.textContent =
+    t("contactLabel") + ": " + job.contact_number;
+
+   const status = document.createElement("p");
+
+   const statusText =
+    job.approval_status === "approved" ? t("approved") :
+    job.approval_status === "rejected" ? t("rejected") :
+    t("pending");
+
+   status.textContent = t("statusLabel") + ": " + statusText;
+
+   div.append(title,details,contact,status);
+
+   if(job.approval_status !== "approved"){
+
+    const approve = document.createElement("button");
+    approve.textContent = t("approve");
+    approve.onclick = ()=>updateJob(job.id,"approved");
+
+    const reject = document.createElement("button");
+    reject.textContent = t("reject");
+    reject.className = "danger";
+    reject.onclick = ()=>updateJob(job.id,"rejected");
+
+    div.append(approve,reject);
+   }
+
+   box.appendChild(div);
+  });
+
+ }catch(error){
+
+  box.textContent = "Unable to load approval list: " + error.message;
+
+ }finally{
+
+  loadingPending = false;
+ }
 }
 
 async function updateJob(id,status){
- const {error}=await client
+
+ if(!isAdmin()) return;
+
+ const {error} = await db
   .from("village_jobs")
   .update({approval_status:status})
   .eq("id",id);
 
- if(error){alert(error.message);return;}
+ if(error){
+  alert(error.message);
+  return;
+ }
 
  alert(t("updated"));
+
  await loadJobs();
  await loadPendingJobs();
 }
 
-client.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"){
-  location.reload();
- }
-});
-
 startPage();
+
 </script>
 
 </body>

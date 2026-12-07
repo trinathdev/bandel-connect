@@ -30,6 +30,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .contact{display:block;text-align:center;background:#198754;color:white;text-decoration:none;padding:12px;border-radius:8px;margin-top:12px;font-weight:bold}
 .delete-button{background:#dc3545;color:white;margin-top:10px}
 .small{font-size:13px;color:#66806c}
+.post-info{font-size:13px;color:#66806c;line-height:1.7;border-top:1px solid #e4eee5;padding-top:8px;margin-top:12px}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #message{white-space:pre-wrap}
 .notification-target{border:3px solid #198754;background:#f0fff3}
@@ -153,6 +154,86 @@ async function logout(){
 document.getElementById("logoutButton")
   .addEventListener("click",logout);
 
+
+// Get seller names from profiles table
+async function getSellerNames(items){
+
+  const sellerIds=[
+    ...new Set(
+      items
+        .map(item=>item.seller_id)
+        .filter(Boolean)
+        .map(id=>String(id))
+    )
+  ];
+
+  const sellerNames={};
+
+  if(!sellerIds.length)return sellerNames;
+
+  const {data:profiles,error}=await db
+    .from("profiles")
+    .select("id,full_name")
+    .in("id",sellerIds);
+
+  if(error){
+    console.error("Seller name lookup error:",error);
+    return sellerNames;
+  }
+
+  (profiles||[]).forEach(profile=>{
+    sellerNames[String(profile.id)]=
+      profile.full_name||"Bandel Member";
+  });
+
+  return sellerNames;
+}
+
+
+// Format post date and time
+function formatPostDateTime(dateValue){
+
+  if(!dateValue)return "Date unavailable";
+
+  const date=new Date(dateValue);
+
+  if(Number.isNaN(date.getTime())){
+    return "Date unavailable";
+  }
+
+  return date.toLocaleString("en-IN",{
+    day:"2-digit",
+    month:"short",
+    year:"numeric",
+    hour:"2-digit",
+    minute:"2-digit",
+    hour12:true
+  });
+}
+
+
+// Add seller name and date/time to listing
+function addPostInfo(card,item,sellerNames){
+
+  const info=document.createElement("div");
+  info.className="post-info";
+
+  const seller=document.createElement("div");
+  seller.textContent=
+    "Posted by: "+
+    (sellerNames[String(item.seller_id)]||"Bandel Member");
+
+  const date=document.createElement("div");
+  date.textContent=
+    "Date & Time: "+formatPostDateTime(item.created_at);
+
+  info.appendChild(seller);
+  info.appendChild(date);
+
+  card.appendChild(info);
+}
+
+
 async function deleteItem(item,button){
 
   if(!canDelete(item)){
@@ -198,6 +279,7 @@ async function deleteItem(item,button){
   }
 }
 
+
 async function loadItems(){
 
   if(!currentUser||!approvedMember){
@@ -230,6 +312,11 @@ async function loadItems(){
       box.textContent="No items available yet.";
       return;
     }
+
+    // Fetch all seller names together
+    const sellerNames=await getSellerNames(items);
+
+    if(token!==itemsLoadToken)return;
 
     const fragment=document.createDocumentFragment();
 
@@ -283,10 +370,8 @@ async function loadItems(){
       contact.textContent="Contact Seller";
       card.appendChild(contact);
 
-      const date=document.createElement("p");
-      date.className="small";
-      date.textContent="Posted: "+new Date(item.created_at).toLocaleDateString("en-IN");
-      card.appendChild(date);
+      // Seller name and posting date/time
+      addPostInfo(card,item,sellerNames);
 
       if(canDelete(item)){
 
@@ -337,6 +422,7 @@ async function loadItems(){
     }
   }
 }
+
 
 uploadForm.addEventListener("submit",async function(event){
 
@@ -448,11 +534,13 @@ uploadForm.addEventListener("submit",async function(event){
   }
 });
 
+
 document.getElementById("filterCategory")
   .addEventListener("change",loadItems);
 
 document.getElementById("filterCondition")
   .addEventListener("change",loadItems);
+
 
 async function start(){
 

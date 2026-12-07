@@ -6,8 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google" content="notranslate">
 <title>Bandel Connect - Buy & Sell</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth.js"></script>
+
 <style>
 *{box-sizing:border-box}
 html{visibility:hidden}
@@ -33,6 +35,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .notification-target{border:3px solid #198754;background:#f0fff3}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -50,19 +53,18 @@ button:disabled{opacity:.6;cursor:not-allowed}
 
 <div class="card">
 <h3>Sell Your Item</h3>
+
 <form id="uploadForm">
-<input id="itemName" type="text" placeholder="Item name" maxlength="100" required>
+
+<input id="itemName" type="text"
+placeholder="Item name" maxlength="100" required>
 
 <select id="category" required>
 <option value="">Select Category</option>
 <option value="Mobile & Electronics">Mobile & Electronics</option>
-<option value="Furniture">Furniture</option>
-<option value="Vehicles">Vehicles</option>
-<option value="Property">Property</option>
-<option value="Clothes">Clothes</option>
-<option value="Home Appliances">Home Appliances</option>
-<option value="Books">Books</option>
-<option value="Other">Other</option>
+<option value="Cycle, Bike & Scooter">Cycle, Bike & Scooter</option>
+<option value="Farming Items">Farming Items</option>
+<option value="Tools & Equipment">Tools & Equipment</option>
 </select>
 
 <select id="itemCondition" required>
@@ -71,15 +73,22 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <option value="Second-hand">Second-hand</option>
 </select>
 
-<input id="price" type="number" placeholder="Price in ₹" min="1" step="1" required>
-<textarea id="description" placeholder="Write item details" maxlength="2000"></textarea>
-<input id="contactNumber" type="tel" placeholder="Seller contact number" maxlength="20" required>
+<input id="price" type="number"
+placeholder="Price in ₹" min="1" step="1" required>
+
+<textarea id="description"
+placeholder="Write item details" maxlength="2000"></textarea>
+
+<input id="contactNumber" type="tel"
+placeholder="Seller contact number" maxlength="20" required>
 
 <label class="small">Item photo (optional)</label>
 <input id="itemPhoto" type="file" accept="image/*">
 
 <button type="submit" id="uploadButton">Post Item</button>
+
 </form>
+
 <p class="small">Only approved Bandel members can post listings.</p>
 <p id="message"></p>
 </div>
@@ -89,7 +98,12 @@ button:disabled{opacity:.6;cursor:not-allowed}
 <div class="filters">
 <select id="filterCategory">
 <option value="">All Categories</option>
+<option value="Mobile & Electronics">Mobile & Electronics</option>
+<option value="Cycle, Bike & Scooter">Cycle, Bike & Scooter</option>
+<option value="Farming Items">Farming Items</option>
+<option value="Tools & Equipment">Tools & Equipment</option>
 </select>
+
 <select id="filterCondition">
 <option value="">All Conditions</option>
 <option value="New">New</option>
@@ -98,6 +112,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 </div>
 
 <div id="listings">Loading...</div>
+
 </div>
 
 <script>
@@ -112,6 +127,7 @@ let itemsLoadToken=0;
 let postingItem=false;
 
 const requestedItemId=new URLSearchParams(location.search).get("id");
+
 const box=document.getElementById("listings");
 const message=document.getElementById("message");
 const uploadForm=document.getElementById("uploadForm");
@@ -134,50 +150,63 @@ async function logout(){
   window.location.replace("login.html");
 }
 
-document.getElementById("logoutButton").addEventListener("click",logout);
+document.getElementById("logoutButton")
+  .addEventListener("click",logout);
 
 async function deleteItem(item,button){
+
   if(!canDelete(item)){
     alert("You are not allowed to delete this listing.");
     return;
   }
 
-  if(!confirm("Are you sure you want to delete this listing?"))return;
+  if(!confirm("Are you sure you want to delete this listing?")){
+    return;
+  }
 
   button.disabled=true;
   button.textContent="Deleting...";
 
   try{
+
     const {error}=await db.from("marketplace_items")
-      .delete().eq("id",item.id);
+      .delete()
+      .eq("id",item.id);
 
     if(error)throw error;
 
     if(item.image_path){
+
       const {error:photoError}=await db.storage
         .from("marketplace-photos")
         .remove([item.image_path]);
 
-      if(photoError)console.error("Photo deletion error:",photoError);
+      if(photoError){
+        console.error("Photo deletion error:",photoError);
+      }
     }
 
     showMessage("Listing deleted successfully.");
     await loadItems();
 
   }catch(error){
+
     alert("Delete failed: "+error.message);
+
     button.disabled=false;
     button.textContent="Delete Listing";
   }
 }
 
 async function loadItems(){
+
   if(!currentUser||!approvedMember){
     box.textContent="Only approved members can view listings.";
     return;
   }
 
   const token=++itemsLoadToken;
+
   box.textContent="Loading items...";
 
   let query=db.from("marketplace_items")
@@ -191,7 +220,9 @@ async function loadItems(){
   if(condition)query=query.eq("item_condition",condition);
 
   try{
+
     const {data:items,error}=await query;
+
     if(error)throw error;
     if(token!==itemsLoadToken)return;
 
@@ -201,10 +232,8 @@ async function loadItems(){
     }
 
     const fragment=document.createDocumentFragment();
-    const categories=new Set();
 
     for(const item of items){
-      if(item.category)categories.add(item.category);
 
       const card=document.createElement("div");
       card.className="item";
@@ -215,6 +244,7 @@ async function loadItems(){
       card.appendChild(heading);
 
       if(item.image_path){
+
         const {data:imageData,error:imageError}=await db.storage
           .from("marketplace-photos")
           .createSignedUrl(item.image_path,3600);
@@ -222,9 +252,11 @@ async function loadItems(){
         if(token!==itemsLoadToken)return;
 
         if(!imageError&&imageData){
+
           const img=document.createElement("img");
           img.src=imageData.signedUrl;
           img.alt=item.item_name||"Item photo";
+
           card.appendChild(img);
         }
       }
@@ -239,6 +271,7 @@ async function loadItems(){
       card.appendChild(details);
 
       if(item.description){
+
         const desc=document.createElement("p");
         desc.textContent=item.description;
         card.appendChild(desc);
@@ -256,10 +289,12 @@ async function loadItems(){
       card.appendChild(date);
 
       if(canDelete(item)){
+
         const del=document.createElement("button");
         del.className="delete-button";
         del.textContent="Delete Listing";
         del.addEventListener("click",()=>deleteItem(item,del));
+
         card.appendChild(del);
       }
 
@@ -271,34 +306,24 @@ async function loadItems(){
     }
 
     if(token!==itemsLoadToken)return;
+
     box.replaceChildren(fragment);
 
-    const filter=document.getElementById("filterCategory");
-    const selectedCategory=filter.value;
-    filter.replaceChildren();
-
-    const allOption=document.createElement("option");
-    allOption.value="";
-    allOption.textContent="All Categories";
-    filter.appendChild(allOption);
-
-    Array.from(categories).sort().forEach(name=>{
-      const option=document.createElement("option");
-      option.value=name;
-      option.textContent=name;
-      filter.appendChild(option);
-    });
-
-    filter.value=selectedCategory;
-
     if(requestedItemId){
+
       const target=box.querySelector(".notification-target");
 
       if(target){
-        setTimeout(()=>target.scrollIntoView({
-          behavior:"smooth",block:"center"
-        }),250);
+
+        setTimeout(()=>{
+          target.scrollIntoView({
+            behavior:"smooth",
+            block:"center"
+          });
+        },250);
+
       }else{
+
         const note=document.createElement("p");
         note.textContent="This listing could not be found. It may have been removed or is not available.";
         box.prepend(note);
@@ -306,6 +331,7 @@ async function loadItems(){
     }
 
   }catch(error){
+
     if(token===itemsLoadToken){
       box.textContent="Error: "+error.message;
     }
@@ -313,7 +339,9 @@ async function loadItems(){
 }
 
 uploadForm.addEventListener("submit",async function(event){
+
   event.preventDefault();
+
   if(postingItem)return;
 
   if(!currentUser||!approvedMember){
@@ -329,7 +357,16 @@ uploadForm.addEventListener("submit",async function(event){
   const contactNumber=document.getElementById("contactNumber").value.trim();
   const photo=document.getElementById("itemPhoto").files[0];
 
-  if(!itemName||!category||!condition||!Number.isFinite(price)||price<=0||!contactNumber){
+  const allowedCategories=[
+    "Mobile & Electronics",
+    "Cycle, Bike & Scooter",
+    "Farming Items",
+    "Tools & Equipment"
+  ];
+
+  if(!itemName||!allowedCategories.includes(category)||
+     !condition||!Number.isFinite(price)||price<=0||!contactNumber){
+
     showMessage("Please fill all required fields correctly.");
     return;
   }
@@ -342,15 +379,18 @@ uploadForm.addEventListener("submit",async function(event){
   postingItem=true;
   uploadButton.disabled=true;
   uploadButton.textContent="Posting...";
+
   showMessage("Please wait. Posting your item...");
 
   let uploadedPath=null;
   let databaseInserted=false;
 
   try{
+
     let imagePath=null;
 
     if(photo){
+
       const extension=photo.name.split(".").pop()
         .replace(/[^a-zA-Z0-9]/g,"")||"jpg";
 
@@ -385,29 +425,41 @@ uploadForm.addEventListener("submit",async function(event){
     if(insertError)throw insertError;
 
     databaseInserted=true;
+
     uploadForm.reset();
+
     showMessage("Your item was posted successfully!");
+
     await loadItems();
 
   }catch(error){
+
     if(uploadedPath&&!databaseInserted){
       await db.storage.from("marketplace-photos").remove([uploadedPath]);
     }
+
     showMessage("Posting failed: "+error.message);
 
   }finally{
+
     postingItem=false;
     uploadButton.disabled=false;
     uploadButton.textContent="Post Item";
   }
 });
 
-document.getElementById("filterCategory").addEventListener("change",loadItems);
-document.getElementById("filterCondition").addEventListener("change",loadItems);
+document.getElementById("filterCategory")
+  .addEventListener("change",loadItems);
+
+document.getElementById("filterCondition")
+  .addEventListener("change",loadItems);
 
 async function start(){
+
   try{
+
     const member=await window.bandelAuth.requireApprovedMember();
+
     if(!member)return;
 
     currentUser=member.user;
@@ -423,15 +475,19 @@ async function start(){
       "Welcome, "+(currentProfile.full_name||"Member");
 
     document.documentElement.style.visibility="visible";
+
     await loadItems();
 
   }catch(error){
+
     console.error("Buy & Sell access error:",error);
+
     box.textContent="Unable to verify your account. Please login again.";
   }
 }
 
 start();
+
 </script>
 </body>
 </html>

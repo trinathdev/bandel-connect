@@ -483,9 +483,11 @@ async function loadPendingJobs(){
 
  try{
 
+  // Sirf pending jobs Admin Approval list mein dikhenge.
   const {data,error} = await db
    .from("village_jobs")
    .select("*")
+   .eq("approval_status","pending")
    .order("created_at",{ascending:false});
 
   if(error)throw error;
@@ -516,31 +518,22 @@ async function loadPendingJobs(){
     t("contactLabel") + ": " + job.contact_number;
 
    const status = document.createElement("p");
-
-   const statusText =
-    job.approval_status === "approved" ? t("approved") :
-    job.approval_status === "rejected" ? t("rejected") :
-    t("pending");
-
-   status.textContent = t("statusLabel") + ": " + statusText;
+   status.textContent = t("statusLabel") + ": " + t("pending");
 
    div.append(title,details,contact,status);
 
    addPostInfo(div,job,authorNames);
 
-   if(job.approval_status !== "approved"){
+   const approve = document.createElement("button");
+   approve.textContent = t("approve");
+   approve.onclick = ()=>updateJob(job.id,"approved");
 
-    const approve = document.createElement("button");
-    approve.textContent = t("approve");
-    approve.onclick = ()=>updateJob(job.id,"approved");
+   const reject = document.createElement("button");
+   reject.textContent = t("reject");
+   reject.className = "danger";
+   reject.onclick = ()=>updateJob(job.id,"rejected");
 
-    const reject = document.createElement("button");
-    reject.textContent = t("reject");
-    reject.className = "danger";
-    reject.onclick = ()=>updateJob(job.id,"rejected");
-
-    div.append(approve,reject);
-   }
+   div.append(approve,reject);
 
    box.appendChild(div);
   });

@@ -5,7 +5,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google" content="notranslate">
+
 <title>Bandel Connect</title>
+
+<!-- PWA APP SETTINGS -->
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#14532d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bandel Connect">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="./icon-192.png">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -101,6 +111,20 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 
 <script>
 "use strict";
+
+/* Register the existing notification service worker.
+   This also enables the PWA service worker for visitors. */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js")
+      .then(function (registration) {
+        console.log("Bandel Connect service worker ready:", registration.scope);
+      })
+      .catch(function (error) {
+        console.error("Service worker registration failed:", error);
+      });
+  });
+}
 
 const translations = {
  English:{

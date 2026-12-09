@@ -7,6 +7,20 @@ self.addEventListener("activate", event => {
   event.waitUntil(self.clients.claim());
 });
 
+/* PWA fetch handler */
+self.addEventListener("fetch", event => {
+  const request = event.request;
+
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+
+  if (url.origin !== self.location.origin) return;
+
+  event.respondWith(fetch(request));
+});
+
+/* PUSH NOTIFICATIONS */
 self.addEventListener("push", event => {
   let data = {};
 
@@ -38,6 +52,7 @@ self.addEventListener("push", event => {
   );
 });
 
+/* NOTIFICATION CLICK */
 self.addEventListener("notificationclick", event => {
   event.notification.close();
 
@@ -53,7 +68,6 @@ self.addEventListener("notificationclick", event => {
       targetUrl = scopeUrl;
     }
 
-    // Only allow URLs inside the Bandel Connect website.
     if (
       targetUrl.origin !== scopeUrl.origin ||
       !targetUrl.pathname.startsWith(scopeUrl.pathname)

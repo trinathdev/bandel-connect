@@ -40,36 +40,6 @@ header p{margin:10px 0}
 .actions{display:flex;justify-content:center;gap:12px;padding:10px 15px 15px;flex-wrap:wrap}
 .actions a{background:#198754;color:white;text-decoration:none;padding:14px 28px;border-radius:8px;font-weight:bold}
 
-.install-area{text-align:center;padding:12px}
-#installApp{
-background:#14532d;
-color:white;
-border:0;
-border-radius:10px;
-padding:15px 24px;
-font-size:16px;
-font-weight:bold;
-cursor:pointer;
-width:90%;
-max-width:350px;
-}
-#installHelp{
-display:none;
-max-width:500px;
-margin:12px auto;
-padding:14px;
-background:#f0fdf4;
-border:1px solid #b7dfc5;
-border-radius:10px;
-line-height:1.7;
-font-size:14px;
-}
-#installStatus{
-font-size:13px;
-margin-top:9px;
-color:#55745e;
-}
-
 .notification-area{text-align:center;padding:8px 12px 22px}
 #enableNotifications{background:#14532d;color:white;border:0;border-radius:8px;padding:13px 20px;font-size:15px;font-weight:bold}
 #enableNotifications:disabled{opacity:.6}
@@ -112,13 +82,6 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 <div class="actions">
 <a href="register.html" id="register">Register</a>
 <a href="login.html" id="login">Login</a>
-</div>
-
-<!-- INSTALL APP BUTTON -->
-<div class="install-area" id="installArea" hidden>
-<button id="installApp">📲 Install Bandel Connect App</button>
-<div id="installStatus"></div>
-<div id="installHelp"></div>
 </div>
 
 <div class="notification-area" id="notificationArea" hidden>
@@ -174,80 +137,6 @@ if("serviceWorker" in navigator){
  });
 }
 
-/* PWA INSTALL SUPPORT */
-let deferredInstallPrompt=null;
-
-const installArea=document.getElementById("installArea");
-const installButton=document.getElementById("installApp");
-const installStatus=document.getElementById("installStatus");
-const installHelp=document.getElementById("installHelp");
-
-function isAppInstalled(){
- return window.matchMedia("(display-mode: standalone)").matches ||
-        window.navigator.standalone===true;
-}
-
-function hideInstallButton(){
- installArea.hidden=true;
-}
-
-function showInstallButton(){
- if(!isAppInstalled()){
-  installArea.hidden=false;
- }
-}
-
-window.addEventListener("beforeinstallprompt",function(event){
- event.preventDefault();
- deferredInstallPrompt=event;
- showInstallButton();
- installStatus.textContent="";
-});
-
-window.addEventListener("appinstalled",function(){
- deferredInstallPrompt=null;
- hideInstallButton();
- installStatus.textContent="Bandel Connect installed successfully!";
-});
-
-installButton.addEventListener("click",async function(){
-
- if(isAppInstalled()){
-  hideInstallButton();
-  return;
- }
-
- if(deferredInstallPrompt){
-
-  deferredInstallPrompt.prompt();
-
-  const result=await deferredInstallPrompt.userChoice;
-
-  if(result.outcome==="accepted"){
-   installStatus.textContent="Installation accepted. Please wait...";
-  }else{
-   installStatus.textContent="Installation cancelled. You can try again.";
-  }
-
-  deferredInstallPrompt=null;
-  return;
- }
-
- installHelp.style.display="block";
-
- installHelp.innerHTML=
-  "<strong>Install Bandel Connect</strong><br><br>"+
-  "Chrome is not currently showing its automatic install prompt.<br><br>"+
-  "1. Open this website in Chrome.<br>"+
-  "2. Open the Chrome menu (⋮).<br>"+
-  "3. If available, select 'Install app' or 'Add to Home screen'.<br>"+
-  "4. Confirm the installation.<br><br>"+
-  "If neither option is available, Chrome has not made this website installable on this device yet.";
-
- installStatus.textContent="Manual installation instructions opened.";
-
-});
-
 /* TRANSLATIONS */
 const translations={
  English:{
@@ -268,8 +157,6 @@ const translations={
   languageLabel:"Language",
   copyright:"© 2026 Bandel Connect",
   footerText:"Made with ❤️ for Bandel",
-  install:"📲 Install Bandel Connect App",
-  installReady:"Install Bandel Connect on your device.",
   loading:"News loading...",
   loginNews:"Please login to view village news.",
   denied:"News is only available to approved Bandel members.",
@@ -294,8 +181,6 @@ const translations={
   languageLabel:"Language",
   copyright:"© 2026 ବଣ୍ଡେଲ କନେକ୍ଟ",
   footerText:"ବଣ୍ଡେଲ ପାଇଁ ❤️ ସହିତ ତିଆରି",
-  install:"📲 ବଣ୍ଡେଲ କନେକ୍ଟ ଆପ୍ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ",
-  installReady:"ଆପଣଙ୍କ ଡିଭାଇସରେ ବଣ୍ଡେଲ କନେକ୍ଟ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ।",
   loading:"ଖବର ଲୋଡ୍ ହେଉଛି...",
   loginNews:"ଗାଁର ଖବର ଦେଖିବା ପାଇଁ ଲଗଇନ୍ କରନ୍ତୁ।",
   denied:"ଏହି ଖବର କେବଳ ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟଙ୍କ ପାଇଁ।",
@@ -587,11 +472,6 @@ document.getElementById("enableNotifications").addEventListener("click",async()=
 
   document.documentElement.style.visibility="visible";
 
-  /* Show install option only to approved members */
-  if(!isAppInstalled()){
-   showInstallButton();
-  }
-
   loadNews();
   setupNotifications();
 
@@ -605,4 +485,4 @@ document.getElementById("enableNotifications").addEventListener("click",async()=
 })();
 </script>
 </body>
-</html> 
+</html>

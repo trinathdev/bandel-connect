@@ -8,7 +8,7 @@
 
 <title>Bandel Connect</title>
 
-<!-- PWA APP SETTINGS -->
+<!-- PWA SETTINGS -->
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#14532d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -29,17 +29,52 @@ html{visibility:hidden}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:white;color:#174d32}
 html[lang="or"] body,html[lang="or"] button,html[lang="or"] select,html[lang="or"] a,html[lang="or"] h1,html[lang="or"] h2,html[lang="or"] h3,html[lang="or"] p,html[lang="or"] label{font-family:"Noto Sans Oriya",sans-serif}
+
 header{background:#14532d;color:white;padding:22px 12px;text-align:center}
 header h1{margin:0;font-size:27px}
 header p{margin:10px 0}
+
 .welcome{text-align:center;padding:25px 12px}
 .welcome h2{font-size:27px;margin-bottom:10px}
+
 .actions{display:flex;justify-content:center;gap:12px;padding:10px 15px 15px;flex-wrap:wrap}
 .actions a{background:#198754;color:white;text-decoration:none;padding:14px 28px;border-radius:8px;font-weight:bold}
+
+.install-area{text-align:center;padding:12px}
+#installApp{
+background:#14532d;
+color:white;
+border:0;
+border-radius:10px;
+padding:15px 24px;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+width:90%;
+max-width:350px;
+}
+#installHelp{
+display:none;
+max-width:500px;
+margin:12px auto;
+padding:14px;
+background:#f0fdf4;
+border:1px solid #b7dfc5;
+border-radius:10px;
+line-height:1.7;
+font-size:14px;
+}
+#installStatus{
+font-size:13px;
+margin-top:9px;
+color:#55745e;
+}
+
 .notification-area{text-align:center;padding:8px 12px 22px}
 #enableNotifications{background:#14532d;color:white;border:0;border-radius:8px;padding:13px 20px;font-size:15px;font-weight:bold}
 #enableNotifications:disabled{opacity:.6}
 #notificationStatus{font-size:13px;margin-top:9px;color:#55745e;overflow-wrap:anywhere}
+
 .section-title{text-align:center;color:#14532d;margin:20px 10px}
 .news-section{padding:5px 12px 20px;max-width:850px;margin:auto}
 .news-card{border:1px solid #b7dfc5;border-radius:12px;padding:16px;margin-bottom:13px}
@@ -47,17 +82,23 @@ header p{margin:10px 0}
 .news-card p{line-height:1.7;white-space:pre-wrap}
 .news-card img{width:100%;max-height:300px;object-fit:cover;border-radius:8px}
 .news-status{text-align:center;padding:16px;color:#55745e}
+
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;padding:12px}
 .item{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:115px;border:1px solid #b7dfc5;border-radius:12px;padding:20px 8px;text-align:center;color:#14532d;background:white;font-size:17px;font-weight:bold;text-decoration:none}
 .emoji{display:block;font-size:32px;margin-bottom:10px}
 .language-item{gap:10px}
 #bandelLanguage{width:90%;max-width:180px;padding:11px;border:1px solid #a7d9b5;border-radius:8px;background:white;color:#14532d;font-size:15px}
+
 footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
-@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr);max-width:900px;margin:auto}}
+
+@media(min-width:650px){
+.grid{grid-template-columns:repeat(3,1fr);max-width:900px;margin:auto}
+}
 </style>
 </head>
 
 <body>
+
 <header>
 <h1>🌿 BANDEL CONNECT</h1>
 <p id="tagline">Apna gaon, apne log, apni community.</p>
@@ -73,12 +114,20 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 <a href="login.html" id="login">Login</a>
 </div>
 
+<!-- INSTALL APP BUTTON -->
+<div class="install-area" id="installArea" hidden>
+<button id="installApp">📲 Install Bandel Connect App</button>
+<div id="installStatus"></div>
+<div id="installHelp"></div>
+</div>
+
 <div class="notification-area" id="notificationArea" hidden>
 <button id="enableNotifications">🔔 Enable Notifications</button>
 <div id="notificationStatus"></div>
 </div>
 
 <h2 class="section-title" id="latestNews">📰 Latest Village News</h2>
+
 <section class="news-section">
 <div id="newsList" class="news-status">News loading...</div>
 </section>
@@ -112,34 +161,115 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 <script>
 "use strict";
 
-/* Register the existing notification service worker.
-   This also enables the PWA service worker for visitors. */
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./sw.js")
-      .then(function (registration) {
-        console.log("Bandel Connect service worker ready:", registration.scope);
-      })
-      .catch(function (error) {
-        console.error("Service worker registration failed:", error);
-      });
-  });
+/* SERVICE WORKER - KEEP PUSH NOTIFICATIONS */
+if("serviceWorker" in navigator){
+ window.addEventListener("load",function(){
+  navigator.serviceWorker.register("./sw.js")
+   .then(function(registration){
+    console.log("Service worker ready:",registration.scope);
+   })
+   .catch(function(error){
+    console.error("Service worker error:",error);
+   });
+ });
 }
 
-const translations = {
+/* PWA INSTALL SUPPORT */
+let deferredInstallPrompt=null;
+
+const installArea=document.getElementById("installArea");
+const installButton=document.getElementById("installApp");
+const installStatus=document.getElementById("installStatus");
+const installHelp=document.getElementById("installHelp");
+
+function isAppInstalled(){
+ return window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone===true;
+}
+
+function hideInstallButton(){
+ installArea.hidden=true;
+}
+
+function showInstallButton(){
+ if(!isAppInstalled()){
+  installArea.hidden=false;
+ }
+}
+
+window.addEventListener("beforeinstallprompt",function(event){
+ event.preventDefault();
+ deferredInstallPrompt=event;
+ showInstallButton();
+ installStatus.textContent="";
+});
+
+window.addEventListener("appinstalled",function(){
+ deferredInstallPrompt=null;
+ hideInstallButton();
+ installStatus.textContent="Bandel Connect installed successfully!";
+});
+
+installButton.addEventListener("click",async function(){
+
+ if(isAppInstalled()){
+  hideInstallButton();
+  return;
+ }
+
+ if(deferredInstallPrompt){
+
+  deferredInstallPrompt.prompt();
+
+  const result=await deferredInstallPrompt.userChoice;
+
+  if(result.outcome==="accepted"){
+   installStatus.textContent="Installation accepted. Please wait...";
+  }else{
+   installStatus.textContent="Installation cancelled. You can try again.";
+  }
+
+  deferredInstallPrompt=null;
+  return;
+ }
+
+ installHelp.style.display="block";
+
+ installHelp.innerHTML=
+  "<strong>Install Bandel Connect</strong><br><br>"+
+  "Chrome is not currently showing its automatic install prompt.<br><br>"+
+  "1. Open this website in Chrome.<br>"+
+  "2. Open the Chrome menu (⋮).<br>"+
+  "3. If available, select 'Install app' or 'Add to Home screen'.<br>"+
+  "4. Confirm the installation.<br><br>"+
+  "If neither option is available, Chrome has not made this website installable on this device yet.";
+
+ installStatus.textContent="Manual installation instructions opened.";
+
+});
+
+/* TRANSLATIONS */
+const translations={
  English:{
   tagline:"Apna gaon, apne log, apni community.",
   welcome:"Welcome to Bandel",
   intro:"Connect with your village and your people.",
-  register:"Register",login:"Login",
+  register:"Register",
+  login:"Login",
   latestNews:"📰 Latest Village News",
   explore:"🌿 Explore Bandel",
-  news:"News",photos:"Photos",videos:"Videos",
-  events:"Events",jobs:"Village Jobs",
-  buySell:"Buy & Sell",profile:"My Profile",
+  news:"News",
+  photos:"Photos",
+  videos:"Videos",
+  events:"Events",
+  jobs:"Village Jobs",
+  buySell:"Buy & Sell",
+  profile:"My Profile",
   languageLabel:"Language",
   copyright:"© 2026 Bandel Connect",
   footerText:"Made with ❤️ for Bandel",
+  install:"📲 Install Bandel Connect App",
+  installReady:"Install Bandel Connect on your device.",
   loading:"News loading...",
   loginNews:"Please login to view village news.",
   denied:"News is only available to approved Bandel members.",
@@ -150,16 +280,22 @@ const translations = {
   tagline:"ଆମ ଗାଁ, ଆମ ଲୋକ, ଆମ ସମ୍ପ୍ରଦାୟ।",
   welcome:"ବଣ୍ଡେଲକୁ ସ୍ୱାଗତ",
   intro:"ଆପଣଙ୍କ ଗାଁ ଓ ଗାଁର ଲୋକଙ୍କ ସହ ଯୋଡ଼ି ହୁଅନ୍ତୁ।",
-  register:"ପଞ୍ଜୀକରଣ",login:"ଲଗଇନ୍",
+  register:"ପଞ୍ଜୀକରଣ",
+  login:"ଲଗଇନ୍",
   latestNews:"📰 ଗାଁର ସର୍ବଶେଷ ଖବର",
   explore:"🌿 ବଣ୍ଡେଲକୁ ଜାଣନ୍ତୁ",
-  news:"ଖବର",photos:"ଫଟୋ",videos:"ଭିଡିଓ",
-  events:"କାର୍ଯ୍ୟକ୍ରମ",jobs:"ଗାଁର କାମ",
+  news:"ଖବର",
+  photos:"ଫଟୋ",
+  videos:"ଭିଡିଓ",
+  events:"କାର୍ଯ୍ୟକ୍ରମ",
+  jobs:"ଗାଁର କାମ",
   buySell:"କିଣା ଓ ବିକ୍ରି",
   profile:"ମୋ ପ୍ରୋଫାଇଲ୍",
   languageLabel:"Language",
   copyright:"© 2026 ବଣ୍ଡେଲ କନେକ୍ଟ",
   footerText:"ବଣ୍ଡେଲ ପାଇଁ ❤️ ସହିତ ତିଆରି",
+  install:"📲 ବଣ୍ଡେଲ କନେକ୍ଟ ଆପ୍ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ",
+  installReady:"ଆପଣଙ୍କ ଡିଭାଇସରେ ବଣ୍ଡେଲ କନେକ୍ଟ ଇନଷ୍ଟଲ୍ କରନ୍ତୁ।",
   loading:"ଖବର ଲୋଡ୍ ହେଉଛି...",
   loginNews:"ଗାଁର ଖବର ଦେଖିବା ପାଇଁ ଲଗଇନ୍ କରନ୍ତୁ।",
   denied:"ଏହି ଖବର କେବଳ ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟଙ୍କ ପାଇଁ।",
@@ -208,7 +344,11 @@ const db=window.bandelAuth.db;
 
 function safeText(value){
  return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
  })[c]);
 }
 
@@ -334,9 +474,7 @@ async function saveSubscriptionWithoutUpsert(user,subscription){
 
  if(insertError){
   if(insertError.code==="23505"){
-   throw new Error(
-    "This device subscription is already registered. Please contact the administrator."
-   );
+   throw new Error("This device subscription is already registered.");
   }
   throw insertError;
  }
@@ -429,7 +567,7 @@ document.getElementById("enableNotifications").addEventListener("click",async()=
  }
 });
 
-// Register first, then Login, then approved Homepage.
+/* HOMEPAGE AUTHENTICATION */
 (async function(){
 
  try{
@@ -438,19 +576,21 @@ document.getElementById("enableNotifications").addEventListener("click",async()=
 
   if(error)throw error;
 
-  // No login session: send visitor to Register page.
   if(!data.session){
    window.location.replace("register.html");
    return;
   }
 
-  // Verify the logged-in member's approval and role.
   const member=await window.bandelAuth.requireApprovedMember();
 
   if(!member)return;
 
-  // Only approved members can see the homepage.
   document.documentElement.style.visibility="visible";
+
+  /* Show install option only to approved members */
+  if(!isAppInstalled()){
+   showInstallButton();
+  }
 
   loadNews();
   setupNotifications();
@@ -458,7 +598,6 @@ document.getElementById("enableNotifications").addEventListener("click",async()=
  }catch(error){
 
   console.error("Homepage access error:",error);
-
   window.location.replace("login.html");
 
  }

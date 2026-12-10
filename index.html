@@ -27,42 +27,176 @@
 <style>
 html{visibility:hidden}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:white;color:#174d32}
-html[lang="or"] body,html[lang="or"] button,html[lang="or"] select,html[lang="or"] a,html[lang="or"] h1,html[lang="or"] h2,html[lang="or"] h3,html[lang="or"] p,html[lang="or"] label{font-family:"Noto Sans Oriya",sans-serif}
 
-header{background:#14532d;color:white;padding:22px 12px;text-align:center}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:white;
+ color:#174d32
+}
+
+html[lang="or"] body,
+html[lang="or"] button,
+html[lang="or"] select,
+html[lang="or"] a,
+html[lang="or"] h1,
+html[lang="or"] h2,
+html[lang="or"] h3,
+html[lang="or"] p,
+html[lang="or"] label{
+ font-family:"Noto Sans Oriya",sans-serif
+}
+
+header{
+ background:#14532d;
+ color:white;
+ padding:22px 12px;
+ text-align:center
+}
+
 header h1{margin:0;font-size:27px}
 header p{margin:10px 0}
 
 .welcome{text-align:center;padding:25px 12px}
 .welcome h2{font-size:27px;margin-bottom:10px}
 
-.actions{display:flex;justify-content:center;gap:12px;padding:10px 15px 15px;flex-wrap:wrap}
-.actions a{background:#198754;color:white;text-decoration:none;padding:14px 28px;border-radius:8px;font-weight:bold}
+.actions{
+ display:flex;
+ justify-content:center;
+ gap:12px;
+ padding:10px 15px 15px;
+ flex-wrap:wrap
+}
 
-.notification-area{text-align:center;padding:8px 12px 22px}
-#enableNotifications{background:#14532d;color:white;border:0;border-radius:8px;padding:13px 20px;font-size:15px;font-weight:bold}
+.actions a{
+ background:#198754;
+ color:white;
+ text-decoration:none;
+ padding:14px 28px;
+ border-radius:8px;
+ font-weight:bold
+}
+
+.install-area,
+.notification-area{
+ text-align:center;
+ padding:10px 12px 20px
+}
+
+#installButton,
+#enableNotifications{
+ background:#14532d;
+ color:white;
+ border:0;
+ border-radius:8px;
+ padding:13px 20px;
+ font-size:15px;
+ font-weight:bold;
+ cursor:pointer
+}
+
+#installButton:disabled,
 #enableNotifications:disabled{opacity:.6}
-#notificationStatus{font-size:13px;margin-top:9px;color:#55745e;overflow-wrap:anywhere}
 
-.section-title{text-align:center;color:#14532d;margin:20px 10px}
-.news-section{padding:5px 12px 20px;max-width:850px;margin:auto}
-.news-card{border:1px solid #b7dfc5;border-radius:12px;padding:16px;margin-bottom:13px}
+#notificationStatus,
+#installStatus{
+ font-size:13px;
+ margin-top:9px;
+ color:#55745e;
+ overflow-wrap:anywhere
+}
+
+.section-title{
+ text-align:center;
+ color:#14532d;
+ margin:20px 10px
+}
+
+.news-section{
+ padding:5px 12px 20px;
+ max-width:850px;
+ margin:auto
+}
+
+.news-card{
+ border:1px solid #b7dfc5;
+ border-radius:12px;
+ padding:16px;
+ margin-bottom:13px
+}
+
 .news-card h3{margin:0 0 10px}
 .news-card p{line-height:1.7;white-space:pre-wrap}
-.news-card img{width:100%;max-height:300px;object-fit:cover;border-radius:8px}
-.news-status{text-align:center;padding:16px;color:#55745e}
 
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;padding:12px}
-.item{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:115px;border:1px solid #b7dfc5;border-radius:12px;padding:20px 8px;text-align:center;color:#14532d;background:white;font-size:17px;font-weight:bold;text-decoration:none}
-.emoji{display:block;font-size:32px;margin-bottom:10px}
+.news-card img{
+ width:100%;
+ max-height:300px;
+ object-fit:cover;
+ border-radius:8px
+}
+
+.news-status{
+ text-align:center;
+ padding:16px;
+ color:#55745e
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:13px;
+ padding:12px
+}
+
+.item{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ min-height:115px;
+ border:1px solid #b7dfc5;
+ border-radius:12px;
+ padding:20px 8px;
+ text-align:center;
+ color:#14532d;
+ background:white;
+ font-size:17px;
+ font-weight:bold;
+ text-decoration:none
+}
+
+.emoji{
+ display:block;
+ font-size:32px;
+ margin-bottom:10px
+}
+
 .language-item{gap:10px}
-#bandelLanguage{width:90%;max-width:180px;padding:11px;border:1px solid #a7d9b5;border-radius:8px;background:white;color:#14532d;font-size:15px}
 
-footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
+#bandelLanguage{
+ width:90%;
+ max-width:180px;
+ padding:11px;
+ border:1px solid #a7d9b5;
+ border-radius:8px;
+ background:white;
+ color:#14532d;
+ font-size:15px
+}
+
+footer{
+ text-align:center;
+ padding:25px;
+ color:#47745a;
+ font-size:13px
+}
 
 @media(min-width:650px){
-.grid{grid-template-columns:repeat(3,1fr);max-width:900px;margin:auto}
+ .grid{
+  grid-template-columns:repeat(3,1fr);
+  max-width:900px;
+  margin:auto
+ }
 }
 </style>
 </head>
@@ -84,36 +218,77 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 <a href="login.html" id="login">Login</a>
 </div>
 
+<!-- APP INSTALL -->
+<div class="install-area" id="installArea" hidden>
+<button id="installButton">📲 Install Bandel Connect</button>
+<div id="installStatus"></div>
+</div>
+
+<!-- NOTIFICATIONS -->
 <div class="notification-area" id="notificationArea" hidden>
 <button id="enableNotifications">🔔 Enable Notifications</button>
 <div id="notificationStatus"></div>
 </div>
 
-<h2 class="section-title" id="latestNews">📰 Latest Village News</h2>
+<h2 class="section-title" id="latestNews">
+📰 Latest Village News
+</h2>
 
 <section class="news-section">
 <div id="newsList" class="news-status">News loading...</div>
 </section>
 
-<h2 class="section-title" id="explore">🌿 Explore Bandel</h2>
+<h2 class="section-title" id="explore">
+🌿 Explore Bandel
+</h2>
 
 <main class="grid">
-<a class="item" href="news.html"><span class="emoji">📰</span><span id="news">News</span></a>
-<a class="item" href="photos.html"><span class="emoji">📸</span><span id="photos">Photos</span></a>
-<a class="item" href="videos.html"><span class="emoji">🎥</span><span id="videos">Videos</span></a>
-<a class="item" href="events.html"><span class="emoji">🎉</span><span id="events">Events</span></a>
-<a class="item" href="jobs.html"><span class="emoji">💼</span><span id="jobs">Village Jobs</span></a>
-<a class="item" href="buy-sell.html"><span class="emoji">🛒</span><span id="buySell">Buy & Sell</span></a>
-<a class="item" href="profile.html"><span class="emoji">👤</span><span id="profile">My Profile</span></a>
+
+<a class="item" href="news.html">
+<span class="emoji">📰</span>
+<span id="news">News</span>
+</a>
+
+<a class="item" href="photos.html">
+<span class="emoji">📸</span>
+<span id="photos">Photos</span>
+</a>
+
+<a class="item" href="videos.html">
+<span class="emoji">🎥</span>
+<span id="videos">Videos</span>
+</a>
+
+<a class="item" href="events.html">
+<span class="emoji">🎉</span>
+<span id="events">Events</span>
+</a>
+
+<a class="item" href="jobs.html">
+<span class="emoji">💼</span>
+<span id="jobs">Village Jobs</span>
+</a>
+
+<a class="item" href="buy-sell.html">
+<span class="emoji">🛒</span>
+<span id="buySell">Buy & Sell</span>
+</a>
+
+<a class="item" href="profile.html">
+<span class="emoji">👤</span>
+<span id="profile">My Profile</span>
+</a>
 
 <div class="item language-item">
 <span class="emoji">🌐</span>
 <label for="bandelLanguage" id="languageLabel">Language</label>
+
 <select id="bandelLanguage">
 <option value="English">English</option>
 <option value="Odia">Odia</option>
 </select>
 </div>
+
 </main>
 
 <footer>
@@ -124,21 +299,121 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 <script>
 "use strict";
 
-/* SERVICE WORKER - KEEP PUSH NOTIFICATIONS */
-if("serviceWorker" in navigator){
- window.addEventListener("load",function(){
-  navigator.serviceWorker.register("./sw.js")
-   .then(function(registration){
-    console.log("Service worker ready:",registration.scope);
-   })
-   .catch(function(error){
-    console.error("Service worker error:",error);
-   });
- });
+/* =================================
+   SERVICE WORKER REGISTRATION
+================================= */
+
+let serviceWorkerRegistration = null;
+
+async function getServiceWorkerRegistration(){
+
+ if(!("serviceWorker" in navigator)){
+  throw new Error("Service Worker is not supported.");
+ }
+
+ if(!serviceWorkerRegistration){
+  serviceWorkerRegistration =
+   await navigator.serviceWorker.register(
+    "./service-worker.js",
+    {scope:"./"}
+   );
+ }
+
+ return serviceWorkerRegistration;
 }
 
-/* TRANSLATIONS */
-const translations={
+window.addEventListener("load",async function(){
+
+ try{
+  const registration = await getServiceWorkerRegistration();
+  console.log("Bandel Connect Service Worker ready:",registration.scope);
+ }catch(error){
+  console.error("Service Worker registration failed:",error);
+ }
+
+});
+
+/* =================================
+   PWA INSTALLATION
+================================= */
+
+let deferredInstallPrompt = null;
+
+const installArea = document.getElementById("installArea");
+const installButton = document.getElementById("installButton");
+const installStatus = document.getElementById("installStatus");
+
+window.addEventListener("beforeinstallprompt",function(event){
+
+ event.preventDefault();
+
+ deferredInstallPrompt = event;
+
+ installArea.hidden = false;
+ installButton.hidden = false;
+
+ installStatus.textContent = "Install Bandel Connect on your device.";
+
+});
+
+installButton.addEventListener("click",async function(){
+
+ if(!deferredInstallPrompt){
+  installStatus.textContent =
+   "Install option is not available yet. Please check browser compatibility.";
+  return;
+ }
+
+ installButton.disabled = true;
+
+ try{
+
+  deferredInstallPrompt.prompt();
+
+  const choice = await deferredInstallPrompt.userChoice;
+
+  if(choice.outcome === "accepted"){
+   installStatus.textContent = "Installation accepted.";
+  }else{
+   installStatus.textContent = "Installation was cancelled.";
+  }
+
+  deferredInstallPrompt = null;
+
+ }catch(error){
+
+  console.error("Install error:",error);
+  installStatus.textContent = "Could not start installation.";
+
+ }
+
+ installButton.disabled = false;
+
+});
+
+window.addEventListener("appinstalled",function(){
+
+ installArea.hidden = true;
+ installStatus.textContent = "Bandel Connect installed successfully!";
+
+ deferredInstallPrompt = null;
+
+});
+
+/* Already installed */
+if(
+ window.matchMedia("(display-mode: standalone)").matches ||
+ window.navigator.standalone === true
+){
+ installArea.hidden = true;
+}
+
+/* =================================
+   TRANSLATIONS
+================================= */
+
+const translations = {
+
  English:{
   tagline:"Apna gaon, apne log, apni community.",
   welcome:"Welcome to Bandel",
@@ -163,6 +438,7 @@ const translations={
   failed:"Could not load news. Please try again later.",
   empty:"No village news has been published yet."
  },
+
  Odia:{
   tagline:"ଆମ ଗାଁ, ଆମ ଲୋକ, ଆମ ସମ୍ପ୍ରଦାୟ।",
   welcome:"ବଣ୍ଡେଲକୁ ସ୍ୱାଗତ",
@@ -178,7 +454,7 @@ const translations={
   jobs:"ଗାଁର କାମ",
   buySell:"କିଣା ଓ ବିକ୍ରି",
   profile:"ମୋ ପ୍ରୋଫାଇଲ୍",
-  languageLabel:"Language",
+  languageLabel:"ଭାଷା",
   copyright:"© 2026 ବଣ୍ଡେଲ କନେକ୍ଟ",
   footerText:"ବଣ୍ଡେଲ ପାଇଁ ❤️ ସହିତ ତିଆରି",
   loading:"ଖବର ଲୋଡ୍ ହେଉଛି...",
@@ -187,168 +463,282 @@ const translations={
   failed:"ଖବର ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
   empty:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଗାଁର ଖବର ପ୍ରକାଶ ପାଇନାହିଁ।"
  }
+
 };
 
 function getLanguage(){
- return localStorage.getItem("bandel_language")==="Odia"?"Odia":"English";
+
+ return localStorage.getItem("bandel_language") === "Odia"
+  ? "Odia"
+  : "English";
+
 }
 
 function applyLanguage(){
- const lang=getLanguage();
- const words=translations[lang];
 
- document.documentElement.lang=lang==="Odia"?"or":"en";
+ const lang = getLanguage();
+ const words = translations[lang];
 
- Object.keys(words).forEach(key=>{
-  const element=document.getElementById(key);
-  if(element)element.textContent=words[key];
+ document.documentElement.lang =
+  lang === "Odia" ? "or" : "en";
+
+ Object.keys(words).forEach(function(key){
+
+  const element = document.getElementById(key);
+
+  if(element){
+   element.textContent = words[key];
+  }
+
  });
 
- document.getElementById("bandelLanguage").value=lang;
+ document.getElementById("bandelLanguage").value = lang;
 
- const box=document.getElementById("newsList");
- const state=box.dataset.state;
+ const box = document.getElementById("newsList");
+ const state = box.dataset.state;
 
- if(state&&state!=="loaded"&&words[state]){
-  box.textContent=words[state];
+ if(state && state !== "loaded" && words[state]){
+  box.textContent = words[state];
  }
+
 }
 
-document.getElementById("bandelLanguage").addEventListener("change",function(){
- localStorage.setItem("bandel_language",this.value);
- applyLanguage();
-});
+document.getElementById("bandelLanguage")
+ .addEventListener("change",function(){
+
+  localStorage.setItem("bandel_language",this.value);
+  applyLanguage();
+
+ });
 
 applyLanguage();
 
-const SUPABASE_URL="https://khehpylzvawykhqypuhe.supabase.co";
+/* =================================
+   SUPABASE
+================================= */
 
-const VAPID_PUBLIC_KEY="BM3AcdaJmvPPyrxsVL7wJpo34IaCysf1CONboMhqTl4qazvt5XG-AaYHrQAKBbKhQfc_G5eHOVJ5yxbdz33npfc";
+const db = window.bandelAuth.db;
 
-const db=window.bandelAuth.db;
+const VAPID_PUBLIC_KEY =
+"BM3AcdaJmvPPyrxsVL7wJpo34IaCysf1CONboMhqTl4qazvt5XG-AaYHrQAKBbKhQfc_G5eHOVJ5yxbdz33npfc";
+
+if(!db){
+ console.error("Supabase client not found in auth.js");
+}
+
+/* =================================
+   SAFE TEXT AND IMAGE
+================================= */
 
 function safeText(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- })[c]);
+
+ return String(value ?? "").replace(/[&<>"']/g,function(c){
+
+  return {
+   "&":"&amp;",
+   "<":"&lt;",
+   ">":"&gt;",
+   '"':"&quot;",
+   "'":"&#39;"
+  }[c];
+
+ });
+
 }
 
 function safeImageUrl(value){
+
  try{
-  const url=new URL(value);
-  return url.protocol==="https:"||url.protocol==="http:"?url.href:"";
- }catch{return "";}
+
+  const url = new URL(value);
+
+  return url.protocol === "https:" ||
+   url.protocol === "http:"
+   ? url.href
+   : "";
+
+ }catch{
+
+  return "";
+
+ }
+
 }
 
+/* =================================
+   APPROVED MEMBER CHECK
+================================= */
+
 async function getApprovedUser(){
- const {data:{user},error:authError}=await db.auth.getUser();
 
- if(authError)throw authError;
- if(!user)throw new Error("Please login first.");
+ const {data:{user},error:authError} =
+  await db.auth.getUser();
 
- const {data:profile,error:profileError}=await db
-  .from("profiles")
-  .select("village,account_status")
-  .eq("id",user.id)
-  .single();
+ if(authError) throw authError;
 
- if(profileError)throw profileError;
+ if(!user){
+  throw new Error("Please login first.");
+ }
 
- if(!profile||profile.village!=="Bandel"||profile.account_status!=="approved"){
-  throw new Error("Only approved Bandel members can enable notifications.");
+ const {data:profile,error:profileError} =
+  await db
+   .from("profiles")
+   .select("village,account_status")
+   .eq("id",user.id)
+   .single();
+
+ if(profileError) throw profileError;
+
+ if(
+  !profile ||
+  profile.village !== "Bandel" ||
+  profile.account_status !== "approved"
+ ){
+  throw new Error(
+   "Only approved Bandel members can enable notifications."
+  );
  }
 
  return user;
+
 }
 
-async function loadNews(){
- const box=document.getElementById("newsList");
+/* =================================
+   LOAD VILLAGE NEWS
+================================= */
 
- box.dataset.state="loading";
- box.className="news-status";
+async function loadNews(){
+
+ const box = document.getElementById("newsList");
+
+ box.dataset.state = "loading";
+ box.className = "news-status";
+
  applyLanguage();
 
  try{
+
   await getApprovedUser();
 
-  const {data,error}=await db.from("news")
+  const {data,error} = await db
+   .from("news")
    .select("id,title,content,image_url,created_at")
    .order("created_at",{ascending:false})
    .limit(10);
 
-  if(error)throw error;
+  if(error) throw error;
 
-  if(!data||data.length===0){
-   box.dataset.state="empty";
+  if(!data || data.length === 0){
+
+   box.dataset.state = "empty";
    applyLanguage();
+
    return;
+
   }
 
-  box.dataset.state="loaded";
-  box.className="";
+  box.dataset.state = "loaded";
+  box.className = "";
 
-  box.innerHTML=data.map(item=>{
-   const image=safeImageUrl(item.image_url);
+  box.innerHTML = data.map(function(item){
 
-   const date=item.created_at
-    ?new Date(item.created_at).toLocaleDateString(
-      getLanguage()==="Odia"?"or-IN":"en-IN")
-    :"";
+   const image = safeImageUrl(item.image_url);
 
-   return `<article class="news-card">
-    <h3>${safeText(item.title)}</h3>
-    <div>${safeText(date)}</div>
-    <p>${safeText(item.content)}</p>
-    ${image?`<img src="${safeText(image)}" alt="Village news photo" loading="lazy">`:""}
-   </article>`;
+   const date = item.created_at
+    ? new Date(item.created_at).toLocaleDateString(
+       getLanguage() === "Odia" ? "or-IN" : "en-IN"
+      )
+    : "";
+
+   return `
+    <article class="news-card">
+
+     <h3>${safeText(item.title)}</h3>
+
+     <div>${safeText(date)}</div>
+
+     <p>${safeText(item.content)}</p>
+
+     ${
+      image
+       ? `<img src="${safeText(image)}" alt="Village news photo" loading="lazy">`
+       : ""
+     }
+
+    </article>
+   `;
+
   }).join("");
 
  }catch(error){
+
   console.error("News loading:",error);
 
-  const {data:{user}}=await db.auth.getUser();
+  const {data:{user}} = await db.auth.getUser();
 
-  box.dataset.state=user?"failed":"loginNews";
-  box.className="news-status";
+  box.dataset.state = user ? "failed" : "loginNews";
+  box.className = "news-status";
+
   applyLanguage();
+
  }
+
 }
+
+/* =================================
+   VAPID KEY CONVERSION
+================================= */
 
 function urlBase64ToUint8Array(base64String){
- const padding="=".repeat((4-base64String.length%4)%4);
- const base64=(base64String+padding).replace(/-/g,"+").replace(/_/g,"/");
- const raw=atob(base64);
+
+ const padding = "=".repeat(
+  (4 - base64String.length % 4) % 4
+ );
+
+ const base64 = (base64String + padding)
+  .replace(/-/g,"+")
+  .replace(/_/g,"/");
+
+ const raw = atob(base64);
 
  return Uint8Array.from(
-  [...raw].map(char=>char.charCodeAt(0))
+  [...raw].map(function(char){
+   return char.charCodeAt(0);
+  })
  );
+
 }
 
-async function saveSubscriptionWithoutUpsert(user,subscription){
- const keys=subscription.toJSON().keys;
+/* =================================
+   SAVE PUSH SUBSCRIPTION
+================================= */
 
- if(!keys||!keys.p256dh||!keys.auth){
-  throw new Error("Push subscription keys are missing. Please try again.");
+async function saveSubscriptionWithoutUpsert(user,subscription){
+
+ const keys = subscription.toJSON().keys;
+
+ if(!keys || !keys.p256dh || !keys.auth){
+
+  throw new Error(
+   "Push subscription keys are missing. Please try again."
+  );
+
  }
 
- const {data:existing,error:checkError}=await db
+ const {data:existing,error:checkError} = await db
   .from("push_subscriptions")
   .select("id")
   .eq("endpoint",subscription.endpoint)
   .eq("user_id",user.id)
   .maybeSingle();
 
- if(checkError)throw checkError;
+ if(checkError) throw checkError;
 
  if(existing){
   return {alreadySaved:true};
  }
 
- const {error:insertError}=await db
+ const {error:insertError} = await db
   .from("push_subscriptions")
   .insert({
    user_id:user.id,
@@ -358,119 +748,197 @@ async function saveSubscriptionWithoutUpsert(user,subscription){
   });
 
  if(insertError){
-  if(insertError.code==="23505"){
-   throw new Error("This device subscription is already registered.");
+
+  if(insertError.code === "23505"){
+   throw new Error(
+    "This device subscription is already registered."
+   );
   }
+
   throw insertError;
+
  }
 
  return {alreadySaved:false};
+
 }
+
+/* =================================
+   CHECK NOTIFICATIONS
+================================= */
 
 async function setupNotifications(){
- const area=document.getElementById("notificationArea");
- const button=document.getElementById("enableNotifications");
- const status=document.getElementById("notificationStatus");
+
+ const area = document.getElementById("notificationArea");
+ const button = document.getElementById("enableNotifications");
+ const status = document.getElementById("notificationStatus");
 
  try{
-  const user=await getApprovedUser();
 
-  if(!("serviceWorker" in navigator)||!("PushManager" in window)){
-   area.hidden=false;
-   button.hidden=true;
-   status.textContent="Push notifications are not supported by this browser.";
+  const user = await getApprovedUser();
+
+  if(
+   !("serviceWorker" in navigator) ||
+   !("PushManager" in window)
+  ){
+
+   area.hidden = false;
+   button.hidden = true;
+
+   status.textContent =
+    "Push notifications are not supported by this browser.";
+
    return;
+
   }
 
-  area.hidden=false;
+  area.hidden = false;
 
-  if(Notification.permission==="denied"){
-   button.hidden=true;
-   status.textContent="Notifications are blocked in browser settings.";
+  if(Notification.permission === "denied"){
+
+   button.hidden = true;
+
+   status.textContent =
+    "Notifications are blocked in browser settings.";
+
    return;
+
   }
 
-  const registration=await navigator.serviceWorker.register("./sw.js");
-  const existing=await registration.pushManager.getSubscription();
+  const registration =
+   await getServiceWorkerRegistration();
+
+  const existing =
+   await registration.pushManager.getSubscription();
 
   if(existing){
+
    await saveSubscriptionWithoutUpsert(user,existing);
 
-   button.hidden=true;
-   status.textContent="Notifications are enabled on this device.";
+   button.hidden = true;
+
+   status.textContent =
+    "Notifications are enabled on this device.";
+
   }
 
  }catch(error){
+
   console.error("Notification setup:",error);
 
-  area.hidden=false;
-  button.hidden=false;
-  status.textContent=error.message||"Could not check notification settings. Please try again.";
+  area.hidden = false;
+  button.hidden = false;
+
+  status.textContent =
+   error.message ||
+   "Could not check notification settings. Please try again.";
+
  }
+
 }
 
-document.getElementById("enableNotifications").addEventListener("click",async()=>{
- const button=document.getElementById("enableNotifications");
- const status=document.getElementById("notificationStatus");
+/* =================================
+   ENABLE PUSH NOTIFICATIONS
+================================= */
 
- button.disabled=true;
- status.textContent="Please wait...";
+document.getElementById("enableNotifications")
+ .addEventListener("click",async function(){
 
- try{
-  const user=await getApprovedUser();
+  const button = document.getElementById("enableNotifications");
+  const status = document.getElementById("notificationStatus");
 
-  if(!("serviceWorker" in navigator)||!("PushManager" in window)){
-   throw new Error("This browser does not support push notifications.");
+  button.disabled = true;
+  status.textContent = "Please wait...";
+
+  try{
+
+   const user = await getApprovedUser();
+
+   if(
+    !("serviceWorker" in navigator) ||
+    !("PushManager" in window)
+   ){
+
+    throw new Error(
+     "This browser does not support push notifications."
+    );
+
+   }
+
+   const permission = await Notification.requestPermission();
+
+   if(permission !== "granted"){
+
+    throw new Error(
+     "Notification permission was not granted."
+    );
+
+   }
+
+   const registration =
+    await getServiceWorkerRegistration();
+
+   let subscription =
+    await registration.pushManager.getSubscription();
+
+   if(!subscription){
+
+    subscription = await registration.pushManager.subscribe({
+
+     userVisibleOnly:true,
+
+     applicationServerKey:
+      urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+
+    });
+
+   }
+
+   await saveSubscriptionWithoutUpsert(user,subscription);
+
+   button.hidden = true;
+
+   status.textContent =
+    "Notifications enabled successfully on this device!";
+
+  }catch(error){
+
+   console.error("Enable notifications:",error);
+
+   status.textContent =
+    error.message || "Could not enable notifications.";
+
+   button.disabled = false;
+
   }
 
-  const permission=await Notification.requestPermission();
+ });
 
-  if(permission!=="granted"){
-   throw new Error("Notification permission was not granted.");
-  }
+/* =================================
+   HOMEPAGE AUTHENTICATION
+================================= */
 
-  const registration=await navigator.serviceWorker.register("./sw.js");
-
-  let subscription=await registration.pushManager.getSubscription();
-
-  if(!subscription){
-   subscription=await registration.pushManager.subscribe({
-    userVisibleOnly:true,
-    applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-   });
-  }
-
-  await saveSubscriptionWithoutUpsert(user,subscription);
-
-  button.hidden=true;
-  status.textContent="Notifications enabled successfully on this device!";
-
- }catch(error){
-  console.error("Enable notifications:",error);
-  status.textContent=error.message||"Could not enable notifications.";
-  button.disabled=false;
- }
-});
-
-/* HOMEPAGE AUTHENTICATION */
 (async function(){
 
  try{
 
-  const {data,error}=await db.auth.getSession();
+  const {data,error} = await db.auth.getSession();
 
-  if(error)throw error;
+  if(error) throw error;
 
   if(!data.session){
+
    window.location.replace("register.html");
    return;
+
   }
 
-  const member=await window.bandelAuth.requireApprovedMember();
+  const member =
+   await window.bandelAuth.requireApprovedMember();
 
-  if(!member)return;
+  if(!member) return;
 
-  document.documentElement.style.visibility="visible";
+  document.documentElement.style.visibility = "visible";
 
   loadNews();
   setupNotifications();
@@ -478,11 +946,14 @@ document.getElementById("enableNotifications").addEventListener("click",async()=
  }catch(error){
 
   console.error("Homepage access error:",error);
+
   window.location.replace("login.html");
 
  }
 
 })();
+
 </script>
+
 </body>
 </html>

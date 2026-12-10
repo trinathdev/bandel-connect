@@ -8,7 +8,6 @@
 
 <title>Bandel Connect</title>
 
-<!-- PWA SETTINGS -->
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#14532d">
 <meta name="mobile-web-app-capable" content="yes">
@@ -218,13 +217,11 @@ footer{
 <a href="login.html" id="login">Login</a>
 </div>
 
-<!-- APP INSTALL -->
 <div class="install-area" id="installArea" hidden>
 <button id="installButton">📲 Install Bandel Connect</button>
 <div id="installStatus"></div>
 </div>
 
-<!-- NOTIFICATIONS -->
 <div class="notification-area" id="notificationArea" hidden>
 <button id="enableNotifications">🔔 Enable Notifications</button>
 <div id="notificationStatus"></div>
@@ -282,7 +279,6 @@ footer{
 <div class="item language-item">
 <span class="emoji">🌐</span>
 <label for="bandelLanguage" id="languageLabel">Language</label>
-
 <select id="bandelLanguage">
 <option value="English">English</option>
 <option value="Odia">Odia</option>
@@ -299,9 +295,7 @@ footer{
 <script>
 "use strict";
 
-/* =================================
-   SERVICE WORKER REGISTRATION
-================================= */
+/* SERVICE WORKER */
 
 let serviceWorkerRegistration = null;
 
@@ -312,56 +306,78 @@ async function getServiceWorkerRegistration(){
  }
 
  if(!serviceWorkerRegistration){
+
   serviceWorkerRegistration =
    await navigator.serviceWorker.register(
     "./service-worker.js",
     {scope:"./"}
    );
+
  }
 
  return serviceWorkerRegistration;
+
 }
 
 window.addEventListener("load",async function(){
 
  try{
-  const registration = await getServiceWorkerRegistration();
-  console.log("Bandel Connect Service Worker ready:",registration.scope);
+
+  const registration =
+   await getServiceWorkerRegistration();
+
+  console.log(
+   "Bandel Connect Service Worker ready:",
+   registration.scope
+  );
+
  }catch(error){
+
   console.error("Service Worker registration failed:",error);
+
  }
 
 });
 
-/* =================================
-   PWA INSTALLATION
-================================= */
+/* PWA INSTALL */
 
 let deferredInstallPrompt = null;
 
-const installArea = document.getElementById("installArea");
-const installButton = document.getElementById("installButton");
-const installStatus = document.getElementById("installStatus");
+const installArea =
+ document.getElementById("installArea");
 
-window.addEventListener("beforeinstallprompt",function(event){
+const installButton =
+ document.getElementById("installButton");
 
- event.preventDefault();
+const installStatus =
+ document.getElementById("installStatus");
 
- deferredInstallPrompt = event;
+window.addEventListener(
+ "beforeinstallprompt",
+ function(event){
 
- installArea.hidden = false;
- installButton.hidden = false;
+  event.preventDefault();
 
- installStatus.textContent = "Install Bandel Connect on your device.";
+  deferredInstallPrompt = event;
 
-});
+  installArea.hidden = false;
+  installButton.hidden = false;
+
+  installStatus.textContent =
+   "Install Bandel Connect on your device.";
+
+ }
+);
 
 installButton.addEventListener("click",async function(){
 
  if(!deferredInstallPrompt){
+
   installStatus.textContent =
-   "Install option is not available yet. Please check browser compatibility.";
+   "Install option is not available yet. Please use Chrome menu if available.";
+
   return;
+
  }
 
  installButton.disabled = true;
@@ -370,20 +386,22 @@ installButton.addEventListener("click",async function(){
 
   deferredInstallPrompt.prompt();
 
-  const choice = await deferredInstallPrompt.userChoice;
+  const choice =
+   await deferredInstallPrompt.userChoice;
 
-  if(choice.outcome === "accepted"){
-   installStatus.textContent = "Installation accepted.";
-  }else{
-   installStatus.textContent = "Installation was cancelled.";
-  }
+  installStatus.textContent =
+   choice.outcome === "accepted"
+    ? "Installation accepted."
+    : "Installation was cancelled.";
 
   deferredInstallPrompt = null;
 
  }catch(error){
 
   console.error("Install error:",error);
-  installStatus.textContent = "Could not start installation.";
+
+  installStatus.textContent =
+   "Could not start installation.";
 
  }
 
@@ -394,23 +412,24 @@ installButton.addEventListener("click",async function(){
 window.addEventListener("appinstalled",function(){
 
  installArea.hidden = true;
- installStatus.textContent = "Bandel Connect installed successfully!";
+
+ installStatus.textContent =
+  "Bandel Connect installed successfully!";
 
  deferredInstallPrompt = null;
 
 });
 
-/* Already installed */
 if(
  window.matchMedia("(display-mode: standalone)").matches ||
  window.navigator.standalone === true
 ){
+
  installArea.hidden = true;
+
 }
 
-/* =================================
-   TRANSLATIONS
-================================= */
+/* TRANSLATIONS */
 
 const translations = {
 
@@ -487,7 +506,9 @@ function applyLanguage(){
   const element = document.getElementById(key);
 
   if(element){
+
    element.textContent = words[key];
+
   }
 
  });
@@ -498,7 +519,9 @@ function applyLanguage(){
  const state = box.dataset.state;
 
  if(state && state !== "loaded" && words[state]){
+
   box.textContent = words[state];
+
  }
 
 }
@@ -507,28 +530,28 @@ document.getElementById("bandelLanguage")
  .addEventListener("change",function(){
 
   localStorage.setItem("bandel_language",this.value);
+
   applyLanguage();
 
  });
 
 applyLanguage();
 
-/* =================================
-   SUPABASE
-================================= */
+/* SUPABASE */
 
-const db = window.bandelAuth.db;
+const db =
+ window.bandelAuth && window.bandelAuth.db;
 
 const VAPID_PUBLIC_KEY =
-"BM3AcdaJmvPPyrxsVL7wJpo34IaCysf1CONboMhqTl4qazvt5XG-AaYHrQAKBbKhQfc_G5eHOVJ5yxbdz33npfc";
+ "BM3AcdaJmvPPyrxsVL7wJpo34IaCysf1CONboMhqTl4qazvt5XG-AaYHrQAKBbKhQfc_G5eHOVJ5yxbdz33npfc";
 
 if(!db){
+
  console.error("Supabase client not found in auth.js");
+
 }
 
-/* =================================
-   SAFE TEXT AND IMAGE
-================================= */
+/* SAFE TEXT AND IMAGE */
 
 function safeText(value){
 
@@ -565,11 +588,15 @@ function safeImageUrl(value){
 
 }
 
-/* =================================
-   APPROVED MEMBER CHECK
-================================= */
+/* APPROVED MEMBER CHECK */
 
 async function getApprovedUser(){
+
+ if(!db){
+
+  throw new Error("Supabase connection is unavailable.");
+
+ }
 
  const {data:{user},error:authError} =
   await db.auth.getUser();
@@ -577,7 +604,9 @@ async function getApprovedUser(){
  if(authError) throw authError;
 
  if(!user){
+
   throw new Error("Please login first.");
+
  }
 
  const {data:profile,error:profileError} =
@@ -594,22 +623,23 @@ async function getApprovedUser(){
   profile.village !== "Bandel" ||
   profile.account_status !== "approved"
  ){
+
   throw new Error(
    "Only approved Bandel members can enable notifications."
   );
+
  }
 
  return user;
 
 }
 
-/* =================================
-   LOAD VILLAGE NEWS
-================================= */
+/* LOAD VILLAGE NEWS */
 
 async function loadNews(){
 
- const box = document.getElementById("newsList");
+ const box =
+  document.getElementById("newsList");
 
  box.dataset.state = "loading";
  box.className = "news-status";
@@ -617,6 +647,25 @@ async function loadNews(){
  applyLanguage();
 
  try{
+
+  if(!db){
+
+   throw new Error("Supabase connection unavailable.");
+
+  }
+
+  const {data:{user},error:authError} =
+   await db.auth.getUser();
+
+  if(authError) throw authError;
+
+  if(!user){
+
+   box.dataset.state = "loginNews";
+   applyLanguage();
+   return;
+
+  }
 
   await getApprovedUser();
 
@@ -632,7 +681,6 @@ async function loadNews(){
 
    box.dataset.state = "empty";
    applyLanguage();
-
    return;
 
   }
@@ -642,7 +690,8 @@ async function loadNews(){
 
   box.innerHTML = data.map(function(item){
 
-   const image = safeImageUrl(item.image_url);
+   const image =
+    safeImageUrl(item.image_url);
 
    const date = item.created_at
     ? new Date(item.created_at).toLocaleDateString(
@@ -652,19 +701,14 @@ async function loadNews(){
 
    return `
     <article class="news-card">
-
      <h3>${safeText(item.title)}</h3>
-
      <div>${safeText(date)}</div>
-
      <p>${safeText(item.content)}</p>
-
      ${
       image
        ? `<img src="${safeText(image)}" alt="Village news photo" loading="lazy">`
        : ""
      }
-
     </article>
    `;
 
@@ -674,9 +718,12 @@ async function loadNews(){
 
   console.error("News loading:",error);
 
-  const {data:{user}} = await db.auth.getUser();
+  const {data:{user}} =
+   await db.auth.getUser();
 
-  box.dataset.state = user ? "failed" : "loginNews";
+  box.dataset.state =
+   user ? "failed" : "loginNews";
+
   box.className = "news-status";
 
   applyLanguage();
@@ -685,9 +732,7 @@ async function loadNews(){
 
 }
 
-/* =================================
-   VAPID KEY CONVERSION
-================================= */
+/* VAPID KEY CONVERSION */
 
 function urlBase64ToUint8Array(base64String){
 
@@ -703,15 +748,15 @@ function urlBase64ToUint8Array(base64String){
 
  return Uint8Array.from(
   [...raw].map(function(char){
+
    return char.charCodeAt(0);
+
   })
  );
 
 }
 
-/* =================================
-   SAVE PUSH SUBSCRIPTION
-================================= */
+/* SAVE PUSH SUBSCRIPTION */
 
 async function saveSubscriptionWithoutUpsert(user,subscription){
 
@@ -735,7 +780,9 @@ async function saveSubscriptionWithoutUpsert(user,subscription){
  if(checkError) throw checkError;
 
  if(existing){
+
   return {alreadySaved:true};
+
  }
 
  const {error:insertError} = await db
@@ -750,9 +797,11 @@ async function saveSubscriptionWithoutUpsert(user,subscription){
  if(insertError){
 
   if(insertError.code === "23505"){
+
    throw new Error(
     "This device subscription is already registered."
    );
+
   }
 
   throw insertError;
@@ -763,15 +812,18 @@ async function saveSubscriptionWithoutUpsert(user,subscription){
 
 }
 
-/* =================================
-   CHECK NOTIFICATIONS
-================================= */
+/* CHECK NOTIFICATIONS */
 
 async function setupNotifications(){
 
- const area = document.getElementById("notificationArea");
- const button = document.getElementById("enableNotifications");
- const status = document.getElementById("notificationStatus");
+ const area =
+  document.getElementById("notificationArea");
+
+ const button =
+  document.getElementById("enableNotifications");
+
+ const status =
+  document.getElementById("notificationStatus");
 
  try{
 
@@ -837,15 +889,16 @@ async function setupNotifications(){
 
 }
 
-/* =================================
-   ENABLE PUSH NOTIFICATIONS
-================================= */
+/* ENABLE PUSH NOTIFICATIONS */
 
 document.getElementById("enableNotifications")
  .addEventListener("click",async function(){
 
-  const button = document.getElementById("enableNotifications");
-  const status = document.getElementById("notificationStatus");
+  const button =
+   document.getElementById("enableNotifications");
+
+  const status =
+   document.getElementById("notificationStatus");
 
   button.disabled = true;
   status.textContent = "Please wait...";
@@ -865,7 +918,8 @@ document.getElementById("enableNotifications")
 
    }
 
-   const permission = await Notification.requestPermission();
+   const permission =
+    await Notification.requestPermission();
 
    if(permission !== "granted"){
 
@@ -883,14 +937,15 @@ document.getElementById("enableNotifications")
 
    if(!subscription){
 
-    subscription = await registration.pushManager.subscribe({
+    subscription =
+     await registration.pushManager.subscribe({
 
-     userVisibleOnly:true,
+      userVisibleOnly:true,
 
-     applicationServerKey:
-      urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+      applicationServerKey:
+       urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
 
-    });
+     });
 
    }
 
@@ -914,21 +969,37 @@ document.getElementById("enableNotifications")
 
  });
 
-/* =================================
-   HOMEPAGE AUTHENTICATION
-================================= */
+/* HOMEPAGE AUTHENTICATION
+   PUBLIC HOMEPAGE FOR PWA INSTALL
+*/
 
 (async function(){
 
+ const notificationArea =
+  document.getElementById("notificationArea");
+
  try{
 
-  const {data,error} = await db.auth.getSession();
+  if(!db){
+
+   throw new Error("Supabase connection unavailable.");
+
+  }
+
+  const {data,error} =
+   await db.auth.getSession();
 
   if(error) throw error;
 
+  // Public homepage: do not redirect logged-out visitors.
+  document.documentElement.style.visibility = "visible";
+
   if(!data.session){
 
-   window.location.replace("register.html");
+   notificationArea.hidden = true;
+
+   loadNews();
+
    return;
 
   }
@@ -938,8 +1009,6 @@ document.getElementById("enableNotifications")
 
   if(!member) return;
 
-  document.documentElement.style.visibility = "visible";
-
   loadNews();
   setupNotifications();
 
@@ -947,7 +1016,11 @@ document.getElementById("enableNotifications")
 
   console.error("Homepage access error:",error);
 
-  window.location.replace("login.html");
+  document.documentElement.style.visibility = "visible";
+
+  notificationArea.hidden = true;
+
+  loadNews();
 
  }
 

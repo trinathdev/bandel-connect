@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
@@ -5,19 +6,50 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google" content="notranslate">
 
-<meta name="google-site-verification" content="63Iw8yQ0WH0MrSuhHRqJx978ozCwqaR5ap3TktjuaX8" />
+<meta name="google-site-verification" content="63Iw8yQ0WH0MrSuhHRqJx978ozCwqaR5ap3TktjuaX8">
 
-<title>Bandel Connect</title>
+<title>Bandel Connect – Your Village, Your Community</title>
 
-<link rel="manifest" href="./manifest.json">
+<meta name="description" content="Welcome to Bandel Connect, the online community for Bandel village. Connect with your people, discover village news, events, local jobs and community updates. Apna gaon, apne log, apni community.">
+
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="googlebot" content="index, follow">
+
+<link rel="canonical" href="https://trinathdev.github.io/bandel-connect/">
+
 <meta name="theme-color" content="#14532d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bandel Connect">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bandel Connect">
+<meta property="og:title" content="Bandel Connect – Your Village, Your Community">
+<meta property="og:description" content="Connect with your village and your people. Discover Bandel village news, events and community updates.">
+<meta property="og:url" content="https://trinathdev.github.io/bandel-connect/">
+<meta property="og:image" content="https://trinathdev.github.io/bandel-connect/icon-512.png">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Bandel Connect – Your Village, Your Community">
+<meta name="twitter:description" content="Apna gaon, apne log, apni community.">
+<meta name="twitter:image" content="https://trinathdev.github.io/bandel-connect/icon-512.png">
+
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 
-<meta name="description" content="Bandel Connect - Connect with your village and your people. Apna gaon, apne log, apni community.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Bandel Connect",
+  "alternateName": "Bandel Village Community",
+  "url": "https://trinathdev.github.io/bandel-connect/",
+  "description": "Online community for Bandel village. Connect with people, discover village news, events and community updates.",
+  "inLanguage": ["en", "or"]
+}
+</script>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -729,9 +761,7 @@ document.getElementById("enableNotifications")
   }
  });
 
-/* HOMEPAGE AUTHENTICATION
-   PUBLIC HOMEPAGE FOR PWA INSTALL
-*/
+/* PUBLIC HOMEPAGE AUTHENTICATION */
 
 (async function(){
  const notificationArea = document.getElementById("notificationArea");
@@ -744,7 +774,6 @@ document.getElementById("enableNotifications")
   const {data,error} = await db.auth.getSession();
   if(error) throw error;
 
-  // Public homepage: do not redirect logged-out visitors.
   document.documentElement.style.visibility = "visible";
 
   if(!data.session){
@@ -770,4 +799,4 @@ document.getElementById("enableNotifications")
 </script>
 
 </body>
- </html>
+</html>

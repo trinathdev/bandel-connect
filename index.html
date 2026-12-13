@@ -1,10 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google" content="notranslate">
+
+<meta name="google-site-verification" content="63Iw8yQ0WH0MrSuhHRqJx978ozCwqaR5ap3TktjuaX8" />
 
 <title>Bandel Connect</title>
 
@@ -16,6 +17,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="./icon-192.png">
 
+<meta name="description" content="Bandel Connect - Connect with your village and your people. Apna gaon, apne log, apni community.">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -26,13 +29,7 @@
 <style>
 html{visibility:hidden}
 *{box-sizing:border-box}
-
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:white;
- color:#174d32
-}
+body{margin:0;font-family:Arial,sans-serif;background:white;color:#174d32}
 
 html[lang="or"] body,
 html[lang="or"] button,
@@ -52,7 +49,6 @@ header{
  padding:22px 12px;
  text-align:center
 }
-
 header h1{margin:0;font-size:27px}
 header p{margin:10px 0}
 
@@ -66,7 +62,6 @@ header p{margin:10px 0}
  padding:10px 15px 15px;
  flex-wrap:wrap
 }
-
 .actions a{
  background:#198754;
  color:white;
@@ -76,14 +71,11 @@ header p{margin:10px 0}
  font-weight:bold
 }
 
-.install-area,
-.notification-area{
+.install-area,.notification-area{
  text-align:center;
  padding:10px 12px 20px
 }
-
-#installButton,
-#enableNotifications{
+#installButton,#enableNotifications{
  background:#14532d;
  color:white;
  border:0;
@@ -93,12 +85,9 @@ header p{margin:10px 0}
  font-weight:bold;
  cursor:pointer
 }
+#installButton:disabled,#enableNotifications:disabled{opacity:.6}
 
-#installButton:disabled,
-#enableNotifications:disabled{opacity:.6}
-
-#notificationStatus,
-#installStatus{
+#notificationStatus,#installStatus{
  font-size:13px;
  margin-top:9px;
  color:#55745e;
@@ -110,30 +99,25 @@ header p{margin:10px 0}
  color:#14532d;
  margin:20px 10px
 }
-
 .news-section{
  padding:5px 12px 20px;
  max-width:850px;
  margin:auto
 }
-
 .news-card{
  border:1px solid #b7dfc5;
  border-radius:12px;
  padding:16px;
  margin-bottom:13px
 }
-
 .news-card h3{margin:0 0 10px}
 .news-card p{line-height:1.7;white-space:pre-wrap}
-
 .news-card img{
  width:100%;
  max-height:300px;
  object-fit:cover;
  border-radius:8px
 }
-
 .news-status{
  text-align:center;
  padding:16px;
@@ -146,7 +130,6 @@ header p{margin:10px 0}
  gap:13px;
  padding:12px
 }
-
 .item{
  display:flex;
  flex-direction:column;
@@ -163,15 +146,12 @@ header p{margin:10px 0}
  font-weight:bold;
  text-decoration:none
 }
-
 .emoji{
  display:block;
  font-size:32px;
  margin-bottom:10px
 }
-
 .language-item{gap:10px}
-
 #bandelLanguage{
  width:90%;
  max-width:180px;
@@ -182,14 +162,12 @@ header p{margin:10px 0}
  color:#14532d;
  font-size:15px
 }
-
 footer{
  text-align:center;
  padding:25px;
  color:#47745a;
  font-size:13px
 }
-
 @media(min-width:650px){
  .grid{
   grid-template-columns:repeat(3,1fr);
@@ -227,17 +205,13 @@ footer{
 <div id="notificationStatus"></div>
 </div>
 
-<h2 class="section-title" id="latestNews">
-📰 Latest Village News
-</h2>
+<h2 class="section-title" id="latestNews">📰 Latest Village News</h2>
 
 <section class="news-section">
 <div id="newsList" class="news-status">News loading...</div>
 </section>
 
-<h2 class="section-title" id="explore">
-🌿 Explore Bandel
-</h2>
+<h2 class="section-title" id="explore">🌿 Explore Bandel</h2>
 
 <main class="grid">
 
@@ -300,139 +274,81 @@ footer{
 let serviceWorkerRegistration = null;
 
 async function getServiceWorkerRegistration(){
-
  if(!("serviceWorker" in navigator)){
   throw new Error("Service Worker is not supported.");
  }
-
  if(!serviceWorkerRegistration){
-
   serviceWorkerRegistration =
    await navigator.serviceWorker.register(
     "./service-worker.js",
     {scope:"./"}
    );
-
  }
-
  return serviceWorkerRegistration;
-
 }
 
 window.addEventListener("load",async function(){
-
  try{
-
-  const registration =
-   await getServiceWorkerRegistration();
-
-  console.log(
-   "Bandel Connect Service Worker ready:",
-   registration.scope
-  );
-
+  const registration = await getServiceWorkerRegistration();
+  console.log("Bandel Connect Service Worker ready:",registration.scope);
  }catch(error){
-
   console.error("Service Worker registration failed:",error);
-
  }
-
 });
 
 /* PWA INSTALL */
 
 let deferredInstallPrompt = null;
+const installArea = document.getElementById("installArea");
+const installButton = document.getElementById("installButton");
+const installStatus = document.getElementById("installStatus");
 
-const installArea =
- document.getElementById("installArea");
-
-const installButton =
- document.getElementById("installButton");
-
-const installStatus =
- document.getElementById("installStatus");
-
-window.addEventListener(
- "beforeinstallprompt",
- function(event){
-
-  event.preventDefault();
-
-  deferredInstallPrompt = event;
-
-  installArea.hidden = false;
-  installButton.hidden = false;
-
-  installStatus.textContent =
-   "Install Bandel Connect on your device.";
-
- }
-);
+window.addEventListener("beforeinstallprompt",function(event){
+ event.preventDefault();
+ deferredInstallPrompt = event;
+ installArea.hidden = false;
+ installButton.hidden = false;
+ installStatus.textContent = "Install Bandel Connect on your device.";
+});
 
 installButton.addEventListener("click",async function(){
-
  if(!deferredInstallPrompt){
-
   installStatus.textContent =
    "Install option is not available yet. Please use Chrome menu if available.";
-
   return;
-
  }
-
  installButton.disabled = true;
-
  try{
-
   deferredInstallPrompt.prompt();
-
-  const choice =
-   await deferredInstallPrompt.userChoice;
-
+  const choice = await deferredInstallPrompt.userChoice;
   installStatus.textContent =
    choice.outcome === "accepted"
     ? "Installation accepted."
     : "Installation was cancelled.";
-
   deferredInstallPrompt = null;
-
  }catch(error){
-
   console.error("Install error:",error);
-
-  installStatus.textContent =
-   "Could not start installation.";
-
+  installStatus.textContent = "Could not start installation.";
  }
-
  installButton.disabled = false;
-
 });
 
 window.addEventListener("appinstalled",function(){
-
  installArea.hidden = true;
-
- installStatus.textContent =
-  "Bandel Connect installed successfully!";
-
+ installStatus.textContent = "Bandel Connect installed successfully!";
  deferredInstallPrompt = null;
-
 });
 
 if(
  window.matchMedia("(display-mode: standalone)").matches ||
  window.navigator.standalone === true
 ){
-
  installArea.hidden = true;
-
 }
 
 /* TRANSLATIONS */
 
 const translations = {
-
  English:{
   tagline:"Apna gaon, apne log, apni community.",
   welcome:"Welcome to Bandel",
@@ -457,7 +373,6 @@ const translations = {
   failed:"Could not load news. Please try again later.",
   empty:"No village news has been published yet."
  },
-
  Odia:{
   tagline:"ଆମ ଗାଁ, ଆମ ଲୋକ, ଆମ ସମ୍ପ୍ରଦାୟ।",
   welcome:"ବଣ୍ଡେଲକୁ ସ୍ୱାଗତ",
@@ -482,81 +397,56 @@ const translations = {
   failed:"ଖବର ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
   empty:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଗାଁର ଖବର ପ୍ରକାଶ ପାଇନାହିଁ।"
  }
-
 };
 
 function getLanguage(){
-
  return localStorage.getItem("bandel_language") === "Odia"
   ? "Odia"
   : "English";
-
 }
 
 function applyLanguage(){
-
  const lang = getLanguage();
  const words = translations[lang];
-
- document.documentElement.lang =
-  lang === "Odia" ? "or" : "en";
+ document.documentElement.lang = lang === "Odia" ? "or" : "en";
 
  Object.keys(words).forEach(function(key){
-
   const element = document.getElementById(key);
-
-  if(element){
-
-   element.textContent = words[key];
-
-  }
-
+  if(element) element.textContent = words[key];
  });
 
  document.getElementById("bandelLanguage").value = lang;
-
  const box = document.getElementById("newsList");
  const state = box.dataset.state;
 
  if(state && state !== "loaded" && words[state]){
-
   box.textContent = words[state];
-
  }
-
 }
 
 document.getElementById("bandelLanguage")
  .addEventListener("change",function(){
-
   localStorage.setItem("bandel_language",this.value);
-
   applyLanguage();
-
  });
 
 applyLanguage();
 
 /* SUPABASE */
 
-const db =
- window.bandelAuth && window.bandelAuth.db;
+const db = window.bandelAuth && window.bandelAuth.db;
 
 const VAPID_PUBLIC_KEY =
  "BM3AcdaJmvPPyrxsVL7wJpo34IaCysf1CONboMhqTl4qazvt5XG-AaYHrQAKBbKhQfc_G5eHOVJ5yxbdz33npfc";
 
 if(!db){
-
  console.error("Supabase client not found in auth.js");
-
 }
 
 /* SAFE TEXT AND IMAGE */
 
 function safeText(value){
-
  return String(value ?? "").replace(/[&<>"']/g,function(c){
-
   return {
    "&":"&amp;",
    "<":"&lt;",
@@ -564,57 +454,36 @@ function safeText(value){
    '"':"&quot;",
    "'":"&#39;"
   }[c];
-
  });
-
 }
 
 function safeImageUrl(value){
-
  try{
-
   const url = new URL(value);
-
-  return url.protocol === "https:" ||
-   url.protocol === "http:"
+  return url.protocol === "https:" || url.protocol === "http:"
    ? url.href
    : "";
-
  }catch{
-
   return "";
-
  }
-
 }
 
 /* APPROVED MEMBER CHECK */
 
 async function getApprovedUser(){
-
  if(!db){
-
   throw new Error("Supabase connection is unavailable.");
-
  }
 
- const {data:{user},error:authError} =
-  await db.auth.getUser();
-
+ const {data:{user},error:authError} = await db.auth.getUser();
  if(authError) throw authError;
+ if(!user) throw new Error("Please login first.");
 
- if(!user){
-
-  throw new Error("Please login first.");
-
- }
-
- const {data:profile,error:profileError} =
-  await db
-   .from("profiles")
-   .select("village,account_status")
-   .eq("id",user.id)
-   .single();
+ const {data:profile,error:profileError} = await db
+  .from("profiles")
+  .select("village,account_status")
+  .eq("id",user.id)
+  .single();
 
  if(profileError) throw profileError;
 
@@ -623,48 +492,32 @@ async function getApprovedUser(){
   profile.village !== "Bandel" ||
   profile.account_status !== "approved"
  ){
-
   throw new Error(
    "Only approved Bandel members can enable notifications."
   );
-
  }
 
  return user;
-
 }
 
 /* LOAD VILLAGE NEWS */
 
 async function loadNews(){
-
- const box =
-  document.getElementById("newsList");
-
+ const box = document.getElementById("newsList");
  box.dataset.state = "loading";
  box.className = "news-status";
-
  applyLanguage();
 
  try{
+  if(!db) throw new Error("Supabase connection unavailable.");
 
-  if(!db){
-
-   throw new Error("Supabase connection unavailable.");
-
-  }
-
-  const {data:{user},error:authError} =
-   await db.auth.getUser();
-
+  const {data:{user},error:authError} = await db.auth.getUser();
   if(authError) throw authError;
 
   if(!user){
-
    box.dataset.state = "loginNews";
    applyLanguage();
    return;
-
   }
 
   await getApprovedUser();
@@ -678,21 +531,16 @@ async function loadNews(){
   if(error) throw error;
 
   if(!data || data.length === 0){
-
    box.dataset.state = "empty";
    applyLanguage();
    return;
-
   }
 
   box.dataset.state = "loaded";
   box.className = "";
 
   box.innerHTML = data.map(function(item){
-
-   const image =
-    safeImageUrl(item.image_url);
-
+   const image = safeImageUrl(item.image_url);
    const date = item.created_at
     ? new Date(item.created_at).toLocaleDateString(
        getLanguage() === "Odia" ? "or-IN" : "en-IN"
@@ -711,63 +559,39 @@ async function loadNews(){
      }
     </article>
    `;
-
   }).join("");
 
  }catch(error){
-
   console.error("News loading:",error);
-
-  const {data:{user}} =
-   await db.auth.getUser();
-
-  box.dataset.state =
-   user ? "failed" : "loginNews";
-
+  const {data:{user}} = await db.auth.getUser();
+  box.dataset.state = user ? "failed" : "loginNews";
   box.className = "news-status";
-
   applyLanguage();
-
  }
-
 }
 
 /* VAPID KEY CONVERSION */
 
 function urlBase64ToUint8Array(base64String){
-
- const padding = "=".repeat(
-  (4 - base64String.length % 4) % 4
- );
-
+ const padding = "=".repeat((4 - base64String.length % 4) % 4);
  const base64 = (base64String + padding)
   .replace(/-/g,"+")
   .replace(/_/g,"/");
-
  const raw = atob(base64);
-
- return Uint8Array.from(
-  [...raw].map(function(char){
-
-   return char.charCodeAt(0);
-
-  })
- );
-
+ return Uint8Array.from([...raw].map(function(char){
+  return char.charCodeAt(0);
+ }));
 }
 
 /* SAVE PUSH SUBSCRIPTION */
 
 async function saveSubscriptionWithoutUpsert(user,subscription){
-
  const keys = subscription.toJSON().keys;
 
  if(!keys || !keys.p256dh || !keys.auth){
-
   throw new Error(
    "Push subscription keys are missing. Please try again."
   );
-
  }
 
  const {data:existing,error:checkError} = await db
@@ -778,12 +602,7 @@ async function saveSubscriptionWithoutUpsert(user,subscription){
   .maybeSingle();
 
  if(checkError) throw checkError;
-
- if(existing){
-
-  return {alreadySaved:true};
-
- }
+ if(existing) return {alreadySaved:true};
 
  const {error:insertError} = await db
   .from("push_subscriptions")
@@ -795,178 +614,119 @@ async function saveSubscriptionWithoutUpsert(user,subscription){
   });
 
  if(insertError){
-
   if(insertError.code === "23505"){
-
    throw new Error(
     "This device subscription is already registered."
    );
-
   }
-
   throw insertError;
-
  }
 
  return {alreadySaved:false};
-
 }
 
 /* CHECK NOTIFICATIONS */
 
 async function setupNotifications(){
-
- const area =
-  document.getElementById("notificationArea");
-
- const button =
-  document.getElementById("enableNotifications");
-
- const status =
-  document.getElementById("notificationStatus");
+ const area = document.getElementById("notificationArea");
+ const button = document.getElementById("enableNotifications");
+ const status = document.getElementById("notificationStatus");
 
  try{
-
   const user = await getApprovedUser();
 
   if(
    !("serviceWorker" in navigator) ||
    !("PushManager" in window)
   ){
-
    area.hidden = false;
    button.hidden = true;
-
    status.textContent =
     "Push notifications are not supported by this browser.";
-
    return;
-
   }
 
   area.hidden = false;
 
   if(Notification.permission === "denied"){
-
    button.hidden = true;
-
    status.textContent =
     "Notifications are blocked in browser settings.";
-
    return;
-
   }
 
-  const registration =
-   await getServiceWorkerRegistration();
-
-  const existing =
-   await registration.pushManager.getSubscription();
+  const registration = await getServiceWorkerRegistration();
+  const existing = await registration.pushManager.getSubscription();
 
   if(existing){
-
    await saveSubscriptionWithoutUpsert(user,existing);
-
    button.hidden = true;
-
    status.textContent =
     "Notifications are enabled on this device.";
-
   }
 
  }catch(error){
-
   console.error("Notification setup:",error);
-
   area.hidden = false;
   button.hidden = false;
-
   status.textContent =
    error.message ||
    "Could not check notification settings. Please try again.";
-
  }
-
 }
 
 /* ENABLE PUSH NOTIFICATIONS */
 
 document.getElementById("enableNotifications")
  .addEventListener("click",async function(){
-
-  const button =
-   document.getElementById("enableNotifications");
-
-  const status =
-   document.getElementById("notificationStatus");
+  const button = document.getElementById("enableNotifications");
+  const status = document.getElementById("notificationStatus");
 
   button.disabled = true;
   status.textContent = "Please wait...";
 
   try{
-
    const user = await getApprovedUser();
 
    if(
     !("serviceWorker" in navigator) ||
     !("PushManager" in window)
    ){
-
     throw new Error(
      "This browser does not support push notifications."
     );
-
    }
 
-   const permission =
-    await Notification.requestPermission();
+   const permission = await Notification.requestPermission();
 
    if(permission !== "granted"){
-
     throw new Error(
      "Notification permission was not granted."
     );
-
    }
 
-   const registration =
-    await getServiceWorkerRegistration();
-
-   let subscription =
-    await registration.pushManager.getSubscription();
+   const registration = await getServiceWorkerRegistration();
+   let subscription = await registration.pushManager.getSubscription();
 
    if(!subscription){
-
-    subscription =
-     await registration.pushManager.subscribe({
-
-      userVisibleOnly:true,
-
-      applicationServerKey:
-       urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
-
-     });
-
+    subscription = await registration.pushManager.subscribe({
+     userVisibleOnly:true,
+     applicationServerKey:
+      urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+    });
    }
 
    await saveSubscriptionWithoutUpsert(user,subscription);
-
    button.hidden = true;
-
    status.textContent =
     "Notifications enabled successfully on this device!";
 
   }catch(error){
-
    console.error("Enable notifications:",error);
-
    status.textContent =
     error.message || "Could not enable notifications.";
-
    button.disabled = false;
-
   }
-
  });
 
 /* HOMEPAGE AUTHENTICATION
@@ -974,59 +734,40 @@ document.getElementById("enableNotifications")
 */
 
 (async function(){
-
- const notificationArea =
-  document.getElementById("notificationArea");
+ const notificationArea = document.getElementById("notificationArea");
 
  try{
-
   if(!db){
-
    throw new Error("Supabase connection unavailable.");
-
   }
 
-  const {data,error} =
-   await db.auth.getSession();
-
+  const {data,error} = await db.auth.getSession();
   if(error) throw error;
 
   // Public homepage: do not redirect logged-out visitors.
   document.documentElement.style.visibility = "visible";
 
   if(!data.session){
-
    notificationArea.hidden = true;
-
    loadNews();
-
    return;
-
   }
 
-  const member =
-   await window.bandelAuth.requireApprovedMember();
-
+  const member = await window.bandelAuth.requireApprovedMember();
   if(!member) return;
 
   loadNews();
   setupNotifications();
 
  }catch(error){
-
   console.error("Homepage access error:",error);
-
   document.documentElement.style.visibility = "visible";
-
   notificationArea.hidden = true;
-
   loadNews();
-
  }
-
 })();
 
 </script>
 
 </body>
-</html>
+ </html>

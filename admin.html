@@ -21,8 +21,10 @@ button:disabled{opacity:.6}
 .reject,.remove,.delete{background:#b42318}
 .logout{background:#555}
 .notice{background:#e9f7ee;padding:12px;border-radius:8px}
-.member-actions{display:flex;flex-wrap:wrap;gap:5px}
 .hidden{display:none}
+.news-card{border:1px solid #d5e8da;border-radius:9px;padding:12px;margin:12px 0}
+.news-card img{width:100%;max-height:220px;object-fit:cover;border-radius:8px}
+.news-date{font-size:13px;color:#64748b}
 </style>
 </head>
 
@@ -70,6 +72,12 @@ Manage Bandel members' registration requests here.
 <p id="newsMessage"></p>
 </div>
 
+<div class="panel">
+<h3 id="manageNewsTitle">🗞️ Manage Published Village News</h3>
+<p id="manageNewsInfo">Main Admin can permanently delete published village news.</p>
+<div id="publishedNews">Loading...</div>
+</div>
+
 <p id="message"></p>
 </div>
 
@@ -97,15 +105,19 @@ deleteInfo:"Main Admin can permanently delete approved normal members.",
 subTitle:"🛡️ Sub Admin Management",
 subInfo:"You can appoint only one approved Bandel member as Sub Admin.",
 newsTitle:"📰 Publish Village News",
+manageNewsTitle:"🗞️ Manage Published Village News",
+manageNewsInfo:"Main Admin can permanently delete published village news.",
 loading:"Loading...",
 noPending:"No pending requests.",
 noApproved:"No approved members.",
 noSub:"No Sub Admin has been appointed yet.",
+noNews:"No published village news found.",
 approve:"Approve",
 reject:"Reject",
 makeSub:"Make Sub Admin",
 removeSub:"Remove Sub Admin",
 delete:"Delete Member",
+deleteNews:"Delete News",
 member:"Member",
 error:"Error: ",
 success:"Member updated successfully.",
@@ -114,13 +126,17 @@ rejectConfirm:"Reject this member?",
 makeConfirm:"Make this member a Sub Admin?",
 removeConfirm:"Remove this member as Sub Admin?",
 deleteConfirm:"Permanently delete this member's account? This cannot be undone.",
+deleteNewsConfirm:"Permanently delete this village news? This cannot be undone.",
 subSuccess:"Sub Admin updated successfully.",
 deleteSuccess:"Member account permanently deleted.",
+deleteNewsSuccess:"Village news deleted successfully.",
 newsRequired:"Please enter both news title and details.",
 invalidUrl:"Please enter a valid photo URL.",
 publishing:"Publishing...",
 newsSuccess:"News successfully published! 🎉",
-loginAgain:"Please login again."
+loginAgain:"Please login again.",
+deleting:"Deleting...",
+publishedOn:"Published: "
 },
 Odia: {
 header:"ମୁଖ୍ୟ ଆଡମିନ୍ ଡ୍ୟାସବୋର୍ଡ 👑",
@@ -133,15 +149,19 @@ deleteInfo:"ମୁଖ୍ୟ ଆଡମିନ୍ ସାଧାରଣ ସଦସ୍�
 subTitle:"🛡️ ସବ୍ ଆଡମିନ୍ ପରିଚାଳନା",
 subInfo:"କେବଳ ଜଣେ ଅନୁମୋଦିତ ସଦସ୍ୟଙ୍କୁ ସବ୍ ଆଡମିନ୍ କରିପାରିବେ।",
 newsTitle:"📰 ଗାଁର ଖବର ପ୍ରକାଶ କରନ୍ତୁ",
+manageNewsTitle:"🗞️ ପ୍ରକାଶିତ ଗାଁ ଖବର ପରିଚାଳନା",
+manageNewsInfo:"ମୁଖ୍ୟ ଆଡମିନ୍ ପ୍ରକାଶିତ ଖବର ଡିଲିଟ୍ କରିପାରିବେ।",
 loading:"ଲୋଡ୍ ହେଉଛି...",
 noPending:"କୌଣସି ଅନୁରୋଧ ନାହିଁ।",
 noApproved:"କୌଣସି ଅନୁମୋଦିତ ସଦସ୍ୟ ନାହାନ୍ତି।",
 noSub:"କୌଣସି ସବ୍ ଆଡମିନ୍ ନିଯୁକ୍ତ ହୋଇନାହାନ୍ତି।",
+noNews:"କୌଣସି ପ୍ରକାଶିତ ଖବର ମିଳିଲା ନାହିଁ।",
 approve:"ଅନୁମୋଦନ",
 reject:"ପ୍ରତ୍ୟାଖ୍ୟାନ",
 makeSub:"ସବ୍ ଆଡମିନ୍ କରନ୍ତୁ",
 removeSub:"ସବ୍ ଆଡମିନ୍ ପଦ ହଟାନ୍ତୁ",
 delete:"ସଦସ୍ୟଙ୍କୁ ଡିଲିଟ୍ କରନ୍ତୁ",
+deleteNews:"ଖବର ଡିଲିଟ୍ କରନ୍ତୁ",
 member:"ସଦସ୍ୟ",
 error:"ତ୍ରୁଟି: ",
 success:"ସଦସ୍ୟଙ୍କ ସ୍ଥିତି ଅପଡେଟ୍ ହୋଇଛି।",
@@ -150,13 +170,17 @@ rejectConfirm:"ଏହି ସଦସ୍ୟଙ୍କୁ ପ୍ରତ୍ୟାଖ୍
 makeConfirm:"ଏହି ସଦସ୍ୟଙ୍କୁ ସବ୍ ଆଡମିନ୍ କରିବେ କି?",
 removeConfirm:"ଏହି ସଦସ୍ୟଙ୍କ ସବ୍ ଆଡମିନ୍ ପଦ ହଟାଇବେ କି?",
 deleteConfirm:"ଏହି ସଦସ୍ୟଙ୍କ ଆକାଉଣ୍ଟ ସ୍ଥାୟୀ ଭାବେ ଡିଲିଟ୍ କରିବେ କି?",
+deleteNewsConfirm:"ଏହି ଗାଁ ଖବର ସ୍ଥାୟୀ ଭାବେ ଡିଲିଟ୍ କରିବେ କି?",
 subSuccess:"ସବ୍ ଆଡମିନ୍ ସଫଳତାର ସହିତ ଅପଡେଟ୍ ହୋଇଛି।",
 deleteSuccess:"ସଦସ୍ୟଙ୍କ ଆକାଉଣ୍ଟ ଡିଲିଟ୍ ହୋଇଛି।",
+deleteNewsSuccess:"ଗାଁ ଖବର ଡିଲିଟ୍ ହୋଇଛି।",
 newsRequired:"ଦୟାକରି ଖବରର ଶୀର୍ଷକ ଓ ବିବରଣୀ ଲେଖନ୍ତୁ।",
 invalidUrl:"ଦୟାକରି ସଠିକ୍ ଫଟୋ URL ଲେଖନ୍ତୁ।",
 publishing:"ପ୍ରକାଶ ହେଉଛି...",
 newsSuccess:"ଖବର ସଫଳତାର ସହିତ ପ୍ରକାଶ ହୋଇଛି! 🎉",
-loginAgain:"ଦୟାକରି ପୁଣି ଲଗଇନ୍ କରନ୍ତୁ।"
+loginAgain:"ଦୟାକରି ପୁଣି ଲଗଇନ୍ କରନ୍ତୁ।",
+deleting:"ଡିଲିଟ୍ ହେଉଛି...",
+publishedOn:"ପ୍ରକାଶିତ: "
 }
 };
 
@@ -176,7 +200,9 @@ approvedTitle:"approved",
 deleteInfo:"deleteInfo",
 subAdminTitle:"subTitle",
 subAdminInfo:"subInfo",
-newsTitle:"newsTitle"
+newsTitle:"newsTitle",
+manageNewsTitle:"manageNewsTitle",
+manageNewsInfo:"manageNewsInfo"
 };
 
 Object.entries(ids).forEach(([id,key])=>{
@@ -230,6 +256,8 @@ const {data:users,error}=await db
 
 if(error){
 pending.textContent=t("error")+error.message;
+approved.textContent="";
+subs.textContent="";
 return;
 }
 
@@ -278,7 +306,7 @@ card.append(makeButton(t("makeSub"),()=>makeSubAdmin(user.id)));
 }
 
 card.append(
-makeButton(t("delete"),()=>deleteMember(user.id,user.full_name),"delete")
+makeButton(t("delete"),()=>deleteMember(user.id),"delete")
 );
 
 approved.append(card);
@@ -352,7 +380,7 @@ await loadUsers();
 async function deleteMember(id){
 if(!confirm(t("deleteConfirm")))return;
 
-showMessage("Deleting member...");
+showMessage(t("deleting"));
 
 const {data,error}=await db.rpc(
 "delete_approved_bandel_member",
@@ -366,6 +394,84 @@ return;
 
 showMessage(data || t("deleteSuccess"));
 await loadUsers();
+}
+
+async function loadPublishedNews(){
+const container=document.getElementById("publishedNews");
+container.textContent=t("loading");
+
+const {data:news,error}=await db
+.from("news")
+.select("id,title,content,image_url,created_at")
+.order("created_at",{ascending:false});
+
+if(error){
+container.textContent=t("error")+error.message;
+return;
+}
+
+container.replaceChildren();
+
+if(!news || news.length===0){
+container.textContent=t("noNews");
+return;
+}
+
+news.forEach(item=>{
+const card=document.createElement("div");
+card.className="news-card";
+
+const title=document.createElement("h3");
+title.textContent=item.title || "";
+
+const content=document.createElement("p");
+content.textContent=item.content || "";
+
+const date=document.createElement("p");
+date.className="news-date";
+date.textContent=t("publishedOn")+
+(item.created_at ? new Date(item.created_at).toLocaleString() : "");
+
+card.append(title,content);
+
+if(item.image_url){
+const img=document.createElement("img");
+img.src=item.image_url;
+img.alt=item.title || "Village news";
+img.loading="lazy";
+card.append(img);
+}
+
+card.append(date);
+
+const deleteButton=makeButton(
+t("deleteNews"),
+()=>deleteNews(item.id),
+"delete"
+);
+
+card.append(deleteButton);
+container.append(card);
+});
+}
+
+async function deleteNews(id){
+if(!confirm(t("deleteNewsConfirm")))return;
+
+showMessage(t("deleting"));
+
+const {data,error}=await db.rpc(
+"delete_bandel_news",
+{target_news_id:id}
+);
+
+if(error){
+showMessage(t("error")+error.message);
+return;
+}
+
+showMessage(data || t("deleteNewsSuccess"));
+await loadPublishedNews();
 }
 
 async function publishNews(){
@@ -415,6 +521,8 @@ document.getElementById("newsTitleInput").value="";
 document.getElementById("newsContent").value="";
 document.getElementById("newsImage").value="";
 
+await loadPublishedNews();
+
 }catch(error){
 msg.textContent=t("error")+error.message;
 }finally{
@@ -448,6 +556,7 @@ applyLanguage();
 document.documentElement.style.visibility="visible";
 
 await loadUsers();
+await loadPublishedNews();
 
 }catch(error){
 console.error(error);

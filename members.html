@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
@@ -129,6 +128,10 @@ footer{
   © 2026 Bandel Connect
 </footer>
 
+<!-- Supabase library must load before auth.js -->
+<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+<!-- Common authentication -->
 <script src="auth.js"></script>
 
 <script>
@@ -144,8 +147,12 @@ footer{
 
   try{
 
+    if(!window.supabase){
+      throw new Error("Supabase library not loaded.");
+    }
+
     if(!window.bandelAuth || !window.bandelAuth.db){
-      throw new Error("Bandel Connect authentication not loaded.");
+      throw new Error("Bandel authentication not loaded.");
     }
 
     // Check approved member access

@@ -6,103 +6,235 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google" content="notranslate">
 <title>Members - Bandel Connect</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f0fdf4;color:#173b25;font-family:'Noto Sans',sans-serif}
-header{background:#14532d;color:white;padding:18px;text-align:center}
+
+html{visibility:hidden}
+
+body{
+  margin:0;
+  background:#f0fdf4;
+  color:#173b25;
+  font-family:'Noto Sans',sans-serif;
+}
+
+header{
+  background:#14532d;
+  color:white;
+  padding:18px;
+  text-align:center;
+}
+
 header h2{margin:0}
-main{max-width:850px;margin:20px auto;padding:15px}
-a{color:#166534}
-#status{text-align:center;padding:20px}
-#members{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
-.member{background:white;border:1px solid #bbf7d0;border-radius:12px;padding:18px;text-align:center}
-.member img{width:85px;height:85px;border-radius:50%;object-fit:cover;background:#dcfce7}
-.member h3{margin:10px 0 5px;font-size:17px}
-.member p{margin:4px;color:#64748b}
-.back{display:inline-block;margin-bottom:18px}
+header p{margin:8px 0 0;font-size:13px}
+
+main{
+  max-width:850px;
+  margin:20px auto;
+  padding:15px;
+}
+
+.back{
+  display:inline-block;
+  margin-bottom:18px;
+  color:#166534;
+}
+
+#status{
+  text-align:center;
+  padding:20px;
+  color:#475569;
+}
+
+#members{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+}
+
+.member{
+  background:white;
+  border:1px solid #bbf7d0;
+  border-radius:12px;
+  padding:20px;
+  text-align:center;
+}
+
+.member img{
+  width:85px;
+  height:85px;
+  border-radius:50%;
+  object-fit:cover;
+  background:#dcfce7;
+}
+
+.avatar-placeholder{
+  width:85px;
+  height:85px;
+  margin:auto;
+  border-radius:50%;
+  background:#dcfce7;
+  color:#166534;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  font-weight:700;
+}
+
+.member h3{
+  margin:12px 0 5px;
+  font-size:17px;
+}
+
+.member p{
+  margin:4px;
+  color:#64748b;
+  font-size:14px;
+}
+
+footer{
+  text-align:center;
+  padding:20px;
+  color:#64748b;
+  font-size:12px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
-<h2>🌿 Bandel Connect</h2>
-<p>Our Village Members</p>
+  <h2>🌿 Bandel Connect</h2>
+  <p>Our Village Members</p>
 </header>
+
 <main>
-<a class="back" href="index.html">← Back to Home</a>
-<h2>👥 Bandel Members</h2>
-<p>Meet our approved community members.</p>
-<div id="status">Loading members...</div>
-<div id="members"></div>
+
+  <a class="back" href="index.html">← Back to Home</a>
+
+  <h2>👥 Bandel Members</h2>
+  <p>Meet our approved community members.</p>
+
+  <div id="status">Checking member access...</div>
+  <div id="members"></div>
+
 </main>
 
+<footer>
+  © 2026 Bandel Connect
+</footer>
+
 <script src="auth.js"></script>
+
 <script>
 (async function(){
-  const status=document.getElementById('status');
-  const container=document.getElementById('members');
+
+  const status = document.getElementById("status");
+  const container = document.getElementById("members");
+
+  function showError(message){
+    status.textContent = message;
+    document.documentElement.style.visibility = "visible";
+  }
 
   try{
-    if(!window.supabase){
-      throw new Error('Supabase client not found. Check auth.js.');
+
+    if(!window.bandelAuth || !window.bandelAuth.db){
+      throw new Error("Bandel Connect authentication not loaded.");
     }
 
-    const db=window.supabase;
+    // Check approved member access
+    const access = await window.bandelAuth.requireApprovedMember();
 
-    const {data:{user},error:authError}=await db.auth.getUser();
-    if(authError || !user){
-      status.textContent='Please login to view members.';
+    if(!access){
       return;
     }
 
-    const {data:profile,error:profileError}=await db
-      .from('profiles')
-      .select('account_status,village')
-      .eq('id',user.id)
-      .single();
+    const db = access.db || window.bandelAuth.db;
 
-    if(profileError || !profile ||
-       profile.account_status!=='approved' ||
-       profile.village!=='Bandel'){
-      status.textContent='Only approved Bandel members can view this page.';
+    // Load approved member directory
+    const {data, error} = await db.rpc(
+      "get_approved_member_directory"
+    );
+
+    if(error){
+      console.error("Directory error:", error);
+      throw error;
+    }
+
+    container.innerHTML = "";
+    status.textContent = "";
+
+    if(!data || data.length === 0){
+      status.textContent = "No approved members found.";
+      document.documentElement.style.visibility = "visible";
       return;
     }
 
-    const {data,error}=await db.rpc('get_approved_member_directory');
+    data.forEach(member => {
 
-    if(error) throw error;
+      const card = document.createElement("div");
+      card.className = "member";
 
-    status.textContent='';
+      const name = member.full_name || "Bandel Member";
+      const initial = name.trim().charAt(0).toUpperCase() || "M";
 
-    if(!data || data.length===0){
-      status.textContent='No approved members found.';
-      return;
-    }
+      if(member.avatar_url){
 
-    data.forEach(member=>{
-      const card=document.createElement('div');
-      card.className='member';
+        const img = document.createElement("img");
+        img.src = member.avatar_url;
+        img.alt = "Member profile photo";
 
-      const img=document.createElement('img');
-      img.src=member.avatar_url || 'https://placehold.co/100x100?text=Member';
-      img.alt='Member profile photo';
+        img.onerror = function(){
+          const placeholder = document.createElement("div");
+          placeholder.className = "avatar-placeholder";
+          placeholder.textContent = initial;
+          img.replaceWith(placeholder);
+        };
 
-      const name=document.createElement('h3');
-      name.textContent=member.full_name || 'Bandel Member';
+        card.appendChild(img);
 
-      const village=document.createElement('p');
-      village.textContent=member.village || 'Bandel';
+      }else{
 
-      card.append(img,name,village);
+        const placeholder = document.createElement("div");
+        placeholder.className = "avatar-placeholder";
+        placeholder.textContent = initial;
+        card.appendChild(placeholder);
+
+      }
+
+      const heading = document.createElement("h3");
+      heading.textContent = name;
+
+      const village = document.createElement("p");
+      village.textContent = member.village || "Bandel";
+
+      card.appendChild(heading);
+      card.appendChild(village);
+
       container.appendChild(card);
+
     });
 
+    document.documentElement.style.visibility = "visible";
+
   }catch(error){
-    console.error(error);
-    status.textContent='Unable to load members. Please try again.';
+
+    console.error("Members page error:", error);
+
+    showError(
+      "Unable to load members. Please check your login and try again."
+    );
+
   }
+
 })();
 </script>
+
 </body>
 </html>

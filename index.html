@@ -11,10 +11,8 @@
 <title>Bandel Connect – Your Village, Your Community</title>
 
 <meta name="description" content="Welcome to Bandel Connect, the online community for Bandel village. Connect with your people, discover village news, events, local jobs and community updates. Apna gaon, apne log, apni community.">
-
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="googlebot" content="index, follow">
-
 <link rel="canonical" href="https://trinathdev.github.io/bandel-connect/">
 
 <meta name="theme-color" content="#14532d">
@@ -175,8 +173,6 @@ header p{margin:10px 0}
  margin:25px 10px 18px
 }
 
-/* PUBLIC SEO INTRODUCTION */
-
 .public-info{
  max-width:900px;
  margin:10px auto 25px;
@@ -208,8 +204,6 @@ html[lang="or"] .feature-list{
  padding-left:0;
  padding-right:22px
 }
-
-/* FAQ */
 
 .faq-item{
  border:1px solid #b7dfc5;
@@ -334,8 +328,6 @@ footer{
 <div id="notificationStatus"></div>
 </div>
 
-<!-- PUBLIC INTRODUCTION FOR VISITORS AND SEARCH ENGINES -->
-
 <section class="public-info">
 
  <article class="info-card">
@@ -387,45 +379,32 @@ footer{
   <div class="faq-item">
    <details>
     <summary id="faqQ1">What is Bandel Connect?</summary>
-    <p id="faqA1">
-     Bandel Connect is an online community platform for Bandel village,
-     created to help people connect and discover community updates.
-    </p>
+    <p id="faqA1">Bandel Connect is an online community platform for Bandel village, created to help people connect and discover community updates.</p>
    </details>
   </div>
 
   <div class="faq-item">
    <details>
     <summary id="faqQ2">What can I find on Bandel Connect?</summary>
-    <p id="faqA2">
-     Members can access village news, photos, videos, events,
-     local jobs and Buy & Sell features.
-    </p>
+    <p id="faqA2">Members can access village news, photos, videos, events, local jobs and Buy & Sell features.</p>
    </details>
   </div>
 
   <div class="faq-item">
    <details>
     <summary id="faqQ3">Who can join Bandel Connect?</summary>
-    <p id="faqA3">
-     People from the Bandel community can register.
-     Access to member features requires account approval.
-    </p>
+    <p id="faqA3">People from the Bandel community can register. Access to member features requires account approval.</p>
    </details>
   </div>
 
   <div class="faq-item">
    <details>
     <summary id="faqQ4">Is registration required?</summary>
-    <p id="faqA4">
-     Visitors can view the public homepage. Registration and approval
-     are required for protected member features.
-    </p>
+    <p id="faqA4">Visitors can view the public homepage. Registration and approval are required for protected member features.</p>
    </details>
   </div>
 
  </article>
-
 </section>
 
 <h2 class="section-title" id="latestNews">📰 Latest Village News</h2>
@@ -466,6 +445,12 @@ footer{
 <a class="item" href="buy-sell.html">
 <span class="emoji">🛒</span>
 <span id="buySell">Buy & Sell</span>
+</a>
+
+<!-- NEW MEMBER DIRECTORY BUTTON -->
+<a class="item" href="members.html">
+<span class="emoji">👥</span>
+<span id="members">Members</span>
 </a>
 
 <a class="item" href="profile.html">
@@ -536,18 +521,14 @@ window.addEventListener("beforeinstallprompt",function(event){
 
 installButton.addEventListener("click",async function(){
  if(!deferredInstallPrompt){
-  installStatus.textContent =
-   "Install option is not available yet. Please use Chrome menu if available.";
+  installStatus.textContent = "Install option is not available yet. Please use Chrome menu if available.";
   return;
  }
  installButton.disabled = true;
  try{
   deferredInstallPrompt.prompt();
   const choice = await deferredInstallPrompt.userChoice;
-  installStatus.textContent =
-   choice.outcome === "accepted"
-    ? "Installation accepted."
-    : "Installation was cancelled.";
+  installStatus.textContent = choice.outcome === "accepted" ? "Installation accepted." : "Installation was cancelled.";
   deferredInstallPrompt = null;
  }catch(error){
   console.error("Install error:",error);
@@ -609,6 +590,7 @@ const translations = {
   events:"Events",
   jobs:"Village Jobs",
   buySell:"Buy & Sell",
+  members:"Members",
   profile:"My Profile",
   languageLabel:"Language",
   copyright:"© 2026 Bandel Connect",
@@ -656,6 +638,7 @@ const translations = {
   events:"କାର୍ଯ୍ୟକ୍ରମ",
   jobs:"ଗାଁର କାମ",
   buySell:"କିଣା ଓ ବିକ୍ରି",
+  members:"ସଦସ୍ୟମାନେ",
   profile:"ମୋ ପ୍ରୋଫାଇଲ୍",
   languageLabel:"ଭାଷା",
   copyright:"© 2026 ବଣ୍ଡେଲ କନେକ୍ଟ",
@@ -669,9 +652,7 @@ const translations = {
 };
 
 function getLanguage(){
- return localStorage.getItem("bandel_language") === "Odia"
-  ? "Odia"
-  : "English";
+ return localStorage.getItem("bandel_language") === "Odia" ? "Odia" : "English";
 }
 
 function applyLanguage(){
@@ -729,9 +710,7 @@ function safeText(value){
 function safeImageUrl(value){
  try{
   const url = new URL(value);
-  return url.protocol === "https:" || url.protocol === "http:"
-   ? url.href
-   : "";
+  return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
  }catch{
   return "";
  }
@@ -740,9 +719,7 @@ function safeImageUrl(value){
 /* APPROVED MEMBER CHECK */
 
 async function getApprovedUser(){
- if(!db){
-  throw new Error("Supabase connection is unavailable.");
- }
+ if(!db) throw new Error("Supabase connection is unavailable.");
 
  const {data:{user},error:authError} = await db.auth.getUser();
  if(authError) throw authError;
@@ -756,14 +733,8 @@ async function getApprovedUser(){
 
  if(profileError) throw profileError;
 
- if(
-  !profile ||
-  profile.village !== "Bandel" ||
-  profile.account_status !== "approved"
- ){
-  throw new Error(
-   "Only approved Bandel members can enable notifications."
-  );
+ if(!profile || profile.village !== "Bandel" || profile.account_status !== "approved"){
+  throw new Error("Only approved Bandel members can enable notifications.");
  }
 
  return user;
@@ -811,9 +782,7 @@ async function loadNews(){
   box.innerHTML = data.map(function(item){
    const image = safeImageUrl(item.image_url);
    const date = item.created_at
-    ? new Date(item.created_at).toLocaleDateString(
-       getLanguage() === "Odia" ? "or-IN" : "en-IN"
-      )
+    ? new Date(item.created_at).toLocaleDateString(getLanguage() === "Odia" ? "or-IN" : "en-IN")
     : "";
 
    return `
@@ -821,11 +790,7 @@ async function loadNews(){
      <h3>${safeText(item.title)}</h3>
      <div>${safeText(date)}</div>
      <p>${safeText(item.content)}</p>
-     ${
-      image
-       ? `<img src="${safeText(image)}" alt="Village news photo" loading="lazy">`
-       : ""
-     }
+     ${image ? `<img src="${safeText(image)}" alt="Village news photo" loading="lazy">` : ""}
     </article>
    `;
   }).join("");
@@ -843,13 +808,9 @@ async function loadNews(){
 
 function urlBase64ToUint8Array(base64String){
  const padding = "=".repeat((4 - base64String.length % 4) % 4);
- const base64 = (base64String + padding)
-  .replace(/-/g,"+")
-  .replace(/_/g,"/");
+ const base64 = (base64String + padding).replace(/-/g,"+").replace(/_/g,"/");
  const raw = atob(base64);
- return Uint8Array.from([...raw].map(function(char){
-  return char.charCodeAt(0);
- }));
+ return Uint8Array.from([...raw].map(function(char){return char.charCodeAt(0);}));
 }
 
 /* SAVE PUSH SUBSCRIPTION */
@@ -858,9 +819,7 @@ async function saveSubscriptionWithoutUpsert(user,subscription){
  const keys = subscription.toJSON().keys;
 
  if(!keys || !keys.p256dh || !keys.auth){
-  throw new Error(
-   "Push subscription keys are missing. Please try again."
-  );
+  throw new Error("Push subscription keys are missing. Please try again.");
  }
 
  const {data:existing,error:checkError} = await db
@@ -884,9 +843,7 @@ async function saveSubscriptionWithoutUpsert(user,subscription){
 
  if(insertError){
   if(insertError.code === "23505"){
-   throw new Error(
-    "This device subscription is already registered."
-   );
+   throw new Error("This device subscription is already registered.");
   }
   throw insertError;
  }
@@ -904,14 +861,10 @@ async function setupNotifications(){
  try{
   const user = await getApprovedUser();
 
-  if(
-   !("serviceWorker" in navigator) ||
-   !("PushManager" in window)
-  ){
+  if(!("serviceWorker" in navigator) || !("PushManager" in window)){
    area.hidden = false;
    button.hidden = true;
-   status.textContent =
-    "Push notifications are not supported by this browser.";
+   status.textContent = "Push notifications are not supported by this browser.";
    return;
   }
 
@@ -919,8 +872,7 @@ async function setupNotifications(){
 
   if(Notification.permission === "denied"){
    button.hidden = true;
-   status.textContent =
-    "Notifications are blocked in browser settings.";
+   status.textContent = "Notifications are blocked in browser settings.";
    return;
   }
 
@@ -930,17 +882,14 @@ async function setupNotifications(){
   if(existing){
    await saveSubscriptionWithoutUpsert(user,existing);
    button.hidden = true;
-   status.textContent =
-    "Notifications are enabled on this device.";
+   status.textContent = "Notifications are enabled on this device.";
   }
 
  }catch(error){
   console.error("Notification setup:",error);
   area.hidden = false;
   button.hidden = false;
-  status.textContent =
-   error.message ||
-   "Could not check notification settings. Please try again.";
+  status.textContent = error.message || "Could not check notification settings. Please try again.";
  }
 }
 
@@ -957,21 +906,14 @@ document.getElementById("enableNotifications")
   try{
    const user = await getApprovedUser();
 
-   if(
-    !("serviceWorker" in navigator) ||
-    !("PushManager" in window)
-   ){
-    throw new Error(
-     "This browser does not support push notifications."
-    );
+   if(!("serviceWorker" in navigator) || !("PushManager" in window)){
+    throw new Error("This browser does not support push notifications.");
    }
 
    const permission = await Notification.requestPermission();
 
    if(permission !== "granted"){
-    throw new Error(
-     "Notification permission was not granted."
-    );
+    throw new Error("Notification permission was not granted.");
    }
 
    const registration = await getServiceWorkerRegistration();
@@ -980,20 +922,17 @@ document.getElementById("enableNotifications")
    if(!subscription){
     subscription = await registration.pushManager.subscribe({
      userVisibleOnly:true,
-     applicationServerKey:
-      urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+     applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
     });
    }
 
    await saveSubscriptionWithoutUpsert(user,subscription);
    button.hidden = true;
-   status.textContent =
-    "Notifications enabled successfully on this device!";
+   status.textContent = "Notifications enabled successfully on this device!";
 
   }catch(error){
    console.error("Enable notifications:",error);
-   status.textContent =
-    error.message || "Could not enable notifications.";
+   status.textContent = error.message || "Could not enable notifications.";
    button.disabled = false;
   }
  });
@@ -1004,9 +943,7 @@ document.getElementById("enableNotifications")
  const notificationArea = document.getElementById("notificationArea");
 
  try{
-  if(!db){
-   throw new Error("Supabase connection unavailable.");
-  }
+  if(!db) throw new Error("Supabase connection unavailable.");
 
   const {data,error} = await db.auth.getSession();
   if(error) throw error;

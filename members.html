@@ -1,0 +1,108 @@
+
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<title>Members - Bandel Connect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0fdf4;color:#173b25;font-family:'Noto Sans',sans-serif}
+header{background:#14532d;color:white;padding:18px;text-align:center}
+header h2{margin:0}
+main{max-width:850px;margin:20px auto;padding:15px}
+a{color:#166534}
+#status{text-align:center;padding:20px}
+#members{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.member{background:white;border:1px solid #bbf7d0;border-radius:12px;padding:18px;text-align:center}
+.member img{width:85px;height:85px;border-radius:50%;object-fit:cover;background:#dcfce7}
+.member h3{margin:10px 0 5px;font-size:17px}
+.member p{margin:4px;color:#64748b}
+.back{display:inline-block;margin-bottom:18px}
+</style>
+</head>
+<body>
+<header>
+<h2>🌿 Bandel Connect</h2>
+<p>Our Village Members</p>
+</header>
+<main>
+<a class="back" href="index.html">← Back to Home</a>
+<h2>👥 Bandel Members</h2>
+<p>Meet our approved community members.</p>
+<div id="status">Loading members...</div>
+<div id="members"></div>
+</main>
+
+<script src="auth.js"></script>
+<script>
+(async function(){
+  const status=document.getElementById('status');
+  const container=document.getElementById('members');
+
+  try{
+    if(!window.supabase){
+      throw new Error('Supabase client not found. Check auth.js.');
+    }
+
+    const db=window.supabase;
+
+    const {data:{user},error:authError}=await db.auth.getUser();
+    if(authError || !user){
+      status.textContent='Please login to view members.';
+      return;
+    }
+
+    const {data:profile,error:profileError}=await db
+      .from('profiles')
+      .select('account_status,village')
+      .eq('id',user.id)
+      .single();
+
+    if(profileError || !profile ||
+       profile.account_status!=='approved' ||
+       profile.village!=='Bandel'){
+      status.textContent='Only approved Bandel members can view this page.';
+      return;
+    }
+
+    const {data,error}=await db.rpc('get_approved_member_directory');
+
+    if(error) throw error;
+
+    status.textContent='';
+
+    if(!data || data.length===0){
+      status.textContent='No approved members found.';
+      return;
+    }
+
+    data.forEach(member=>{
+      const card=document.createElement('div');
+      card.className='member';
+
+      const img=document.createElement('img');
+      img.src=member.avatar_url || 'https://placehold.co/100x100?text=Member';
+      img.alt='Member profile photo';
+
+      const name=document.createElement('h3');
+      name.textContent=member.full_name || 'Bandel Member';
+
+      const village=document.createElement('p');
+      village.textContent=member.village || 'Bandel';
+
+      card.append(img,name,village);
+      container.appendChild(card);
+    });
+
+  }catch(error){
+    console.error(error);
+    status.textContent='Unable to load members. Please try again.';
+  }
+})();
+</script>
+</body>
+</html>

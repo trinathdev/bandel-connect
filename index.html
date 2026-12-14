@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
@@ -109,7 +110,29 @@
 <style>
 html{visibility:hidden}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:white;color:#174d32;line-height:1.6}
+
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:white;
+color:#174d32;
+line-height:1.6;
+display:flex;
+flex-direction:column;
+}
+
+/* HOMEPAGE SECTION ORDER */
+header{order:1}
+.welcome{order:2}
+.actions{order:3}
+#installArea{order:4}
+#notificationArea{order:5}
+#latestNews{order:6}
+.news-section{order:7}
+#explore{order:8}
+main.grid{order:9}
+.public-info{order:10}
+footer{order:11}
 
 html[lang="or"] body,
 html[lang="or"] button,
@@ -128,6 +151,7 @@ font-family:"Noto Sans Oriya",sans-serif
 header{background:#14532d;color:white;padding:22px 12px;text-align:center}
 header h1{margin:0;font-size:27px}
 header p{margin:10px 0}
+
 .welcome{text-align:center;padding:25px 12px}
 .welcome h2{font-size:27px;margin-bottom:10px}
 
@@ -140,6 +164,7 @@ header p{margin:10px 0}
 #notificationStatus,#installStatus{font-size:13px;margin-top:9px;color:#55745e;overflow-wrap:anywhere}
 
 .section-title{text-align:center;color:#14532d;margin:25px 10px 18px}
+
 .public-info{max-width:900px;margin:10px auto 25px;padding:20px 15px}
 .info-card{border:1px solid #b7dfc5;border-radius:12px;padding:20px;margin-bottom:15px;background:#fff}
 .info-card h2,.info-card h3{color:#14532d;margin-top:0;line-height:1.4}
@@ -163,6 +188,7 @@ html[lang="or"] .feature-list{padding-left:0;padding-right:22px}
 .emoji{display:block;font-size:32px;margin-bottom:10px}
 .language-item{gap:10px}
 #bandelLanguage{width:90%;max-width:180px;padding:11px;border:1px solid #a7d9b5;border-radius:8px;background:white;color:#14532d;font-size:15px}
+
 footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 
 @media(min-width:650px){
@@ -197,6 +223,34 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 <button id="enableNotifications">🔔 Enable Notifications</button>
 <div id="notificationStatus"></div>
 </div>
+
+<h2 class="section-title" id="latestNews">📰 Latest Village News</h2>
+
+<section class="news-section">
+<div id="newsList" class="news-status">News loading...</div>
+</section>
+
+<h2 class="section-title" id="explore">🌿 Explore Bandel</h2>
+
+<main class="grid">
+<a class="item" href="news.html"><span class="emoji">📰</span><span id="news">News</span></a>
+<a class="item" href="photos.html"><span class="emoji">📸</span><span id="photos">Photos</span></a>
+<a class="item" href="videos.html"><span class="emoji">🎥</span><span id="videos">Videos</span></a>
+<a class="item" href="events.html"><span class="emoji">🎉</span><span id="events">Events</span></a>
+<a class="item" href="jobs.html"><span class="emoji">💼</span><span id="jobs">Village Jobs</span></a>
+<a class="item" href="buy-sell.html"><span class="emoji">🛒</span><span id="buySell">Buy & Sell</span></a>
+<a class="item" href="members.html"><span class="emoji">👥</span><span id="members">Members</span></a>
+<a class="item" href="profile.html"><span class="emoji">👤</span><span id="profile">My Profile</span></a>
+
+<div class="item language-item">
+<span class="emoji">🌐</span>
+<label for="bandelLanguage" id="languageLabel">Language</label>
+<select id="bandelLanguage">
+<option value="English">English</option>
+<option value="Odia">Odia</option>
+</select>
+</div>
+</main>
 
 <section class="public-info">
 
@@ -245,35 +299,8 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 <div class="faq-item"><details><summary id="faqQ3">Who can join Bandel Connect?</summary><p id="faqA3">People from the Bandel community can register. Access to member features requires account approval.</p></details></div>
 <div class="faq-item"><details><summary id="faqQ4">Is registration required?</summary><p id="faqA4">Visitors can view the public homepage. Registration and approval are required for protected member features.</p></details></div>
 </article>
+
 </section>
-
-<h2 class="section-title" id="latestNews">📰 Latest Village News</h2>
-<section class="news-section">
-<div id="newsList" class="news-status">News loading...</div>
-</section>
-
-<h2 class="section-title" id="explore">🌿 Explore Bandel</h2>
-<main class="grid">
-
-<a class="item" href="news.html"><span class="emoji">📰</span><span id="news">News</span></a>
-<a class="item" href="photos.html"><span class="emoji">📸</span><span id="photos">Photos</span></a>
-<a class="item" href="videos.html"><span class="emoji">🎥</span><span id="videos">Videos</span></a>
-<a class="item" href="events.html"><span class="emoji">🎉</span><span id="events">Events</span></a>
-<a class="item" href="jobs.html"><span class="emoji">💼</span><span id="jobs">Village Jobs</span></a>
-<a class="item" href="buy-sell.html"><span class="emoji">🛒</span><span id="buySell">Buy & Sell</span></a>
-<a class="item" href="members.html"><span class="emoji">👥</span><span id="members">Members</span></a>
-<a class="item" href="profile.html"><span class="emoji">👤</span><span id="profile">My Profile</span></a>
-
-<div class="item language-item">
-<span class="emoji">🌐</span>
-<label for="bandelLanguage" id="languageLabel">Language</label>
-<select id="bandelLanguage">
-<option value="English">English</option>
-<option value="Odia">Odia</option>
-</select>
-</div>
-
-</main>
 
 <footer>
 <p id="copyright">© 2026 Bandel Connect</p>

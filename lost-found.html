@@ -87,7 +87,19 @@ button:disabled{opacity:.6}
 <input id="itemName" maxlength="120" required placeholder="Example: Mobile Phone">
 
 <label id="categoryLabel">Category</label>
-<select id="category" required></select>
+<select id="category" required>
+<option value="">Select Category</option>
+<option value="Mobile & Electronics">Mobile & Electronics</option>
+<option value="Wallet & Money">Wallet & Money</option>
+<option value="Documents">Documents</option>
+<option value="Keys">Keys</option>
+<option value="Jewellery">Jewellery</option>
+<option value="Clothes & Bags">Clothes & Bags</option>
+<option value="Vehicle">Vehicle</option>
+<option value="Pets">Pets</option>
+<option value="Books & School Items">Books & School Items</option>
+<option value="Other">Other</option>
+</select>
 
 <label id="descriptionLabel">Description</label>
 <textarea id="description" maxlength="2000" required></textarea>
@@ -122,7 +134,19 @@ button:disabled{opacity:.6}
 <option value="closed">Closed</option>
 </select>
 </div>
-<select id="categoryFilter"></select>
+<select id="categoryFilter">
+<option value="all">All Categories</option>
+<option value="Mobile & Electronics">Mobile & Electronics</option>
+<option value="Wallet & Money">Wallet & Money</option>
+<option value="Documents">Documents</option>
+<option value="Keys">Keys</option>
+<option value="Jewellery">Jewellery</option>
+<option value="Clothes & Bags">Clothes & Bags</option>
+<option value="Vehicle">Vehicle</option>
+<option value="Pets">Pets</option>
+<option value="Books & School Items">Books & School Items</option>
+<option value="Other">Other</option>
+</select>
 <div class="tabs">
 <button id="activeTab" class="active-tab" type="button">All Posts</button>
 <button id="historyTab" class="secondary" type="button">History</button>
@@ -134,114 +158,246 @@ button:disabled{opacity:.6}
 
 <script>
 "use strict";
+
 const db=window.bandelAuth.db;
 const $=id=>document.getElementById(id);
 
-let currentUser=null,currentProfile=null;
-let allItems=[],allHistory=[],signedPhotos={};
+let currentUser=null;
+let currentProfile=null;
+let language="en";
+let allItems=[];
+let allHistory=[];
+let signedPhotos={};
 let activeView="all";
 
 const categories=[
-"Mobile & Electronics","Wallet & Money","Documents","Keys",
-"Jewellery","Clothes & Bags","Vehicle","Pets",
-"Books & School Items","Other"
+"Mobile & Electronics",
+"Wallet & Money",
+"Documents",
+"Keys",
+"Jewellery",
+"Clothes & Bags",
+"Vehicle",
+"Pets",
+"Books & School Items",
+"Other"
 ];
 
 const translations={
 en:{
-heading:"Lost & Found",subtitle:"Village Lost and Found Service",
-language:"Language",back:"← Back to Home",welcome:"Welcome",
-logout:"Logout",aboutHeading:"Help return lost items to their owners",
+heading:"Lost & Found",
+subtitle:"Village Lost and Found Service",
+language:"Language",
+back:"← Back to Home",
+welcome:"Welcome",
+logout:"Logout",
+aboutHeading:"Help return lost items to their owners",
 aboutText:"Report items lost or found in Bandel village. All approved members can view posts and history.",
-total:"Total Posts",lost:"Lost",found:"Found",returnedCount:"Returned",
-submitHeading:"Report an Item",type:"Report Type",lostOption:"Lost Item",
-foundOption:"Found Item",name:"Item Name",category:"Category",
-selectCategory:"Select Category",description:"Description",
-location:"Location",date:"Lost / Found Date",
-photo:"Photo (Optional, maximum 100 MB)",submit:"Submit Report",
-submitting:"Submitting...",submitted:"Report submitted successfully!",
-browse:"Browse Lost & Found",search:"Search item name, description or location",
-all:"All Reports",allStatuses:"All Statuses",open:"Open",
-returned:"Returned",closed:"Closed",allCategories:"All Categories",
-activeTab:"All Posts",historyTab:"History",
+total:"Total Posts",
+lost:"Lost",
+found:"Found",
+returnedCount:"Returned",
+submitHeading:"Report an Item",
+type:"Report Type",
+lostOption:"Lost Item",
+foundOption:"Found Item",
+name:"Item Name",
+category:"Category",
+selectCategory:"Select Category",
+description:"Description",
+location:"Location",
+date:"Lost / Found Date",
+photo:"Photo (Optional, maximum 100 MB)",
+submit:"Submit Report",
+submitting:"Submitting...",
+submitted:"Report submitted successfully!",
+browse:"Browse Lost & Found",
+search:"Search item name, description or location",
+all:"All Reports",
+allStatuses:"All Statuses",
+open:"Open",
+returned:"Returned",
+closed:"Closed",
+allCategories:"All Categories",
+activeTab:"All Posts",
+historyTab:"History",
 historyInfo:"All approved members can see history.",
-loading:"Loading...",noItems:"No matching reports found.",
-lostBy:"Lost By",foundBy:"Found By",reported:"Reported On",
-status:"Status",markReturned:"Mark Returned",markClosed:"Close Post",
-delete:"Delete Post",confirmDelete:"Permanently delete this post and its history?",
-deleteSuccess:"Post deleted successfully.",statusSuccess:"Status updated.",
-noHistory:"No status changes recorded.",historyHeading:"Status History",
+loading:"Loading...",
+noItems:"No matching reports found.",
+lostBy:"Lost By",
+foundBy:"Found By",
+reported:"Reported On",
+status:"Status",
+markReturned:"Mark Returned",
+markClosed:"Close Post",
+delete:"Delete Post",
+confirmDelete:"Permanently delete this post and its history?",
+deleteSuccess:"Post deleted successfully.",
+statusSuccess:"Status updated.",
+noHistory:"No status changes recorded.",
+historyHeading:"Status History",
 photoLarge:"Photo must be 100 MB or smaller.",
 photoType:"Only JPG, PNG and WEBP images are allowed.",
-error:"Error: ",confirmStatus:"Update this status?"
+error:"Error: ",
+confirmStatus:"Update this status?"
 },
 or:{
 heading:"ହଜିଥିବା ଏବଂ ମିଳିଥିବା ଜିନିଷ",
 subtitle:"ଗ୍ରାମର ହଜିଥିବା ଏବଂ ମିଳିଥିବା ସେବା",
-language:"ଭାଷା",back:"← ମୁଖ୍ୟ ପୃଷ୍ଠାକୁ ଫେରନ୍ତୁ",
-welcome:"ସ୍ୱାଗତ",logout:"ଲଗ୍ ଆଉଟ୍",
+language:"ଭାଷା",
+back:"← ମୁଖ୍ୟ ପୃଷ୍ଠାକୁ ଫେରନ୍ତୁ",
+welcome:"ସ୍ୱାଗତ",
+logout:"ଲଗ୍ ଆଉଟ୍",
 aboutHeading:"ହଜିଥିବା ଜିନିଷ ମାଲିକଙ୍କୁ ଫେରାଇବାରେ ସହଯୋଗ କରନ୍ତୁ",
 aboutText:"ବଣ୍ଡେଲ ଗ୍ରାମରେ ହଜିଥିବା କିମ୍ବା ମିଳିଥିବା ଜିନିଷ ବିଷୟରେ ରିପୋର୍ଟ କରନ୍ତୁ।",
-total:"ମୋଟ ପୋଷ୍ଟ",lost:"ହଜିଛି",found:"ମିଳିଛି",
+total:"ମୋଟ ପୋଷ୍ଟ",
+lost:"ହଜିଛି",
+found:"ମିଳିଛି",
 returnedCount:"ଫେରାଇ ଦିଆଯାଇଛି",
 submitHeading:"ଜିନିଷ ବିଷୟରେ ରିପୋର୍ଟ",
-type:"ରିପୋର୍ଟ ପ୍ରକାର",lostOption:"ହଜିଥିବା ଜିନିଷ",
-foundOption:"ମିଳିଥିବା ଜିନିଷ",name:"ଜିନିଷର ନାମ",
-category:"ବର୍ଗ",selectCategory:"ବର୍ଗ ବାଛନ୍ତୁ",
-description:"ବିବରଣୀ",location:"ସ୍ଥାନ",
+type:"ରିପୋର୍ଟ ପ୍ରକାର",
+lostOption:"ହଜିଥିବା ଜିନିଷ",
+foundOption:"ମିଳିଥିବା ଜିନିଷ",
+name:"ଜିନିଷର ନାମ",
+category:"ବର୍ଗ",
+selectCategory:"ବର୍ଗ ବାଛନ୍ତୁ",
+description:"ବିବରଣୀ",
+location:"ସ୍ଥାନ",
 date:"ହଜିବା / ମିଳିବା ତାରିଖ",
 photo:"ଫଟୋ (ଇଚ୍ଛାଧୀନ, ସର୍ବାଧିକ 100 MB)",
-submit:"ରିପୋର୍ଟ ଦାଖଲ କରନ୍ତୁ",submitting:"ଦାଖଲ ହେଉଛି...",
+submit:"ରିପୋର୍ଟ ଦାଖଲ କରନ୍ତୁ",
+submitting:"ଦାଖଲ ହେଉଛି...",
 submitted:"ରିପୋର୍ଟ ସଫଳତାର ସହ ଦାଖଲ ହୋଇଛି!",
 browse:"ହଜିଥିବା ଏବଂ ମିଳିଥିବା ଜିନିଷ",
 search:"ଜିନିଷ କିମ୍ବା ସ୍ଥାନ ଖୋଜନ୍ତୁ",
-all:"ସମସ୍ତ ରିପୋର୍ଟ",allStatuses:"ସମସ୍ତ ସ୍ଥିତି",
-open:"ଚାଲୁ ଅଛି",returned:"ଫେରାଇ ଦିଆଯାଇଛି",
-closed:"ବନ୍ଦ",allCategories:"ସମସ୍ତ ବର୍ଗ",
-activeTab:"ସମସ୍ତ ପୋଷ୍ଟ",historyTab:"ଇତିହାସ",
+all:"ସମସ୍ତ ରିପୋର୍ଟ",
+allStatuses:"ସମସ୍ତ ସ୍ଥିତି",
+open:"ଚାଲୁ ଅଛି",
+returned:"ଫେରାଇ ଦିଆଯାଇଛି",
+closed:"ବନ୍ଦ",
+allCategories:"ସମସ୍ତ ବର୍ଗ",
+activeTab:"ସମସ୍ତ ପୋଷ୍ଟ",
+historyTab:"ଇତିହାସ",
 historyInfo:"ସମସ୍ତ ଅନୁମୋଦିତ ସଦସ୍ୟ ଇତିହାସ ଦେଖିପାରିବେ।",
-loading:"ଲୋଡ୍ ହେଉଛି...",noItems:"କୌଣସି ରିପୋର୍ଟ ମିଳିଲା ନାହିଁ।",
-lostBy:"ହଜାଇଥିବା ବ୍ୟକ୍ତି",foundBy:"ପାଇଥିବା ବ୍ୟକ୍ତି",
-reported:"ରିପୋର୍ଟ ତାରିଖ",status:"ସ୍ଥିତି",
-markReturned:"ଫେରାଇ ଦିଆଯାଇଛି",markClosed:"ପୋଷ୍ଟ ବନ୍ଦ କରନ୍ତୁ",
-delete:"ପୋଷ୍ଟ ଡିଲିଟ୍",confirmDelete:"ଏହି ପୋଷ୍ଟ ଏବଂ ଇତିହାସ ସ୍ଥାୟୀ ଭାବରେ ଡିଲିଟ୍ କରିବେ କି?",
+loading:"ଲୋଡ୍ ହେଉଛି...",
+noItems:"କୌଣସି ରିପୋର୍ଟ ମିଳିଲା ନାହିଁ।",
+lostBy:"ହଜାଇଥିବା ବ୍ୟକ୍ତି",
+foundBy:"ପାଇଥିବା ବ୍ୟକ୍ତି",
+reported:"ରିପୋର୍ଟ ତାରିଖ",
+status:"ସ୍ଥିତି",
+markReturned:"ଫେରାଇ ଦିଆଯାଇଛି",
+markClosed:"ପୋଷ୍ଟ ବନ୍ଦ କରନ୍ତୁ",
+delete:"ପୋଷ୍ଟ ଡିଲିଟ୍",
+confirmDelete:"ଏହି ପୋଷ୍ଟ ଏବଂ ଇତିହାସ ସ୍ଥାୟୀ ଭାବରେ ଡିଲିଟ୍ କରିବେ କି?",
 deleteSuccess:"ପୋଷ୍ଟ ଡିଲିଟ୍ ହୋଇଛି।",
 statusSuccess:"ସ୍ଥିତି ଅପଡେଟ୍ ହୋଇଛି।",
 noHistory:"କୌଣସି ସ୍ଥିତି ପରିବର୍ତ୍ତନ ନାହିଁ।",
 historyHeading:"ସ୍ଥିତି ଇତିହାସ",
 photoLarge:"ଫଟୋ 100 MB କିମ୍ବା ତାଠାରୁ କମ୍ ହେବା ଆବଶ୍ୟକ।",
 photoType:"କେବଳ JPG, PNG ଏବଂ WEBP ଅନୁମତି ଅଛି।",
-error:"ତ୍ରୁଟି: ",confirmStatus:"ସ୍ଥିତି ପରିବର୍ତ୍ତନ କରିବେ କି?"
+error:"ତ୍ରୁଟି: ",
+confirmStatus:"ସ୍ଥିତି ପରିବର୍ତ୍ତନ କରିବେ କି?"
 }
 };
 
-function tr(k){return translations[language][k]||translations.en[k]||k}
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function isAdmin(){return currentProfile?.role==="admin"}
-function dateText(v){return v?new Date(v+"T00:00:00").toLocaleDateString(language==="or"?"or-IN":"en-IN"):"—"}
-function dateTime(v){return v?new Date(v).toLocaleString(language==="or"?"or-IN":"en-IN"):"—"}
+function tr(k){
+return translations[language][k]||translations.en[k]||k;
+}
+
+function esc(v){
+return String(v??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+}
+
+function isAdmin(){
+return currentProfile?.role==="admin";
+}
+
+function dateText(v){
+return v?new Date(v+"T00:00:00").toLocaleDateString(language==="or"?"or-IN":"en-IN"):"—";
+}
+
+function dateTime(v){
+return v?new Date(v).toLocaleString(language==="or"?"or-IN":"en-IN"):"—";
+}
 
 function applyLanguage(){
 const ids={
-heading:"heading",subtitle:"subtitle",languageLabel:"language",
-back:"back",logout:"logout",aboutHeading:"aboutHeading",
-aboutText:"aboutText",totalLabel:"total",lostLabel:"lost",
-foundLabel:"found",returnedLabel:"returnedCount",
-submitHeading:"submitHeading",typeLabel:"type",nameLabel:"name",
-categoryLabel:"category",descriptionLabel:"description",
-locationLabel:"location",dateLabel:"date",photoLabel:"photo",
-submitButton:"submit",browseHeading:"browse",
-activeTab:"activeTab",historyTab:"historyTab",historyInfo:"historyInfo"
+heading:"heading",
+subtitle:"subtitle",
+languageLabel:"language",
+back:"back",
+logout:"logout",
+aboutHeading:"aboutHeading",
+aboutText:"aboutText",
+totalLabel:"total",
+lostLabel:"lost",
+foundLabel:"found",
+returnedLabel:"returnedCount",
+submitHeading:"submitHeading",
+typeLabel:"type",
+nameLabel:"name",
+categoryLabel:"category",
+descriptionLabel:"description",
+locationLabel:"location",
+dateLabel:"date",
+photoLabel:"photo",
+submitButton:"submit",
+browseHeading:"browse",
+activeTab:"activeTab",
+historyTab:"historyTab",
+historyInfo:"historyInfo"
 };
-for(const [id,key] of Object.entries(ids))$(id).textContent=tr(key);
+
+for(const [id,key] of Object.entries(ids)){
+$(id).textContent=tr(key);
+}
+
 $("language").value=language;
-$("itemType").innerHTML=`<option value="lost">${esc(tr("lostOption"))}</option><option value="found">${esc(tr("foundOption"))}</option>`;
-$("typeFilter").innerHTML=`<option value="all">${esc(tr("all"))}</option><option value="lost">${esc(tr("lostOption"))}</option><option value="found">${esc(tr("foundOption"))}</option>`;
-$("statusFilter").innerHTML=`<option value="all">${esc(tr("allStatuses"))}</option><option value="open">${esc(tr("open"))}</option><option value="returned">${esc(tr("returned"))}</option><option value="closed">${esc(tr("closed"))}</option>`;
-$("category").innerHTML=`<option value="">${esc(tr("selectCategory"))}</option>`+categories.map(c=>`<option>${esc(c)}</option>`).join("");
-$("categoryFilter").innerHTML=`<option value="all">${esc(tr("allCategories"))}</option>`+categories.map(c=>`<option>${esc(c)}</option>`).join("");
+
+$("itemType").innerHTML=
+`<option value="lost">${esc(tr("lostOption"))}</option>
+<option value="found">${esc(tr("foundOption"))}</option>`;
+
+$("typeFilter").innerHTML=
+`<option value="all">${esc(tr("all"))}</option>
+<option value="lost">${esc(tr("lostOption"))}</option>
+<option value="found">${esc(tr("foundOption"))}</option>`;
+
+$("statusFilter").innerHTML=
+`<option value="all">${esc(tr("allStatuses"))}</option>
+<option value="open">${esc(tr("open"))}</option>
+<option value="returned">${esc(tr("returned"))}</option>
+<option value="closed">${esc(tr("closed"))}</option>`;
+
+const oldCategory=$("category").value;
+
+$("category").innerHTML=
+`<option value="">${esc(tr("selectCategory"))}</option>`+
+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+
+if(categories.includes(oldCategory)){
+$("category").value=oldCategory;
+}
+
+const oldFilter=$("categoryFilter").value;
+
+$("categoryFilter").innerHTML=
+`<option value="all">${esc(tr("allCategories"))}</option>`+
+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+
+if(oldFilter==="all"||categories.includes(oldFilter)){
+$("categoryFilter").value=oldFilter||"all";
+}
+
 $("search").placeholder=tr("search");
 $("welcome").textContent=tr("welcome")+" "+(currentProfile?.full_name||"");
+
 renderItems();
 }
 
@@ -254,6 +410,7 @@ $("returnedCount").textContent=allItems.filter(x=>x.status==="returned").length;
 
 function renderItems(){
 renderStats();
+
 const q=$("search").value.trim().toLowerCase();
 const type=$("typeFilter").value;
 const status=$("statusFilter").value;
@@ -264,7 +421,15 @@ if(type!=="all"&&item.item_type!==type)return false;
 if(status!=="all"&&item.status!==status)return false;
 if(category!=="all"&&item.category!==category)return false;
 if(activeView==="history"&&item.status==="open")return false;
-const hay=[item.item_name,item.description,item.location,item.submitted_by_name,item.category].join(" ").toLowerCase();
+
+const hay=[
+item.item_name,
+item.description,
+item.location,
+item.submitted_by_name,
+item.category
+].join(" ").toLowerCase();
+
 return !q||hay.includes(q);
 });
 
@@ -279,8 +444,11 @@ const history=allHistory.filter(h=>h.item_id===item.id);
 const photo=signedPhotos[item.id];
 
 const historyHtml=activeView==="history"?`
-<div class="history"><strong>${esc(tr("historyHeading"))}</strong>
-${history.length?history.map(h=>`<p>• ${esc(tr(h.new_status))} — ${esc(dateTime(h.changed_at))}</p>`).join(""):`<p>${esc(tr("noHistory"))}</p>`}
+<div class="history">
+<strong>${esc(tr("historyHeading"))}</strong>
+${history.length?
+history.map(h=>`<p>• ${esc(tr(h.new_status))} — ${esc(dateTime(h.changed_at))}</p>`).join("")
+:`<p>${esc(tr("noHistory"))}</p>`}
 </div>`:"";
 
 const adminButtons=isAdmin()?`
@@ -301,41 +469,76 @@ return `<article class="item">
 <p><b>${esc(tr("date"))}:</b> ${esc(dateText(item.event_date))}</p>
 <p class="small"><b>${esc(tr("reported"))}:</b> ${esc(dateTime(item.created_at))}</p>
 ${photo?`<img class="photo" src="${esc(photo)}" alt="Item photo">`:""}
-${historyHtml}${adminButtons}</article>`;
+${historyHtml}
+${adminButtons}
+</article>`;
 }).join("");
 
-$("itemsList").querySelectorAll("[data-status]").forEach(b=>b.addEventListener("click",()=>changeStatus(b.dataset.id,b.dataset.status)));
-$("itemsList").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteItem(b.dataset.delete)));
+$("itemsList").querySelectorAll("[data-status]").forEach(b=>{
+b.addEventListener("click",()=>changeStatus(b.dataset.id,b.dataset.status));
+});
+
+$("itemsList").querySelectorAll("[data-delete]").forEach(b=>{
+b.addEventListener("click",()=>deleteItem(b.dataset.delete));
+});
 }
 
 async function loadItems(){
 $("itemsList").textContent=tr("loading");
-const {data,error}=await db.from("lost_found").select("*").order("created_at",{ascending:false});
-if(error){$("itemsList").textContent=tr("error")+error.message;return}
+
+const {data,error}=await db.from("lost_found")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+$("itemsList").textContent=tr("error")+error.message;
+return;
+}
+
 allItems=data||[];
 allHistory=[];
 signedPhotos={};
 
 const ids=allItems.map(x=>x.id);
+
 if(ids.length){
-const {data:hist,error:histError}=await db.from("lost_found_history").select("*").in("item_id",ids).order("changed_at",{ascending:true});
+const {data:hist,error:histError}=await db
+.from("lost_found_history")
+.select("*")
+.in("item_id",ids)
+.order("changed_at",{ascending:true});
+
 if(!histError)allHistory=hist||[];
 }
 
 for(const item of allItems){
 if(item.photo_path){
-const {data}=await db.storage.from("lost-found-photos").createSignedUrl(item.photo_path,3600);
-if(data?.signedUrl)signedPhotos[item.id]=data.signedUrl;
+const {data}=await db.storage
+.from("lost-found-photos")
+.createSignedUrl(item.photo_path,3600);
+
+if(data?.signedUrl){
+signedPhotos[item.id]=data.signedUrl;
 }
 }
+}
+
 renderItems();
 }
 
 async function changeStatus(id,newStatus){
 if(!isAdmin())return;
 if(!confirm(tr("confirmStatus")))return;
-const {error}=await db.from("lost_found").update({status:newStatus}).eq("id",id);
-if(error){alert(tr("error")+error.message);return}
+
+const {error}=await db.from("lost_found")
+.update({status:newStatus})
+.eq("id",id);
+
+if(error){
+alert(tr("error")+error.message);
+return;
+}
+
 alert(tr("statusSuccess"));
 await loadItems();
 }
@@ -343,35 +546,75 @@ await loadItems();
 async function deleteItem(id){
 if(!isAdmin())return;
 if(!confirm(tr("confirmDelete")))return;
+
 const item=allItems.find(x=>x.id===id);
-const {error}=await db.from("lost_found").delete().eq("id",id);
-if(error){alert(tr("error")+error.message);return}
-if(item?.photo_path){
-const {error:photoError}=await db.storage.from("lost-found-photos").remove([item.photo_path]);
-if(photoError)console.warn("Photo cleanup:",photoError.message);
+
+const {error}=await db.from("lost_found")
+.delete()
+.eq("id",id);
+
+if(error){
+alert(tr("error")+error.message);
+return;
 }
+
+if(item?.photo_path){
+const {error:photoError}=await db.storage
+.from("lost-found-photos")
+.remove([item.photo_path]);
+
+if(photoError){
+console.warn("Photo cleanup:",photoError.message);
+}
+}
+
 alert(tr("deleteSuccess"));
 await loadItems();
 }
 
 $("itemForm").addEventListener("submit",async e=>{
 e.preventDefault();
+
 const button=$("submitButton");
 const message=$("formMessage");
+
 button.disabled=true;
 button.textContent=tr("submitting");
 message.textContent="";
+
 let photoPath=null;
+
 try{
 const file=$("photo").files[0];
+
+if(!$("category").value){
+throw new Error(tr("selectCategory"));
+}
+
 if(file){
-if(file.size>104857600)throw new Error(tr("photoLarge"));
-if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error(tr("photoType"));
-const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";
+if(file.size>104857600){
+throw new Error(tr("photoLarge"));
+}
+
+if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+throw new Error(tr("photoType"));
+}
+
+const ext=file.type==="image/png"?"png":
+file.type==="image/webp"?"webp":"jpg";
+
 photoPath=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
-const {error}=await db.storage.from("lost-found-photos").upload(photoPath,file,{contentType:file.type,upsert:false});
+
+const {error}=await db.storage
+.from("lost-found-photos")
+.upload(photoPath,file,{
+contentType:file.type,
+upsert:false
+});
+
 if(error)throw error;
 }
+
 const record={
 item_type:$("itemType").value,
 item_name:$("itemName").value.trim(),
@@ -381,16 +624,24 @@ location:$("location").value.trim(),
 event_date:$("eventDate").value,
 photo_path:photoPath
 };
+
 const {error}=await db.from("lost_found").insert(record);
+
 if(error){
-if(photoPath)await db.storage.from("lost-found-photos").remove([photoPath]);
+if(photoPath){
+await db.storage.from("lost-found-photos").remove([photoPath]);
+}
 throw error;
 }
+
 $("itemForm").reset();
 $("eventDate").value=new Date().toISOString().slice(0,10);
+
 message.textContent=tr("submitted");
 message.style.color="green";
+
 await loadItems();
+
 }catch(error){
 message.textContent=tr("error")+error.message;
 message.style.color="red";
@@ -411,7 +662,9 @@ await db.auth.signOut();
 location.href="login.html";
 });
 
-["search","typeFilter","statusFilter","categoryFilter"].forEach(id=>$(id).addEventListener(id==="search"?"input":"change",renderItems));
+["search","typeFilter","statusFilter","categoryFilter"].forEach(id=>{
+$(id).addEventListener(id==="search"?"input":"change",renderItems);
+});
 
 $("activeTab").addEventListener("click",()=>{
 activeView="all";
@@ -419,6 +672,7 @@ $("activeTab").className="active-tab";
 $("historyTab").className="secondary";
 renderItems();
 });
+
 $("historyTab").addEventListener("click",()=>{
 activeView="history";
 $("historyTab").className="active-tab";
@@ -427,18 +681,29 @@ renderItems();
 });
 
 async function start(){
+try{
 const auth=await window.bandelAuth.requireApprovedMember();
 if(!auth)return;
+
 currentUser=auth.user;
 currentProfile=auth.profile;
 
 const saved=localStorage.getItem("bandel_language");
 language=(saved==="Odia"||saved==="or")?"or":"en";
+
 $("eventDate").value=new Date().toISOString().slice(0,10);
+
 applyLanguage();
 await loadItems();
+
 document.documentElement.style.visibility="visible";
+}catch(error){
+console.error("Lost & Found startup error:",error);
+document.documentElement.style.visibility="visible";
+alert("Lost & Found error: "+error.message);
 }
+}
+
 start();
 </script>
 </body>

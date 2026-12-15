@@ -9,7 +9,6 @@
 <title>Village Help Desk - Bandel Connect</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth.js"></script>
-
 <style>
 *{box-sizing:border-box}
 html{visibility:hidden}
@@ -41,9 +40,9 @@ button:disabled{opacity:.6}
 .language-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .language-row label{font-weight:bold}
 .language-row select{max-width:180px;margin:0}
+.member-name{background:#effaf1;border-left:4px solid #198754;padding:9px;border-radius:6px;font-weight:bold;color:#14532d}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -53,7 +52,6 @@ button:disabled{opacity:.6}
 </header>
 
 <main>
-
 <div class="card">
 <div class="language-row">
 <label id="languageLabel" for="languageSelect">Language</label>
@@ -62,7 +60,6 @@ button:disabled{opacity:.6}
 <option value="or">ଓଡ଼ିଆ</option>
 </select>
 </div>
-
 <p><a href="index.html" id="backHome">← Back to Home</a></p>
 <h3 id="welcome">Welcome</h3>
 <button class="secondary" id="logout">Logout</button>
@@ -70,19 +67,16 @@ button:disabled{opacity:.6}
 
 <div class="card">
 <h2 id="howHeading">How Bandel Connect Help Desk Works</h2>
-
 <div class="guidance">
 <h3 id="governmentHeading">🏛️ Government Issues</h3>
 <p id="governmentText1">Road, water, electricity, drainage and cleanliness issues are generally handled by the Gram Panchayat or the relevant government department.</p>
 <p id="governmentText2">Bandel Connect will try to help forward complaints to the appropriate authority and follow up. We cannot guarantee government action.</p>
 </div>
-
 <div class="guidance">
 <h3 id="communityHeading">🤝 Community Help</h3>
 <p id="communityText1">For financial assistance, food/clothes, elderly assistance and other essential needs, we will try to connect people with village members and arrange voluntary support.</p>
 <p id="communityText2">Receiving help depends on the willingness and availability of members.</p>
 </div>
-
 <p class="small">
 <b id="statusMeaning">Status meanings:</b><br>
 <span id="pendingMeaning">Pending = Request received.</span><br>
@@ -94,9 +88,7 @@ button:disabled{opacity:.6}
 
 <div class="card">
 <h2 id="submitHeading">Submit a Request</h2>
-
 <form id="requestForm">
-
 <label id="requestTypeLabel">Request Type</label>
 <select id="requestType" required>
 <option value="complaint">Village Complaint</option>
@@ -132,10 +124,9 @@ button:disabled{opacity:.6}
 
 <section class="card hidden" id="adminPanel">
 <h2 id="adminHeading">Admin Help Desk</h2>
-<p class="small" id="adminDescription">All member complaints and help requests. Main Admin and Sub Admin can review, reply, update and delete requests here.</p>
+<p class="small" id="adminDescription">All member complaints and help requests.</p>
 <div id="adminRequests">Loading...</div>
 </section>
-
 </main>
 
 <script>
@@ -147,179 +138,148 @@ const $ = id => document.getElementById(id);
 let currentUser = null;
 let currentProfile = null;
 let language = localStorage.getItem("bandel_language") || "en";
-
 if(!["en","or"].includes(language)) language = "en";
+
+const complaintCategories = [
+ "Road","Water","Electricity","Drainage","Cleanliness","Other Village Problem"
+];
+const helpCategories = [
+ "Financial Assistance","Food or Clothes","Elderly Assistance",
+ "Medical or Essential Help","Other Help"
+];
 
 const translations = {
 en:{
- language:"Language",
- back:"← Back to Home",
- welcome:"Welcome",
- logout:"Logout",
- pageHeading:"Village Help Desk",
- pageSubtitle:"Village Complaints & Help Requests",
- howHeading:"How Bandel Connect Help Desk Works",
- governmentHeading:"🏛️ Government Issues",
- governmentText1:"Road, water, electricity, drainage and cleanliness issues are generally handled by the Gram Panchayat or the relevant government department.",
- governmentText2:"Bandel Connect will try to help forward complaints to the appropriate authority and follow up. We cannot guarantee government action.",
- communityHeading:"🤝 Community Help",
- communityText1:"For financial assistance, food/clothes, elderly assistance and other essential needs, we will try to connect people with village members and arrange voluntary support.",
- communityText2:"Receiving help depends on the willingness and availability of members.",
- statusMeaning:"Status meanings:",
- pendingMeaning:"Pending = Request received.",
- progressMeaning:"In Progress = Forwarding, coordination or follow-up is underway.",
- solvedMeaning:"Solved = The problem has actually been resolved.",
- rejectedMeaning:"Rejected = The request was not accepted.",
- submitHeading:"Submit a Request",
- requestType:"Request Type",
- complaint:"Village Complaint",
- help:"Request Help",
- category:"Category",
- selectCategory:"Select Category",
- title:"Title",
- titlePlaceholder:"Write a short title",
- description:"Description",
- descriptionPlaceholder:"Explain your problem or help requirement",
- location:"Location (Optional)",
- locationPlaceholder:"Where is the problem?",
- photo:"Photo (Optional, maximum 100 MB)",
- submit:"Submit Request",
- submitting:"Submitting...",
- submitted:"Request submitted successfully!",
- myRequests:"My Requests",
- loading:"Loading...",
- noMyRequests:"You have not submitted any requests yet.",
- adminHeading:"Admin Help Desk",
- adminDescription:"All member complaints and help requests. Main Admin and Sub Admin can review, reply, update and delete requests here.",
- noRequests:"No requests yet.",
- unableLoad:"Unable to load requests: ",
- requestComplaint:"Village Complaint",
- requestHelp:"Request Help",
- locationText:"Location: ",
- submittedBy:"Submitted by: ",
- adminReply:"Admin Reply: ",
- updateStatus:"Update request status:",
- statusNote:"In Progress = forwarding, coordination or follow-up is underway. Solved = the problem has actually been resolved.",
- replyLabel:"Select a ready-made reply or write your own:",
- readyPlaceholder:"Select Ready-made Reply",
- replyPlaceholder:"Admin reply - write your response here",
- complaintReplyNote:"Important: Select the 'complaint forwarded' reply only after forwarding the complaint. Select 'Solved' only after the problem is actually resolved.",
- helpReplyNote:"Important: Select a reply confirming help only after help has actually been arranged.",
- update:"Update Request",
- delete:"🗑 Delete Request",
- confirmDelete:"Are you sure you want to permanently delete this request?",
- deleting:"Deleting...",
- updateSuccess:"Request updated successfully.",
- deleteSuccess:"Request deleted successfully.",
- updateFailed:"Update failed: ",
- deleteFailed:"Delete failed: ",
- photoTooLarge:"Photo must be 100 MB or smaller.",
- photoType:"Only JPG, PNG and WEBP photos are allowed.",
- error:"Error: ",
- pending:"Pending",
- inProgress:"In Progress",
- solved:"Solved",
- rejected:"Rejected",
- categoriesComplaint:["Road","Water","Electricity","Drainage","Cleanliness","Other Village Problem"],
- categoriesHelp:["Financial Assistance","Food or Clothes","Elderly Assistance","Medical or Essential Help","Other Help"],
- readyComplaint:[
- "This issue falls under the authority of the Panchayat. We will try to forward a written complaint to the Sarpanch/Gram Panchayat.",
- "Your complaint is being processed for forwarding to the relevant department.",
- "Your complaint has been forwarded to the Sarpanch/Gram Panchayat. We are waiting for their response.",
- "Follow-up is being carried out with the relevant department regarding this issue.",
- "The problem has been resolved."
- ],
- readyHelp:[
- "Village members are being contacted to arrange assistance for you.",
- "Arrangements are being made to help you.",
- "Some members are willing to provide assistance.",
- "Assistance could not be arranged at this time."
- ]
+language:"Language",back:"← Back to Home",welcome:"Welcome",logout:"Logout",
+pageHeading:"Village Help Desk",pageSubtitle:"Village Complaints & Help Requests",
+howHeading:"How Bandel Connect Help Desk Works",
+governmentHeading:"🏛️ Government Issues",
+governmentText1:"Road, water, electricity, drainage and cleanliness issues are generally handled by the Gram Panchayat or the relevant government department.",
+governmentText2:"Bandel Connect will try to help forward complaints to the appropriate authority and follow up. We cannot guarantee government action.",
+communityHeading:"🤝 Community Help",
+communityText1:"For financial assistance, food/clothes, elderly assistance and other essential needs, we will try to connect people with village members and arrange voluntary support.",
+communityText2:"Receiving help depends on the willingness and availability of members.",
+statusMeaning:"Status meanings:",
+pendingMeaning:"Pending = Request received.",
+progressMeaning:"In Progress = Forwarding, coordination or follow-up is underway.",
+solvedMeaning:"Solved = The problem has actually been resolved.",
+rejectedMeaning:"Rejected = The request was not accepted.",
+submitHeading:"Submit a Request",requestType:"Request Type",
+complaint:"Village Complaint",help:"Request Help",category:"Category",
+selectCategory:"Select Category",title:"Title",titlePlaceholder:"Write a short title",
+description:"Description",descriptionPlaceholder:"Explain your problem or help requirement",
+location:"Location (Optional)",locationPlaceholder:"Where is the problem?",
+photo:"Photo (Optional, maximum 100 MB)",submit:"Submit Request",
+submitting:"Submitting...",submitted:"Request submitted successfully!",
+myRequests:"My Requests",loading:"Loading...",
+noMyRequests:"You have not submitted any requests yet.",
+adminHeading:"Admin Help Desk",
+adminDescription:"All member complaints and help requests. Main Admin and Sub Admin can review, reply, update and delete requests here.",
+noRequests:"No requests yet.",unableLoad:"Unable to load requests: ",
+requestComplaint:"Village Complaint",requestHelp:"Request Help",
+locationText:"Location: ",submittedBy:"Submitted by: ",
+nameUnavailable:"Name not available",adminReply:"Admin Reply: ",
+updateStatus:"Update request status:",
+statusNote:"In Progress = forwarding, coordination or follow-up is underway. Solved = the problem has actually been resolved.",
+replyLabel:"Select a ready-made reply or write your own:",
+readyPlaceholder:"Select Ready-made Reply",
+replyPlaceholder:"Admin reply - write your response here",
+complaintReplyNote:"Important: Select the complaint forwarded reply only after forwarding the complaint. Select Solved only after the problem is actually resolved.",
+helpReplyNote:"Important: Select a reply confirming help only after help has actually been arranged.",
+update:"Update Request",delete:"🗑 Delete Request",
+confirmDelete:"Are you sure you want to permanently delete this request?",
+deleting:"Deleting...",updateSuccess:"Request updated successfully.",
+deleteSuccess:"Request deleted successfully.",updateFailed:"Update failed: ",
+deleteFailed:"Delete failed: ",photoTooLarge:"Photo must be 100 MB or smaller.",
+photoType:"Only JPG, PNG and WEBP photos are allowed.",error:"Error: ",
+pending:"Pending",inProgress:"In Progress",solved:"Solved",rejected:"Rejected",
+categoriesComplaint:complaintCategories,
+categoriesHelp:helpCategories,
+readyComplaint:[
+"This issue falls under the authority of the Panchayat. We will try to forward a written complaint to the Sarpanch/Gram Panchayat.",
+"Your complaint is being processed for forwarding to the relevant department.",
+"Your complaint has been forwarded to the Sarpanch/Gram Panchayat. We are waiting for their response.",
+"Follow-up is being carried out with the relevant department regarding this issue.",
+"The problem has been resolved."
+],
+readyHelp:[
+"Village members are being contacted to arrange assistance for you.",
+"Arrangements are being made to help you.",
+"Some members are willing to provide assistance.",
+"Assistance could not be arranged at this time."
+]
 },
 or:{
- language:"ଭାଷା",
- back:"← ମୁଖ୍ୟ ପୃଷ୍ଠାକୁ ଫେରନ୍ତୁ",
- welcome:"ସ୍ୱାଗତ",
- logout:"ଲଗ୍ ଆଉଟ୍",
- pageHeading:"ଗ୍ରାମ ସହାୟତା କେନ୍ଦ୍ର",
- pageSubtitle:"ଗ୍ରାମ ଅଭିଯୋଗ ଏବଂ ସହାୟତା ଅନୁରୋଧ",
- howHeading:"Bandel Connect ସହାୟତା କେନ୍ଦ୍ର କିପରି କାମ କରେ",
- governmentHeading:"🏛️ ସରକାରୀ ସମସ୍ୟା",
- governmentText1:"ରାସ୍ତା, ପାଣି, ବିଦ୍ୟୁତ୍, ଡ୍ରେନେଜ୍ ଏବଂ ପରିମଳ ଭଳି କାମ ସାଧାରଣତଃ ଗ୍ରାମ ପଞ୍ଚାୟତ କିମ୍ବା ସମ୍ପୃକ୍ତ ସରକାରୀ ବିଭାଗ ଅଧୀନରେ ରହିଥାଏ।",
- governmentText2:"Bandel Connect ଅଭିଯୋଗକୁ ଉପଯୁକ୍ତ କର୍ତ୍ତୃପକ୍ଷଙ୍କ ନିକଟକୁ ପଠାଇବା ଏବଂ ଅନୁସରଣ କରିବାରେ ସହଯୋଗ କରିବାକୁ ଚେଷ୍ଟା କରିବ। ସରକାରୀ କାର୍ଯ୍ୟ ହେବାର ନିଶ୍ଚିତତା ଦେଇପାରିବୁ ନାହିଁ।",
- communityHeading:"🤝 ସାମୁଦାୟିକ ସହାୟତା",
- communityText1:"ଆର୍ଥିକ ସହାୟତା, ଖାଦ୍ୟ/ପୋଷାକ, ବୟସ୍କଙ୍କ ସହାୟତା ଏବଂ ଅନ୍ୟାନ୍ୟ ଜରୁରୀ ଆବଶ୍ୟକତା ପାଇଁ ଗ୍ରାମର ସଦସ୍ୟମାନଙ୍କ ସହ ସମ୍ପର୍କ କରି ସ୍ୱେଚ୍ଛାକୃତ ସହାୟତା ଯୋଗାଡ଼ କରିବାକୁ ଚେଷ୍ଟା କରାଯିବ।",
- communityText2:"ସହାୟତା ମିଳିବା ସଦସ୍ୟମାନଙ୍କ ଇଚ୍ଛା ଏବଂ ଉପଲବ୍ଧତା ଉପରେ ନିର୍ଭର କରିବ।",
- statusMeaning:"ସ୍ଥିତିର ଅର୍ଥ:",
- pendingMeaning:"Pending = ଅନୁରୋଧ ମିଳିଛି।",
- progressMeaning:"In Progress = ଅଭିଯୋଗ ପଠାଇବା, ସମନ୍ୱୟ କିମ୍ବା ଅନୁସରଣ କାର୍ଯ୍ୟ ଚାଲିଛି।",
- solvedMeaning:"Solved = ସମସ୍ୟାର ପ୍ରକୃତ ସମାଧାନ ହୋଇଛି।",
- rejectedMeaning:"Rejected = ଅନୁରୋଧ ଗ୍ରହଣ କରାଯାଇନାହିଁ।",
- submitHeading:"ଅନୁରୋଧ ଦାଖଲ କରନ୍ତୁ",
- requestType:"ଅନୁରୋଧର ପ୍ରକାର",
- complaint:"ଗ୍ରାମ ସମସ୍ୟା ଅଭିଯୋଗ",
- help:"ସହାୟତା ଅନୁରୋଧ",
- category:"ବର୍ଗ",
- selectCategory:"ବର୍ଗ ବାଛନ୍ତୁ",
- title:"ଶୀର୍ଷକ",
- titlePlaceholder:"ସଂକ୍ଷିପ୍ତ ଶୀର୍ଷକ ଲେଖନ୍ତୁ",
- description:"ବିବରଣୀ",
- descriptionPlaceholder:"ଆପଣଙ୍କ ସମସ୍ୟା କିମ୍ବା ସହାୟତା ଆବଶ୍ୟକତା ବିଷୟରେ ଲେଖନ୍ତୁ",
- location:"ସ୍ଥାନ (ଇଚ୍ଛାଧୀନ)",
- locationPlaceholder:"ସମସ୍ୟା କେଉଁଠାରେ ଅଛି?",
- photo:"ଫଟୋ (ଇଚ୍ଛାଧୀନ, ସର୍ବାଧିକ 100 MB)",
- submit:"ଅନୁରୋଧ ଦାଖଲ କରନ୍ତୁ",
- submitting:"ଦାଖଲ ହେଉଛି...",
- submitted:"ଅନୁରୋଧ ସଫଳତାର ସହ ଦାଖଲ ହୋଇଛି!",
- myRequests:"ମୋର ଅନୁରୋଧ",
- loading:"ଲୋଡ୍ ହେଉଛି...",
- noMyRequests:"ଆପଣ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଅନୁରୋଧ ଦାଖଲ କରିନାହାନ୍ତି।",
- adminHeading:"ଆଡମିନ୍ ସହାୟତା କେନ୍ଦ୍ର",
- adminDescription:"ସମସ୍ତ ସଦସ୍ୟଙ୍କ ଅଭିଯୋଗ ଏବଂ ସହାୟତା ଅନୁରୋଧ। ମୁଖ୍ୟ ଆଡମିନ୍ ଏବଂ ସବ୍-ଆଡମିନ୍ ଏଠାରେ ଅନୁରୋଧ ଯାଞ୍ଚ, ଉତ୍ତର, ଅପଡେଟ୍ ଏବଂ ଡିଲିଟ୍ କରିପାରିବେ।",
- noRequests:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଅନୁରୋଧ ନାହିଁ।",
- unableLoad:"ଅନୁରୋଧ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ: ",
- requestComplaint:"ଗ୍ରାମ ସମସ୍ୟା ଅଭିଯୋଗ",
- requestHelp:"ସହାୟତା ଅନୁରୋଧ",
- locationText:"ସ୍ଥାନ: ",
- submittedBy:"ଦାଖଲ କରିଛନ୍ତି: ",
- adminReply:"ଆଡମିନ୍ ଉତ୍ତର: ",
- updateStatus:"ଅନୁରୋଧର ସ୍ଥିତି ବଦଳାନ୍ତୁ:",
- statusNote:"In Progress = ଅଭିଯୋଗ ପଠାଇବା, ସମନ୍ୱୟ କିମ୍ବା ଅନୁସରଣ ଚାଲିଛି। Solved = ସମସ୍ୟାର ପ୍ରକୃତ ସମାଧାନ ହୋଇଛି।",
- replyLabel:"ପ୍ରସ୍ତୁତ ଉତ୍ତର ବାଛନ୍ତୁ କିମ୍ବା ନିଜ ଉତ୍ତର ଲେଖନ୍ତୁ:",
- readyPlaceholder:"ପ୍ରସ୍ତୁତ ଉତ୍ତର ବାଛନ୍ତୁ",
- replyPlaceholder:"ଆଡମିନ୍ ଉତ୍ତର - ଏଠାରେ ଲେଖନ୍ତୁ",
- complaintReplyNote:"ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ: ଅଭିଯୋଗ ପଠାଇବା ପରେ ହିଁ 'ଅଭିଯୋଗ ପଠାଯାଇଛି' ଉତ୍ତର ବାଛନ୍ତୁ। ସମସ୍ୟା ପ୍ରକୃତରେ ସମାଧାନ ହେବା ପରେ ହିଁ 'Solved' ବାଛନ୍ତୁ।",
- helpReplyNote:"ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ: ସହାୟତା ବ୍ୟବସ୍ଥା ହୋଇଥିବା ନିଶ୍ଚିତ ହେବା ପରେ ହିଁ ସେହି ଉତ୍ତର ବାଛନ୍ତୁ।",
- update:"ଅନୁରୋଧ ଅପଡେଟ୍ କରନ୍ତୁ",
- delete:"🗑 ଅନୁରୋଧ ଡିଲିଟ୍ କରନ୍ତୁ",
- confirmDelete:"ଆପଣ ଏହି ଅନୁରୋଧକୁ ସବୁଦିନ ପାଇଁ ଡିଲିଟ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
- deleting:"ଡିଲିଟ୍ ହେଉଛି...",
- updateSuccess:"ଅନୁରୋଧ ସଫଳତାର ସହ ଅପଡେଟ୍ ହୋଇଛି।",
- deleteSuccess:"ଅନୁରୋଧ ଡିଲିଟ୍ ହୋଇଛି।",
- updateFailed:"ଅପଡେଟ୍ ବିଫଳ: ",
- deleteFailed:"ଡିଲିଟ୍ ବିଫଳ: ",
- photoTooLarge:"ଫଟୋ 100 MB କିମ୍ବା ତାଠାରୁ କମ୍ ହେବା ଆବଶ୍ୟକ।",
- photoType:"କେବଳ JPG, PNG ଏବଂ WEBP ଫଟୋ ଅନୁମତି ଅଛି।",
- error:"ତ୍ରୁଟି: ",
- pending:"ବିଚାରାଧୀନ",
- inProgress:"କାର୍ଯ୍ୟ ଚାଲିଛି",
- solved:"ସମାଧାନ ହୋଇଛି",
- rejected:"ପ୍ରତ୍ୟାଖ୍ୟାନ",
- categoriesComplaint:["ରାସ୍ତା","ପାଣି","ବିଦ୍ୟୁତ୍","ଡ୍ରେନେଜ୍","ପରିମଳ","ଅନ୍ୟାନ୍ୟ ଗ୍ରାମ ସମସ୍ୟା"],
- categoriesHelp:["ଆର୍ଥିକ ସହାୟତା","ଖାଦ୍ୟ କିମ୍ବା ପୋଷାକ","ବୟସ୍କଙ୍କ ସହାୟତା","ଚିକିତ୍ସା କିମ୍ବା ଜରୁରୀ ସହାୟତା","ଅନ୍ୟାନ୍ୟ ସହାୟତା"],
- readyComplaint:[
- "ଏହି ସମସ୍ୟା ପଞ୍ଚାୟତ ଅଧୀନରେ ଆସୁଛି। ସରପଞ୍ଚ/ଗ୍ରାମ ପଞ୍ଚାୟତଙ୍କ ନିକଟକୁ ଲିଖିତ ଅଭିଯୋଗ ପଠାଇବାକୁ ଚେଷ୍ଟା କରାଯିବ।",
- "ଆପଣଙ୍କ ଅଭିଯୋଗ ସମ୍ପୃକ୍ତ ବିଭାଗକୁ ପଠାଇବା ପ୍ରକ୍ରିୟା ଚାଲିଛି।",
- "ଆପଣଙ୍କ ଅଭିଯୋଗ ସରପଞ୍ଚ/ଗ୍ରାମ ପଞ୍ଚାୟତଙ୍କ ନିକଟକୁ ପଠାଯାଇଛି। ସେମାନଙ୍କ ଉତ୍ତରକୁ ଅପେକ୍ଷା କରାଯାଉଛି।",
- "ଏହି ସମସ୍ୟା ବିଷୟରେ ସମ୍ପୃକ୍ତ ବିଭାଗ ସହ ଅନୁସରଣ କରାଯାଉଛି।",
- "ସମସ୍ୟାର ସମାଧାନ ହୋଇଛି।"
- ],
- readyHelp:[
- "ଆପଣଙ୍କୁ ସହାୟତା ଯୋଗାଇବା ପାଇଁ ଗ୍ରାମର ସଦସ୍ୟମାନଙ୍କ ସହ ଯୋଗାଯୋଗ କରାଯାଉଛି।",
- "ଆପଣଙ୍କୁ ସହାୟତା କରିବା ପାଇଁ ବ୍ୟବସ୍ଥା କରାଯାଉଛି।",
- "କିଛି ସଦସ୍ୟ ସହାୟତା କରିବାକୁ ଆଗ୍ରହୀ ଅଛନ୍ତି।",
- "ଏହି ସମୟରେ ସହାୟତା ବ୍ୟବସ୍ଥା କରିବା ସମ୍ଭବ ହୋଇନାହିଁ।"
- ]
+language:"ଭାଷା",back:"← ମୁଖ୍ୟ ପୃଷ୍ଠାକୁ ଫେରନ୍ତୁ",
+welcome:"ସ୍ୱାଗତ",logout:"ଲଗ୍ ଆଉଟ୍",
+pageHeading:"ଗ୍ରାମ ସହାୟତା କେନ୍ଦ୍ର",
+pageSubtitle:"ଗ୍ରାମ ଅଭିଯୋଗ ଏବଂ ସହାୟତା ଅନୁରୋଧ",
+howHeading:"Bandel Connect ସହାୟତା କେନ୍ଦ୍ର କିପରି କାମ କରେ",
+governmentHeading:"🏛️ ସରକାରୀ ସମସ୍ୟା",
+governmentText1:"ରାସ୍ତା, ପାଣି, ବିଦ୍ୟୁତ୍, ଡ୍ରେନେଜ୍ ଏବଂ ପରିମଳ ଭଳି କାମ ସାଧାରଣତଃ ଗ୍ରାମ ପଞ୍ଚାୟତ କିମ୍ବା ସମ୍ପୃକ୍ତ ସରକାରୀ ବିଭାଗ ଅଧୀନରେ ରହିଥାଏ।",
+governmentText2:"Bandel Connect ଅଭିଯୋଗକୁ ଉପଯୁକ୍ତ କର୍ତ୍ତୃପକ୍ଷଙ୍କ ନିକଟକୁ ପଠାଇବା ଏବଂ ଅନୁସରଣ କରିବାରେ ସହଯୋଗ କରିବାକୁ ଚେଷ୍ଟା କରିବ। ସରକାରୀ କାର୍ଯ୍ୟ ହେବାର ନିଶ୍ଚିତତା ଦେଇପାରିବୁ ନାହିଁ।",
+communityHeading:"🤝 ସାମୁଦାୟିକ ସହାୟତା",
+communityText1:"ଆର୍ଥିକ ସହାୟତା, ଖାଦ୍ୟ/ପୋଷାକ, ବୟସ୍କଙ୍କ ସହାୟତା ଏବଂ ଅନ୍ୟାନ୍ୟ ଜରୁରୀ ଆବଶ୍ୟକତା ପାଇଁ ଗ୍ରାମର ସଦସ୍ୟମାନଙ୍କ ସହ ସମ୍ପର୍କ କରି ସ୍ୱେଚ୍ଛାକୃତ ସହାୟତା ଯୋଗାଡ଼ କରିବାକୁ ଚେଷ୍ଟା କରାଯିବ।",
+communityText2:"ସହାୟତା ମିଳିବା ସଦସ୍ୟମାନଙ୍କ ଇଚ୍ଛା ଏବଂ ଉପଲବ୍ଧତା ଉପରେ ନିର୍ଭର କରିବ।",
+statusMeaning:"ସ୍ଥିତିର ଅର୍ଥ:",
+pendingMeaning:"Pending = ଅନୁରୋଧ ମିଳିଛି।",
+progressMeaning:"In Progress = ଅଭିଯୋଗ ପଠାଇବା, ସମନ୍ୱୟ କିମ୍ବା ଅନୁସରଣ କାର୍ଯ୍ୟ ଚାଲିଛି।",
+solvedMeaning:"Solved = ସମସ୍ୟାର ପ୍ରକୃତ ସମାଧାନ ହୋଇଛି।",
+rejectedMeaning:"Rejected = ଅନୁରୋଧ ଗ୍ରହଣ କରାଯାଇନାହିଁ।",
+submitHeading:"ଅନୁରୋଧ ଦାଖଲ କରନ୍ତୁ",
+requestType:"ଅନୁରୋଧର ପ୍ରକାର",
+complaint:"ଗ୍ରାମ ସମସ୍ୟା ଅଭିଯୋଗ",help:"ସହାୟତା ଅନୁରୋଧ",
+category:"ବର୍ଗ",selectCategory:"ବର୍ଗ ବାଛନ୍ତୁ",
+title:"ଶୀର୍ଷକ",titlePlaceholder:"ସଂକ୍ଷିପ୍ତ ଶୀର୍ଷକ ଲେଖନ୍ତୁ",
+description:"ବିବରଣୀ",descriptionPlaceholder:"ଆପଣଙ୍କ ସମସ୍ୟା କିମ୍ବା ସହାୟତା ଆବଶ୍ୟକତା ବିଷୟରେ ଲେଖନ୍ତୁ",
+location:"ସ୍ଥାନ (ଇଚ୍ଛାଧୀନ)",locationPlaceholder:"ସମସ୍ୟା କେଉଁଠାରେ ଅଛି?",
+photo:"ଫଟୋ (ଇଚ୍ଛାଧୀନ, ସର୍ବାଧିକ 100 MB)",
+submit:"ଅନୁରୋଧ ଦାଖଲ କରନ୍ତୁ",submitting:"ଦାଖଲ ହେଉଛି...",
+submitted:"ଅନୁରୋଧ ସଫଳତାର ସହ ଦାଖଲ ହୋଇଛି!",
+myRequests:"ମୋର ଅନୁରୋଧ",loading:"ଲୋଡ୍ ହେଉଛି...",
+noMyRequests:"ଆପଣ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଅନୁରୋଧ ଦାଖଲ କରିନାହାନ୍ତି।",
+adminHeading:"ଆଡମିନ୍ ସହାୟତା କେନ୍ଦ୍ର",
+adminDescription:"ସମସ୍ତ ସଦସ୍ୟଙ୍କ ଅଭିଯୋଗ ଏବଂ ସହାୟତା ଅନୁରୋଧ। ମୁଖ୍ୟ ଆଡମିନ୍ ଏବଂ ସବ୍-ଆଡମିନ୍ ଏଠାରେ ଅନୁରୋଧ ଯାଞ୍ଚ, ଉତ୍ତର, ଅପଡେଟ୍ ଏବଂ ଡିଲିଟ୍ କରିପାରିବେ।",
+noRequests:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଅନୁରୋଧ ନାହିଁ।",
+unableLoad:"ଅନୁରୋଧ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ: ",
+requestComplaint:"ଗ୍ରାମ ସମସ୍ୟା ଅଭିଯୋଗ",
+requestHelp:"ସହାୟତା ଅନୁରୋଧ",locationText:"ସ୍ଥାନ: ",
+submittedBy:"ଦାଖଲ କରିଛନ୍ତି: ",
+nameUnavailable:"ନାମ ଉପଲବ୍ଧ ନାହିଁ",
+adminReply:"ଆଡମିନ୍ ଉତ୍ତର: ",
+updateStatus:"ଅନୁରୋଧର ସ୍ଥିତି ବଦଳାନ୍ତୁ:",
+statusNote:"In Progress = ଅଭିଯୋଗ ପଠାଇବା, ସମନ୍ୱୟ କିମ୍ବା ଅନୁସରଣ ଚାଲିଛି। Solved = ସମସ୍ୟାର ପ୍ରକୃତ ସମାଧାନ ହୋଇଛି।",
+replyLabel:"ପ୍ରସ୍ତୁତ ଉତ୍ତର ବାଛନ୍ତୁ କିମ୍ବା ନିଜ ଉତ୍ତର ଲେଖନ୍ତୁ:",
+readyPlaceholder:"ପ୍ରସ୍ତୁତ ଉତ୍ତର ବାଛନ୍ତୁ",
+replyPlaceholder:"ଆଡମିନ୍ ଉତ୍ତର - ଏଠାରେ ଲେଖନ୍ତୁ",
+complaintReplyNote:"ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ: ଅଭିଯୋଗ ପଠାଇବା ପରେ ହିଁ 'ଅଭିଯୋଗ ପଠାଯାଇଛି' ଉତ୍ତର ବାଛନ୍ତୁ। ସମସ୍ୟା ପ୍ରକୃତରେ ସମାଧାନ ହେବା ପରେ ହିଁ 'Solved' ବାଛନ୍ତୁ।",
+helpReplyNote:"ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ: ସହାୟତା ବ୍ୟବସ୍ଥା ହୋଇଥିବା ନିଶ୍ଚିତ ହେବା ପରେ ହିଁ ସେହି ଉତ୍ତର ବାଛନ୍ତୁ।",
+update:"ଅନୁରୋଧ ଅପଡେଟ୍ କରନ୍ତୁ",
+delete:"🗑 ଅନୁରୋଧ ଡିଲିଟ୍ କରନ୍ତୁ",
+confirmDelete:"ଆପଣ ଏହି ଅନୁରୋଧକୁ ସବୁଦିନ ପାଇଁ ଡିଲିଟ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
+deleting:"ଡିଲିଟ୍ ହେଉଛି...",updateSuccess:"ଅନୁରୋଧ ସଫଳତାର ସହ ଅପଡେଟ୍ ହୋଇଛି।",
+deleteSuccess:"ଅନୁରୋଧ ଡିଲିଟ୍ ହୋଇଛି।",
+updateFailed:"ଅପଡେଟ୍ ବିଫଳ: ",deleteFailed:"ଡିଲିଟ୍ ବିଫଳ: ",
+photoTooLarge:"ଫଟୋ 100 MB କିମ୍ବା ତାଠାରୁ କମ୍ ହେବା ଆବଶ୍ୟକ।",
+photoType:"କେବଳ JPG, PNG ଏବଂ WEBP ଫଟୋ ଅନୁମତି ଅଛି।",
+error:"ତ୍ରୁଟି: ",
+pending:"ବିଚାରାଧୀନ",inProgress:"କାର୍ଯ୍ୟ ଚାଲିଛି",
+solved:"ସମାଧାନ ହୋଇଛି",rejected:"ପ୍ରତ୍ୟାଖ୍ୟାନ",
+categoriesComplaint:["ରାସ୍ତା","ପାଣି","ବିଦ୍ୟୁତ୍","ଡ୍ରେନେଜ୍","ପରିମଳ","ଅନ୍ୟାନ୍ୟ ଗ୍ରାମ ସମସ୍ୟା"],
+categoriesHelp:["ଆର୍ଥିକ ସହାୟତା","ଖାଦ୍ୟ କିମ୍ବା ପୋଷାକ","ବୟସ୍କଙ୍କ ସହାୟତା","ଚିକିତ୍ସା କିମ୍ବା ଜରୁରୀ ସହାୟତା","ଅନ୍ୟାନ୍ୟ ସହାୟତା"],
+readyComplaint:[
+"ଏହି ସମସ୍ୟା ପଞ୍ଚାୟତ ଅଧୀନରେ ଆସୁଛି। ସରପଞ୍ଚ/ଗ୍ରାମ ପଞ୍ଚାୟତଙ୍କ ନିକଟକୁ ଲିଖିତ ଅଭିଯୋଗ ପଠାଇବାକୁ ଚେଷ୍ଟା କରାଯିବ।",
+"ଆପଣଙ୍କ ଅଭିଯୋଗ ସମ୍ପୃକ୍ତ ବିଭାଗକୁ ପଠାଇବା ପ୍ରକ୍ରିୟା ଚାଲିଛି।",
+"ଆପଣଙ୍କ ଅଭିଯୋଗ ସରପଞ୍ଚ/ଗ୍ରାମ ପଞ୍ଚାୟତଙ୍କ ନିକଟକୁ ପଠାଯାଇଛି। ସେମାନଙ୍କ ଉତ୍ତରକୁ ଅପେକ୍ଷା କରାଯାଉଛି।",
+"ଏହି ସମସ୍ୟା ବିଷୟରେ ସମ୍ପୃକ୍ତ ବିଭାଗ ସହ ଅନୁସରଣ କରାଯାଉଛି।",
+"ସମସ୍ୟାର ସମାଧାନ ହୋଇଛି।"
+],
+readyHelp:[
+"ଆପଣଙ୍କୁ ସହାୟତା ଯୋଗାଇବା ପାଇଁ ଗ୍ରାମର ସଦସ୍ୟମାନଙ୍କ ସହ ଯୋଗାଯୋଗ କରାଯାଉଛି।",
+"ଆପଣଙ୍କୁ ସହାୟତା କରିବା ପାଇଁ ବ୍ୟବସ୍ଥା କରାଯାଉଛି।",
+"କିଛି ସଦସ୍ୟ ସହାୟତା କରିବାକୁ ଆଗ୍ରହୀ ଅଛନ୍ତି।",
+"ଏହି ସମୟରେ ସହାୟତା ବ୍ୟବସ୍ଥା କରିବା ସମ୍ଭବ ହୋଇନାହିଁ।"
+]
 }
 };
 
@@ -327,345 +287,265 @@ function tr(key){
  return translations[language][key] ?? translations.en[key] ?? key;
 }
 
-function applyLanguage(){
- const ids = {
-  languageLabel:"language",
-  backHome:"back",
-  pageHeading:"pageHeading",
-  pageSubtitle:"pageSubtitle",
-  howHeading:"howHeading",
-  governmentHeading:"governmentHeading",
-  governmentText1:"governmentText1",
-  governmentText2:"governmentText2",
-  communityHeading:"communityHeading",
-  communityText1:"communityText1",
-  communityText2:"communityText2",
-  statusMeaning:"statusMeaning",
-  pendingMeaning:"pendingMeaning",
-  progressMeaning:"progressMeaning",
-  solvedMeaning:"solvedMeaning",
-  rejectedMeaning:"rejectedMeaning",
-  submitHeading:"submitHeading",
-  requestTypeLabel:"requestType",
-  categoryLabel:"category",
-  titleLabel:"title",
-  descriptionLabel:"description",
-  locationLabel:"location",
-  photoLabel:"photo",
-  submitButton:"submit",
-  myRequestsHeading:"myRequests",
-  adminHeading:"adminHeading",
-  adminDescription:"adminDescription",
-  logout:"logout"
- };
-
- Object.entries(ids).forEach(([id,key])=>{
-  $(id).textContent = tr(key);
- });
-
- $("title").placeholder = tr("titlePlaceholder");
- $("description").placeholder = tr("descriptionPlaceholder");
- $("location").placeholder = tr("locationPlaceholder");
-
- $("requestType").options[0].textContent = tr("complaint");
- $("requestType").options[1].textContent = tr("help");
-
- $("languageSelect").value = language;
- document.documentElement.lang = language === "or" ? "or" : "en";
-
- updateCategories();
-
- if(currentUser){
-  $("welcome").textContent =
-   tr("welcome") + ", " + (currentProfile.full_name || "Member");
-  loadRequests();
- }
-}
-
-const complaintCategories = [
- "Road","Water","Electricity","Drainage","Cleanliness","Other Village Problem"
-];
-
-const helpCategories = [
- "Financial Assistance","Food or Clothes","Elderly Assistance",
- "Medical or Essential Help","Other Help"
-];
-
 function escapeHTML(value){
  return String(value ?? "").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  })[c]);
 }
 
-function categoryLabel(value){
- const list = language === "or"
-  ? (value === "Road" || complaintCategories.includes(value)
-     ? complaintCategories.map((v,i)=>translations.or.categoriesComplaint[i])
-     : translations.or.categoriesHelp)
-  : null;
+function applyLanguage(){
+ const ids={
+ languageLabel:"language",backHome:"back",pageHeading:"pageHeading",
+ pageSubtitle:"pageSubtitle",howHeading:"howHeading",
+ governmentHeading:"governmentHeading",governmentText1:"governmentText1",
+ governmentText2:"governmentText2",communityHeading:"communityHeading",
+ communityText1:"communityText1",communityText2:"communityText2",
+ statusMeaning:"statusMeaning",pendingMeaning:"pendingMeaning",
+ progressMeaning:"progressMeaning",solvedMeaning:"solvedMeaning",
+ rejectedMeaning:"rejectedMeaning",submitHeading:"submitHeading",
+ requestTypeLabel:"requestType",categoryLabel:"category",
+ titleLabel:"title",descriptionLabel:"description",
+ locationLabel:"location",photoLabel:"photo",
+ submitButton:"submit",myRequestsHeading:"myRequests",
+ adminHeading:"adminHeading",adminDescription:"adminDescription",
+ logout:"logout"
+ };
+ Object.entries(ids).forEach(([id,key])=>$(id).textContent=tr(key));
+ $("title").placeholder=tr("titlePlaceholder");
+ $("description").placeholder=tr("descriptionPlaceholder");
+ $("location").placeholder=tr("locationPlaceholder");
+ $("requestType").options[0].textContent=tr("complaint");
+ $("requestType").options[1].textContent=tr("help");
+ $("languageSelect").value=language;
+ document.documentElement.lang=language==="or"?"or":"en";
+ updateCategories();
+ if(currentUser){
+  $("welcome").textContent=tr("welcome")+", "+(currentProfile.full_name||"Member");
+ }
+}
 
- if(language === "or"){
-  const ci = complaintCategories.indexOf(value);
-  if(ci >= 0) return translations.or.categoriesComplaint[ci];
-  const hi = helpCategories.indexOf(value);
-  if(hi >= 0) return translations.or.categoriesHelp[hi];
+function updateCategories(){
+ const type=$("requestType").value;
+ const choices=type==="complaint"?complaintCategories:helpCategories;
+ $("category").innerHTML=
+ `<option value="">${escapeHTML(tr("selectCategory"))}</option>`+
+ choices.map((value,index)=>{
+  const display=language==="or"
+   ? (type==="complaint"
+      ? translations.or.categoriesComplaint[index]
+      : translations.or.categoriesHelp[index])
+   : value;
+  return `<option value="${escapeHTML(value)}">${escapeHTML(display)}</option>`;
+ }).join("");
+}
+$("requestType").addEventListener("change",updateCategories);
+
+function categoryLabel(value){
+ if(language==="or"){
+  let i=complaintCategories.indexOf(value);
+  if(i>=0)return translations.or.categoriesComplaint[i];
+  i=helpCategories.indexOf(value);
+  if(i>=0)return translations.or.categoriesHelp[i];
  }
  return value;
 }
 
-function updateCategories(){
- const type = $("requestType").value;
- const choices = type === "complaint"
-  ? complaintCategories : helpCategories;
-
- $("category").innerHTML =
-  `<option value="">${escapeHTML(tr("selectCategory"))}</option>` +
-  choices.map((value,index)=>{
-   const display = language === "or"
-    ? (type === "complaint"
-       ? translations.or.categoriesComplaint[index]
-       : translations.or.categoriesHelp[index])
-    : value;
-   return `<option value="${escapeHTML(value)}">${escapeHTML(display)}</option>`;
-  }).join("");
-}
-
-$("requestType").addEventListener("change",updateCategories);
-
 function statusLabel(status){
- const map = {
-  "Pending":"pending",
-  "In Progress":"inProgress",
-  "Solved":"solved",
-  "Rejected":"rejected"
- };
- return tr(map[status] || status);
+ const map={"Pending":"pending","In Progress":"inProgress","Solved":"solved","Rejected":"rejected"};
+ return tr(map[status]||status);
 }
-
 function statusClass(status){
- if(status==="Solved") return "status solved";
- if(status==="Rejected") return "status rejected";
+ if(status==="Solved")return "status solved";
+ if(status==="Rejected")return "status rejected";
  return "status";
 }
 
 async function photoUrl(path){
- if(!path) return null;
- const {data,error} = await db.storage
-  .from("help-desk-photos")
-  .createSignedUrl(path,300);
- if(error) return null;
+ if(!path)return null;
+ const {data,error}=await db.storage.from("help-desk-photos").createSignedUrl(path,300);
+ if(error)return null;
  return data.signedUrl;
 }
 
 function getReadyReplies(type){
- if(language === "or"){
-  return type==="complaint"
-   ? translations.or.readyComplaint
-   : translations.or.readyHelp;
+ if(language==="or"){
+  return type==="complaint"?translations.or.readyComplaint:translations.or.readyHelp;
  }
- return type==="complaint"
-  ? translations.en.readyComplaint
-  : translations.en.readyHelp;
+ return type==="complaint"?translations.en.readyComplaint:translations.en.readyHelp;
+}
+
+function getProfileName(item){
+ let profile=item.profiles;
+ if(Array.isArray(profile))profile=profile[0];
+ return profile?.full_name || null;
 }
 
 async function renderRequest(item,adminMode=false){
- const card = document.createElement("div");
- card.className = "request";
+ const card=document.createElement("div");
+ card.className="request";
 
- const heading = document.createElement("h3");
- heading.textContent = item.title;
+ const heading=document.createElement("h3");
+ heading.textContent=item.title||"";
  card.append(heading);
 
- const info = document.createElement("p");
- info.className = "small";
- info.textContent =
-  (item.request_type==="complaint" ? tr("requestComplaint") : tr("requestHelp")) +
-  " · " + categoryLabel(item.category) + " · " +
-  new Date(item.created_at).toLocaleString(language==="or" ? "or-IN" : "en-IN");
+ const info=document.createElement("p");
+ info.className="small";
+ info.textContent=
+  (item.request_type==="complaint"?tr("requestComplaint"):tr("requestHelp"))+
+  " · "+categoryLabel(item.category)+" · "+
+  new Date(item.created_at).toLocaleString(language==="or"?"or-IN":"en-IN");
  card.append(info);
 
- const description = document.createElement("p");
- description.textContent = item.description;
- card.append(description);
-
- if(item.location){
-  const loc = document.createElement("p");
-  loc.textContent = tr("locationText") + item.location;
-  card.append(loc);
- }
-
- if(adminMode && item.profiles?.full_name){
-  const author = document.createElement("p");
-  author.className = "small";
-  author.textContent = tr("submittedBy") + item.profiles.full_name;
+ // Admin/Sub Admin ko submit karne wale member ka naam dikhayein.
+ if(adminMode){
+  const author=document.createElement("p");
+  author.className="member-name";
+  author.textContent=tr("submittedBy")+(getProfileName(item)||tr("nameUnavailable"));
   card.append(author);
  }
 
- const status = document.createElement("span");
- status.className = statusClass(item.status);
- status.textContent = statusLabel(item.status);
+ const description=document.createElement("p");
+ description.textContent=item.description||"";
+ card.append(description);
+
+ if(item.location){
+  const loc=document.createElement("p");
+  loc.textContent=tr("locationText")+item.location;
+  card.append(loc);
+ }
+
+ const status=document.createElement("span");
+ status.className=statusClass(item.status);
+ status.textContent=statusLabel(item.status);
  card.append(status);
 
  if(item.photo_path){
-  const url = await photoUrl(item.photo_path);
+  const url=await photoUrl(item.photo_path);
   if(url){
-   const img = document.createElement("img");
-   img.src = url;
-   img.alt = "Request photo";
-   img.className = "photo";
+   const img=document.createElement("img");
+   img.src=url;
+   img.alt="Request photo";
+   img.className="photo";
    card.append(img);
   }
  }
 
  if(item.admin_reply){
-  const reply = document.createElement("div");
-  reply.className = "reply";
-  const strong = document.createElement("strong");
-  strong.textContent = tr("adminReply");
+  const reply=document.createElement("div");
+  reply.className="reply";
+  const strong=document.createElement("strong");
+  strong.textContent=tr("adminReply");
   reply.append(strong,document.createTextNode(item.admin_reply));
   card.append(reply);
  }
 
  if(adminMode){
-  const statusLabelEl = document.createElement("p");
-  statusLabelEl.className = "admin-note";
-  statusLabelEl.textContent = tr("updateStatus");
+  const statusLabelEl=document.createElement("p");
+  statusLabelEl.className="admin-note";
+  statusLabelEl.textContent=tr("updateStatus");
 
-  const statusSelect = document.createElement("select");
+  const statusSelect=document.createElement("select");
   ["Pending","In Progress","Solved","Rejected"].forEach(s=>{
-   const option = document.createElement("option");
-   option.value = s;
-   option.textContent = statusLabel(s);
-   option.selected = s === item.status;
+   const option=document.createElement("option");
+   option.value=s;
+   option.textContent=statusLabel(s);
+   option.selected=s===item.status;
    statusSelect.append(option);
   });
 
-  const statusNote = document.createElement("p");
-  statusNote.className = "admin-note";
-  statusNote.textContent = tr("statusNote");
+  const statusNote=document.createElement("p");
+  statusNote.className="admin-note";
+  statusNote.textContent=tr("statusNote");
 
-  const replyLabel = document.createElement("p");
-  replyLabel.className = "admin-note";
-  replyLabel.textContent = tr("replyLabel");
+  const replyLabel=document.createElement("p");
+  replyLabel.className="admin-note";
+  replyLabel.textContent=tr("replyLabel");
 
-  const readyReplySelect = document.createElement("select");
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = tr("readyPlaceholder");
+  const readyReplySelect=document.createElement("select");
+  const placeholder=document.createElement("option");
+  placeholder.value="";
+  placeholder.textContent=tr("readyPlaceholder");
   readyReplySelect.append(placeholder);
 
   getReadyReplies(item.request_type).forEach(message=>{
-   const option = document.createElement("option");
-   option.value = message;
-   option.textContent = message;
+   const option=document.createElement("option");
+   option.value=message;
+   option.textContent=message;
    readyReplySelect.append(option);
   });
 
-  const replyInput = document.createElement("textarea");
-  replyInput.placeholder = tr("replyPlaceholder");
-  replyInput.value = item.admin_reply || "";
-  replyInput.maxLength = 2000;
+  const replyInput=document.createElement("textarea");
+  replyInput.placeholder=tr("replyPlaceholder");
+  replyInput.value=item.admin_reply||"";
+  replyInput.maxLength=2000;
 
   readyReplySelect.addEventListener("change",()=>{
-   if(readyReplySelect.value){
-    replyInput.value = readyReplySelect.value;
-   }
+   if(readyReplySelect.value)replyInput.value=readyReplySelect.value;
   });
 
-  const replyNote = document.createElement("p");
-  replyNote.className = "admin-note";
-  replyNote.textContent = item.request_type==="complaint"
-   ? tr("complaintReplyNote")
-   : tr("helpReplyNote");
+  const replyNote=document.createElement("p");
+  replyNote.className="admin-note";
+  replyNote.textContent=item.request_type==="complaint"
+   ?tr("complaintReplyNote"):tr("helpReplyNote");
 
-  const save = document.createElement("button");
-  save.textContent = tr("update");
-
-  save.onclick = async()=>{
-   save.disabled = true;
-
-   const {error} = await db
-    .from("help_desk_requests")
-    .update({
-     status:statusSelect.value,
-     admin_reply:replyInput.value.trim() || null,
-     updated_at:new Date().toISOString()
-    })
-    .eq("id",item.id);
-
-   save.disabled = false;
-
-   if(error){
-    alert(tr("updateFailed") + error.message);
-    return;
-   }
-
+  const save=document.createElement("button");
+  save.textContent=tr("update");
+  save.onclick=async()=>{
+   save.disabled=true;
+   const {error}=await db.from("help_desk_requests").update({
+    status:statusSelect.value,
+    admin_reply:replyInput.value.trim()||null,
+    updated_at:new Date().toISOString()
+   }).eq("id",item.id);
+   save.disabled=false;
+   if(error){alert(tr("updateFailed")+error.message);return;}
    alert(tr("updateSuccess"));
    await loadRequests();
   };
 
-  const deleteButton = document.createElement("button");
-  deleteButton.textContent = tr("delete");
-  deleteButton.className = "delete-btn";
+  const deleteButton=document.createElement("button");
+  deleteButton.textContent=tr("delete");
+  deleteButton.className="delete-btn";
+  deleteButton.onclick=async()=>{
+   if(!confirm(tr("confirmDelete")))return;
+   deleteButton.disabled=true;
+   deleteButton.textContent=tr("deleting");
 
-  deleteButton.onclick = async()=>{
-   if(!confirm(tr("confirmDelete"))) return;
-
-   deleteButton.disabled = true;
-   deleteButton.textContent = tr("deleting");
-
-   const {error} = await db
-    .from("help_desk_requests")
-    .delete()
-    .eq("id",item.id);
-
+   const {error}=await db.from("help_desk_requests").delete().eq("id",item.id);
    if(error){
-    alert(tr("deleteFailed") + error.message);
-    deleteButton.disabled = false;
-    deleteButton.textContent = tr("delete");
+    alert(tr("deleteFailed")+error.message);
+    deleteButton.disabled=false;
+    deleteButton.textContent=tr("delete");
     return;
    }
 
    if(item.photo_path){
-    const {error:photoError} = await db.storage
-     .from("help-desk-photos")
-     .remove([item.photo_path]);
-
-    if(photoError){
-     console.error("Photo cleanup failed:",photoError.message);
-    }
+    const {error:photoError}=await db.storage.from("help-desk-photos").remove([item.photo_path]);
+    if(photoError)console.error("Photo cleanup failed:",photoError.message);
    }
-
    alert(tr("deleteSuccess"));
    await loadRequests();
   };
 
-  card.append(
-   statusLabelEl,statusSelect,statusNote,
-   replyLabel,readyReplySelect,replyNote,
-   replyInput,save,deleteButton
-  );
+  card.append(statusLabelEl,statusSelect,statusNote,replyLabel,
+   readyReplySelect,replyNote,replyInput,save,deleteButton);
  }
-
  return card;
 }
 
 async function loadRequests(){
- $("myRequests").textContent = tr("loading");
+ $("myRequests").textContent=tr("loading");
 
- const {data:mine,error:mineError} = await db
-  .from("help_desk_requests")
-  .select("*")
-  .eq("user_id",currentUser.id)
+ const {data:mine,error:mineError}=await db.from("help_desk_requests")
+  .select("*").eq("user_id",currentUser.id)
   .order("created_at",{ascending:false});
 
  if(mineError){
-  $("myRequests").textContent = tr("unableLoad") + mineError.message;
+  $("myRequests").textContent=tr("unableLoad")+mineError.message;
  }else{
   $("myRequests").replaceChildren();
-
   if(!mine.length){
-   $("myRequests").textContent = tr("noMyRequests");
+   $("myRequests").textContent=tr("noMyRequests");
   }else{
    for(const item of mine){
     $("myRequests").append(await renderRequest(item,false));
@@ -674,20 +554,18 @@ async function loadRequests(){
  }
 
  if(["admin","sub_admin"].includes(currentProfile.role)){
-  $("adminRequests").textContent = tr("loading");
+  $("adminRequests").textContent=tr("loading");
 
-  const {data:all,error} = await db
-   .from("help_desk_requests")
+  const {data:all,error}=await db.from("help_desk_requests")
    .select("*,profiles(full_name)")
    .order("created_at",{ascending:false});
 
   if(error){
-   $("adminRequests").textContent = tr("unableLoad") + error.message;
+   $("adminRequests").textContent=tr("unableLoad")+error.message;
   }else{
    $("adminRequests").replaceChildren();
-
    if(!all.length){
-    $("adminRequests").textContent = tr("noRequests");
+    $("adminRequests").textContent=tr("noRequests");
    }else{
     for(const item of all){
      $("adminRequests").append(await renderRequest(item,true));
@@ -699,77 +577,56 @@ async function loadRequests(){
 
 $("requestForm").addEventListener("submit",async event=>{
  event.preventDefault();
-
- const button = $("submitButton");
- const message = $("formMessage");
-
- button.disabled = true;
- message.textContent = tr("submitting");
-
- let photoPath = null;
+ const button=$("submitButton");
+ const message=$("formMessage");
+ button.disabled=true;
+ message.textContent=tr("submitting");
+ let photoPath=null;
 
  try{
-  const file = $("photo").files[0];
-
+  const file=$("photo").files[0];
   if(file){
-   if(file.size > 100*1024*1024){
-    throw new Error(tr("photoTooLarge"));
-   }
-
-   if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+   if(file.size>100*1024*1024)throw new Error(tr("photoTooLarge"));
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type))
     throw new Error(tr("photoType"));
-   }
 
-   const extension =
-    file.type==="image/png" ? "png" :
-    file.type==="image/webp" ? "webp" : "jpg";
+   const extension=file.type==="image/png"?"png":
+    file.type==="image/webp"?"webp":"jpg";
+   photoPath=currentUser.id+"/"+crypto.randomUUID()+"."+extension;
 
-   photoPath =
-    currentUser.id + "/" +
-    crypto.randomUUID() + "." + extension;
-
-   const {error:uploadError} = await db.storage
-    .from("help-desk-photos")
-    .upload(photoPath,file,{
-     contentType:file.type,
-     upsert:false
-    });
-
-   if(uploadError) throw uploadError;
+   const {error:uploadError}=await db.storage.from("help-desk-photos")
+    .upload(photoPath,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
   }
 
-  const {error} = await db
-   .from("help_desk_requests")
-   .insert({
-    user_id:currentUser.id,
-    request_type:$("requestType").value,
-    category:$("category").value,
-    title:$("title").value.trim(),
-    description:$("description").value.trim(),
-    location:$("location").value.trim() || null,
-    photo_path:photoPath
-   });
-
-  if(error) throw error;
+  const {error}=await db.from("help_desk_requests").insert({
+   user_id:currentUser.id,
+   request_type:$("requestType").value,
+   category:$("category").value,
+   title:$("title").value.trim(),
+   description:$("description").value.trim(),
+   location:$("location").value.trim()||null,
+   photo_path:photoPath
+  });
+  if(error)throw error;
 
   $("requestForm").reset();
   updateCategories();
-
-  message.textContent = tr("submitted");
+  message.textContent=tr("submitted");
   await loadRequests();
-
  }catch(error){
-  message.textContent = tr("error") + error.message;
+  message.textContent=tr("error")+error.message;
  }finally{
-  button.disabled = false;
-  button.textContent = tr("submit");
+  button.disabled=false;
+  button.textContent=tr("submit");
  }
 });
 
-$("languageSelect").addEventListener("change",()=>{
- language = $("languageSelect").value;
+$("languageSelect").addEventListener("change",async()=>{
+ language=$("languageSelect").value;
  localStorage.setItem("bandel_language",language);
  applyLanguage();
+ if(currentUser)await loadRequests();
 });
 
 $("logout").addEventListener("click",async()=>{
@@ -778,27 +635,21 @@ $("logout").addEventListener("click",async()=>{
 });
 
 async function start(){
- const member =
-  await window.bandelAuth.requireApprovedMember();
+ const member=await window.bandelAuth.requireApprovedMember();
+ if(!member)return;
 
- if(!member) return;
-
- currentUser = member.user;
- currentProfile = member.profile;
+ currentUser=member.user;
+ currentProfile=member.profile;
 
  if(["admin","sub_admin"].includes(currentProfile.role)){
   $("adminPanel").classList.remove("hidden");
  }
 
  applyLanguage();
-
- $("welcome").textContent =
-  tr("welcome") + ", " + (currentProfile.full_name || "Member");
-
- document.documentElement.style.visibility = "visible";
+ $("welcome").textContent=tr("welcome")+", "+(currentProfile.full_name||"Member");
+ document.documentElement.style.visibility="visible";
  await loadRequests();
 }
-
 start();
 </script>
 </body>

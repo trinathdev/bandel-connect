@@ -1,0 +1,372 @@
+
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex,nofollow">
+<title>Village Help Desk - Bandel Connect</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
+<style>
+*{box-sizing:border-box}
+html{visibility:hidden}
+body{margin:0;background:#f5faf5;color:#164b2b;font-family:Arial,sans-serif}
+header{background:#14532d;color:white;text-align:center;padding:20px}
+main{max-width:800px;margin:20px auto;padding:14px}
+.card{background:white;border:1px solid #b7dfc5;border-radius:12px;padding:17px;margin:15px 0}
+h2,h3{color:#14532d}
+input,textarea,select,button{width:100%;padding:12px;margin:7px 0;border-radius:7px;font-size:15px}
+input,textarea,select{border:1px solid #b7dfc5;background:white}
+textarea{min-height:110px;resize:vertical}
+button{background:#198754;color:white;border:0;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6}
+.secondary{background:#64748b}
+.status{display:inline-block;padding:5px 9px;border-radius:6px;background:#fff2cc;color:#805b00;font-size:13px}
+.solved{background:#dcfce7;color:#166534}
+.rejected{background:#fee2e2;color:#991b1b}
+.request{border-top:1px solid #e2eee5;padding:14px 0}
+.small{font-size:13px;color:#647568}
+.reply{background:#effaf1;padding:10px;border-radius:7px;margin-top:10px}
+.hidden{display:none}
+.photo{max-width:100%;max-height:220px;border-radius:8px;margin-top:8px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌿 BANDEL CONNECT</h1>
+<h2 style="color:white">Village Help Desk</h2>
+<p>Village Complaints & Help Requests</p>
+</header>
+
+<main>
+<div class="card">
+<a href="index.html">← Back to Home</a>
+<h3 id="welcome">Welcome</h3>
+<button class="secondary" id="logout">Logout</button>
+</div>
+
+<div class="card">
+<h2>Submit a Request</h2>
+<form id="requestForm">
+<label>Request Type</label>
+<select id="requestType" required>
+<option value="complaint">Village Complaint</option>
+<option value="help">Request Help</option>
+</select>
+
+<label>Category</label>
+<select id="category" required>
+<option value="">Select Category</option>
+</select>
+
+<label>Title</label>
+<input id="title" maxlength="120" required placeholder="Write a short title">
+
+<label>Description</label>
+<textarea id="description" maxlength="3000" required placeholder="Explain your problem or help requirement"></textarea>
+
+<label>Location (Optional)</label>
+<input id="location" maxlength="200" placeholder="Where is the problem?">
+
+<label>Photo (Optional, maximum 10 MB)</label>
+<input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+
+<button id="submitButton" type="submit">Submit Request</button>
+<p id="formMessage" class="small"></p>
+</form>
+</div>
+
+<div class="card">
+<h2>My Requests</h2>
+<div id="myRequests">Loading...</div>
+</div>
+
+<section class="card hidden" id="adminPanel">
+<h2>Admin Help Desk</h2>
+<p class="small">All member complaints and help requests.</p>
+<div id="adminRequests">Loading...</div>
+</section>
+</main>
+
+<script>
+"use strict";
+
+const db = window.bandelAuth.db;
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let currentProfile = null;
+
+const complaintCategories = [
+"Road",
+"Water",
+"Electricity",
+"Drainage",
+"Cleanliness",
+"Other Village Problem"
+];
+
+const helpCategories = [
+"Financial Assistance",
+"Food or Clothes",
+"Elderly Assistance",
+"Medical or Essential Help",
+"Other Help"
+];
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function updateCategories(){
+ const type = $("requestType").value;
+ const choices = type === "complaint"
+  ? complaintCategories : helpCategories;
+
+ $("category").innerHTML =
+  '<option value="">Select Category</option>' +
+  choices.map(x=>`<option value="${escapeHTML(x)}">${escapeHTML(x)}</option>`).join("");
+}
+
+$("requestType").addEventListener("change",updateCategories);
+updateCategories();
+
+function statusClass(status){
+ if(status==="Solved") return "status solved";
+ if(status==="Rejected") return "status rejected";
+ return "status";
+}
+
+async function photoUrl(path){
+ if(!path) return null;
+ const {data,error} = await db.storage
+  .from("help-desk-photos")
+  .createSignedUrl(path,300);
+ if(error) return null;
+ return data.signedUrl;
+}
+
+async function renderRequest(item,adminMode=false){
+ const card = document.createElement("div");
+ card.className = "request";
+
+ const heading = document.createElement("h3");
+ heading.textContent = item.title;
+ card.append(heading);
+
+ const info = document.createElement("p");
+ info.className = "small";
+ info.textContent =
+  (item.request_type==="complaint"?"Village Complaint":"Request Help")+
+  " · "+item.category+" · "+
+  new Date(item.created_at).toLocaleString("en-IN");
+ card.append(info);
+
+ const description = document.createElement("p");
+ description.textContent = item.description;
+ card.append(description);
+
+ if(item.location){
+  const loc=document.createElement("p");
+  loc.textContent="Location: "+item.location;
+  card.append(loc);
+ }
+
+ if(adminMode && item.profiles?.full_name){
+  const author=document.createElement("p");
+  author.className="small";
+  author.textContent="Submitted by: "+item.profiles.full_name;
+  card.append(author);
+ }
+
+ const status=document.createElement("span");
+ status.className=statusClass(item.status);
+ status.textContent=item.status;
+ card.append(status);
+
+ if(item.photo_path){
+  const url=await photoUrl(item.photo_path);
+  if(url){
+   const img=document.createElement("img");
+   img.src=url;
+   img.alt="Request photo";
+   img.className="photo";
+   card.append(img);
+  }
+ }
+
+ if(item.admin_reply){
+  const reply=document.createElement("div");
+  reply.className="reply";
+  const strong=document.createElement("strong");
+  strong.textContent="Admin Reply: ";
+  reply.append(strong,document.createTextNode(item.admin_reply));
+  card.append(reply);
+ }
+
+ if(adminMode){
+  const statusSelect=document.createElement("select");
+  ["Pending","In Progress","Solved","Rejected"].forEach(s=>{
+   const option=document.createElement("option");
+   option.value=s;
+   option.textContent=s;
+   option.selected=s===item.status;
+   statusSelect.append(option);
+  });
+
+  const replyInput=document.createElement("textarea");
+  replyInput.placeholder="Admin reply (optional)";
+  replyInput.value=item.admin_reply || "";
+  replyInput.maxLength=2000;
+
+  const save=document.createElement("button");
+  save.textContent="Update Request";
+  save.onclick=async()=>{
+   save.disabled=true;
+   const {error}=await db.from("help_desk_requests")
+    .update({
+     status:statusSelect.value,
+     admin_reply:replyInput.value.trim() || null,
+     updated_at:new Date().toISOString()
+    })
+    .eq("id",item.id);
+
+   save.disabled=false;
+   if(error){alert("Update failed: "+error.message);return;}
+   await loadRequests();
+  };
+
+  card.append(statusSelect,replyInput,save);
+ }
+
+ return card;
+}
+
+async function loadRequests(){
+ $("myRequests").textContent="Loading...";
+ const {data:mine,error:mineError}=await db
+  .from("help_desk_requests")
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false});
+
+ if(mineError){
+  $("myRequests").textContent="Unable to load requests: "+mineError.message;
+ }else{
+  $("myRequests").replaceChildren();
+  if(!mine.length){
+   $("myRequests").textContent="You have not submitted any requests yet.";
+  }else{
+   for(const item of mine){
+    $("myRequests").append(await renderRequest(item));
+   }
+  }
+ }
+
+ if(["admin","sub_admin"].includes(currentProfile.role)){
+  $("adminRequests").textContent="Loading...";
+  const {data:all,error}=await db
+   .from("help_desk_requests")
+   .select("*,profiles(full_name)")
+   .order("created_at",{ascending:false});
+
+  if(error){
+   $("adminRequests").textContent="Unable to load: "+error.message;
+  }else{
+   $("adminRequests").replaceChildren();
+   if(!all.length){
+    $("adminRequests").textContent="No requests yet.";
+   }else{
+    for(const item of all){
+     $("adminRequests").append(await renderRequest(item,true));
+    }
+   }
+  }
+ }
+}
+
+$("requestForm").addEventListener("submit",async event=>{
+ event.preventDefault();
+
+ const button=$("submitButton");
+ const message=$("formMessage");
+ button.disabled=true;
+ message.textContent="Submitting...";
+
+ let photoPath=null;
+
+ try{
+  const file=$("photo").files[0];
+
+  if(file){
+   if(file.size>10*1024*1024) throw new Error("Photo must be 10 MB or smaller.");
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type))
+    throw new Error("Only JPG, PNG and WEBP photos are allowed.");
+
+   const extension=file.type==="image/png"?"png":
+    file.type==="image/webp"?"webp":"jpg";
+
+   photoPath=currentUser.id+"/"+crypto.randomUUID()+"."+extension;
+
+   const {error:uploadError}=await db.storage
+    .from("help-desk-photos")
+    .upload(photoPath,file,{contentType:file.type,upsert:false});
+
+   if(uploadError) throw uploadError;
+  }
+
+  const {error}=await db.from("help_desk_requests").insert({
+   user_id:currentUser.id,
+   request_type:$("requestType").value,
+   category:$("category").value,
+   title:$("title").value.trim(),
+   description:$("description").value.trim(),
+   location:$("location").value.trim() || null,
+   photo_path:photoPath
+  });
+
+  if(error) throw error;
+
+  $("requestForm").reset();
+  updateCategories();
+  message.textContent="Request submitted successfully!";
+  await loadRequests();
+
+ }catch(error){
+  message.textContent="Error: "+error.message;
+ }finally{
+  button.disabled=false;
+ }
+});
+
+$("logout").addEventListener("click",async()=>{
+ await db.auth.signOut();
+ window.location.replace("login.html");
+});
+
+async function start(){
+ const member=await window.bandelAuth.requireApprovedMember();
+ if(!member) return;
+
+ currentUser=member.user;
+ currentProfile=member.profile;
+
+ $("welcome").textContent="Welcome, "+(currentProfile.full_name || "Member");
+
+ if(["admin","sub_admin"].includes(currentProfile.role)){
+  $("adminPanel").classList.remove("hidden");
+ }
+
+ document.documentElement.style.visibility="visible";
+ await loadRequests();
+}
+
+start();
+</script>
+</body>
+</html>

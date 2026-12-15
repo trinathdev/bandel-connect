@@ -101,7 +101,7 @@ Rejected = Request accept nahi ki gayi.
 <label>Location (Optional)</label>
 <input id="location" maxlength="200" placeholder="Where is the problem?">
 
-<label>Photo (Optional, maximum 10 MB)</label>
+<label>Photo (Optional, maximum 100 MB)</label>
 <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
 
 <button id="submitButton" type="submit">Submit Request</button>
@@ -478,8 +478,8 @@ $("requestForm").addEventListener("submit",async event=>{
 
   if(file){
 
-   if(file.size > 10*1024*1024){
-    throw new Error("Photo must be 10 MB or smaller.");
+   if(file.size > 100*1024*1024){
+    throw new Error("Photo must be 100 MB or smaller.");
    }
 
    if(!["image/jpeg","image/png","image/webp"].includes(file.type)){

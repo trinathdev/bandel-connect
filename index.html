@@ -30,6 +30,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
+
 <script type="application/ld+json">
 {
   "@context":"https://schema.org",
@@ -52,6 +53,7 @@
   }
 }
 </script>
+
 <script type="application/ld+json" id="faqSchema">
 {
   "@context":"https://schema.org",
@@ -64,11 +66,13 @@
   ]
 }
 </script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Oriya:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script src="auth.js"></script>
+
 <style>
 html{visibility:hidden}
 *{box-sizing:border-box}
@@ -111,32 +115,40 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr);max-width:900px;margin:auto}}
 </style>
 </head>
+
 <body>
 <header>
 <h1>🌿 BANDEL CONNECT</h1>
 <p id="tagline">Apna gaon, apne log, apni community.</p>
 </header>
+
 <section class="welcome">
 <h2 id="welcome">Welcome to Bandel</h2>
 <p id="intro">Connect with your village and your people.</p>
 </section>
+
 <div class="actions">
 <a href="register.html" id="register">Register</a>
 <a href="login.html" id="login">Login</a>
 </div>
+
 <div class="install-area" id="installArea" hidden>
 <button id="installButton">📲 Install Bandel Connect</button>
 <div id="installStatus"></div>
 </div>
+
 <div class="notification-area" id="notificationArea" hidden>
 <button id="enableNotifications">🔔 Enable Notifications</button>
 <div id="notificationStatus"></div>
 </div>
+
 <h2 class="section-title" id="latestNews">📰 Latest Village News</h2>
 <section class="news-section">
 <div id="newsList" class="news-status">News loading...</div>
 </section>
+
 <h2 class="section-title" id="explore">🌿 Explore Bandel</h2>
+
 <main class="grid">
 <a class="item" href="news.html"><span class="emoji">📰</span><span id="news">News</span></a>
 <a class="item" href="photos.html"><span class="emoji">📸</span><span id="photos">Photos</span></a>
@@ -146,7 +158,9 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 <a class="item" href="buy-sell.html"><span class="emoji">🛒</span><span id="buySell">Buy & Sell</span></a>
 <a class="item" href="members.html"><span class="emoji">👥</span><span id="members">Members</span></a>
 <a class="item" href="help-desk.html"><span class="emoji">🛟</span><span id="helpDesk">Village Help Desk</span></a>
+<a class="item" href="lost-found.html"><span class="emoji">🔎</span><span id="lostFound">Lost & Found</span></a>
 <a class="item" href="profile.html"><span class="emoji">👤</span><span id="profile">My Profile</span></a>
+
 <div class="item language-item">
 <span class="emoji">🌐</span>
 <label for="bandelLanguage" id="languageLabel">Language</label>
@@ -156,11 +170,13 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 </select>
 </div>
 </main>
+
 <section class="public-info">
 <article class="info-card">
 <h2 id="aboutTitle">About Bandel Connect</h2>
 <p id="aboutText">Bandel Connect is an online community platform for Bandel village. It is created to help people stay connected with their village, discover community updates and stay in touch with other members. Our aim is to bring people together through one digital community.</p>
 </article>
+
 <article class="info-card">
 <h2 id="villageTitle">About Bandel Village</h2>
 <p id="villageText">Bandel, also known as Bundel in official records, is a village located in Kashipur Block of Rayagada district, Odisha, India. The village comes under Sunger Gram Panchayat.</p>
@@ -170,10 +186,12 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 <p><strong id="panchayatLabel">Gram Panchayat:</strong> <span id="villagePanchayat">Sunger</span></p>
 <p><strong id="pinLabel">PIN Code:</strong> <span id="villagePin">765015</span></p>
 </article>
+
 <article class="info-card">
 <h3 id="communityTitle">Connect with the Bandel Community</h3>
 <p id="communityText">Your village, your people and your community matter. Bandel Connect provides a shared online place where approved community members can stay informed and connected.</p>
 </article>
+
 <article class="info-card">
 <h3 id="featuresTitle">Community Features</h3>
 <p id="featuresIntro">Explore the different sections available on Bandel Connect.</p>
@@ -184,12 +202,15 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 <li id="featureJobs">Village jobs and local work opportunities.</li>
 <li id="featureMarket">Buy and Sell for community members.</li>
 <li id="featureChat">Community chat and member connections.</li>
+<li id="featureLostFound">Lost and Found items in the village.</li>
 </ul>
 </article>
+
 <article class="info-card">
 <h3 id="joinTitle">Join Bandel Connect</h3>
 <p id="joinText">People from the Bandel community can register on the website. After account approval, members can access protected community features. The public homepage is available to all visitors.</p>
 </article>
+
 <article class="info-card">
 <h3 id="faqTitle">Frequently Asked Questions</h3>
 <div class="faq-item"><details><summary id="faqQ1">What is Bandel Connect?</summary><p id="faqA1">Bandel Connect is an online community platform for Bandel village, created to help people connect and discover community updates.</p></details></div>
@@ -198,152 +219,458 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 <div class="faq-item"><details><summary id="faqQ4">Is registration required?</summary><p id="faqA4">Visitors can view the public homepage. Registration and approval are required for protected member features.</p></details></div>
 </article>
 </section>
+
 <footer>
 <p id="copyright">© 2026 Bandel Connect</p>
 <p id="footerText">Made with ❤️ for Bandel</p>
 </footer>
+
 <script>
 "use strict";
+
 let serviceWorkerRegistration=null;
+
 async function getServiceWorkerRegistration(){
 if(!("serviceWorker" in navigator))throw new Error("Service Worker is not supported.");
 if(!serviceWorkerRegistration)serviceWorkerRegistration=await navigator.serviceWorker.register("./service-worker.js",{scope:"./"});
 return serviceWorkerRegistration;
 }
+
 window.addEventListener("load",async function(){
-try{const registration=await getServiceWorkerRegistration();console.log("Bandel Connect Service Worker ready:",registration.scope);}
-catch(error){console.error("Service Worker registration failed:",error);}
+try{
+const registration=await getServiceWorkerRegistration();
+console.log("Bandel Connect Service Worker ready:",registration.scope);
+}catch(error){
+console.error("Service Worker registration failed:",error);
+}
 });
+
 let deferredInstallPrompt=null;
 const installArea=document.getElementById("installArea");
 const installButton=document.getElementById("installButton");
 const installStatus=document.getElementById("installStatus");
+
 window.addEventListener("beforeinstallprompt",function(event){
-event.preventDefault();deferredInstallPrompt=event;installArea.hidden=false;installButton.hidden=false;installStatus.textContent="Install Bandel Connect on your device.";
+event.preventDefault();
+deferredInstallPrompt=event;
+installArea.hidden=false;
+installButton.hidden=false;
+installStatus.textContent="Install Bandel Connect on your device.";
 });
+
 installButton.addEventListener("click",async function(){
-if(!deferredInstallPrompt){installStatus.textContent="Install option is not available yet. Please use Chrome menu if available.";return;}
+if(!deferredInstallPrompt){
+installStatus.textContent="Install option is not available yet. Please use Chrome menu if available.";
+return;
+}
 installButton.disabled=true;
-try{deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;installStatus.textContent=choice.outcome==="accepted"?"Installation accepted.":"Installation was cancelled.";deferredInstallPrompt=null;}
-catch(error){console.error("Install error:",error);installStatus.textContent="Could not start installation.";}
+try{
+deferredInstallPrompt.prompt();
+const choice=await deferredInstallPrompt.userChoice;
+installStatus.textContent=choice.outcome==="accepted"?"Installation accepted.":"Installation was cancelled.";
+deferredInstallPrompt=null;
+}catch(error){
+console.error("Install error:",error);
+installStatus.textContent="Could not start installation.";
+}
 installButton.disabled=false;
 });
-window.addEventListener("appinstalled",function(){installArea.hidden=true;installStatus.textContent="Bandel Connect installed successfully!";deferredInstallPrompt=null;});
+
+window.addEventListener("appinstalled",function(){
+installArea.hidden=true;
+installStatus.textContent="Bandel Connect installed successfully!";
+deferredInstallPrompt=null;
+});
+
 if(window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true)installArea.hidden=true;
 
 const translations={
 English:{
-tagline:"Apna gaon, apne log, apni community.",welcome:"Welcome to Bandel",intro:"Connect with your village and your people.",register:"Register",login:"Login",
-aboutTitle:"About Bandel Connect",aboutText:"Bandel Connect is an online community platform for Bandel village. It is created to help people stay connected with their village, discover community updates and stay in touch with other members. Our aim is to bring people together through one digital community.",
-villageTitle:"About Bandel Village",villageText:"Bandel, also known as Bundel in official records, is a village located in Kashipur Block of Rayagada district, Odisha, India. The village comes under Sunger Gram Panchayat.",
+tagline:"Apna gaon, apne log, apni community.",
+welcome:"Welcome to Bandel",
+intro:"Connect with your village and your people.",
+register:"Register",
+login:"Login",
+aboutTitle:"About Bandel Connect",
+aboutText:"Bandel Connect is an online community platform for Bandel village. It is created to help people stay connected with their village, discover community updates and stay in touch with other members. Our aim is to bring people together through one digital community.",
+villageTitle:"About Bandel Village",
+villageText:"Bandel, also known as Bundel in official records, is a village located in Kashipur Block of Rayagada district, Odisha, India. The village comes under Sunger Gram Panchayat.",
 villageConnectText:"Bandel Connect is a digital community platform created to bring the people of Bandel closer together. It helps villagers stay connected, share village news and updates, discover local opportunities, and keep in touch with friends and families.",
-villageSlogan:"Our village, our people, our community.",locationLabel:"Location:",villageLocation:"Bandel (Bundel), Kashipur, Rayagada, Odisha, India",panchayatLabel:"Gram Panchayat:",villagePanchayat:"Sunger",pinLabel:"PIN Code:",villagePin:"765015",
-communityTitle:"Connect with the Bandel Community",communityText:"Your village, your people and your community matter. Bandel Connect provides a shared online place where approved community members can stay informed and connected.",
-featuresTitle:"Community Features",featuresIntro:"Explore the different sections available on Bandel Connect.",featureNews:"Village news and community updates.",featurePhotos:"Photos and videos shared by members.",featureEvents:"Village events and activities.",featureJobs:"Village jobs and local work opportunities.",featureMarket:"Buy and Sell for community members.",featureChat:"Community chat and member connections.",
-joinTitle:"Join Bandel Connect",joinText:"People from the Bandel community can register on the website. After account approval, members can access protected community features. The public homepage is available to all visitors.",
-faqTitle:"Frequently Asked Questions",faqQ1:"What is Bandel Connect?",faqA1:"Bandel Connect is an online community platform for Bandel village, created to help people connect and discover community updates.",
-faqQ2:"What can I find on Bandel Connect?",faqA2:"Members can access village news, photos, videos, events, local jobs and Buy & Sell features.",faqQ3:"Who can join Bandel Connect?",faqA3:"People from the Bandel community can register. Access to member features requires account approval.",faqQ4:"Is registration required?",faqA4:"Visitors can view the public homepage. Registration and approval are required for protected member features.",
-latestNews:"📰 Latest Village News",explore:"🌿 Explore Bandel",news:"News",photos:"Photos",videos:"Videos",events:"Events",jobs:"Village Jobs",buySell:"Buy & Sell",members:"Members",helpDesk:"Village Help Desk",profile:"My Profile",languageLabel:"Language",
-copyright:"© 2026 Bandel Connect",footerText:"Made with ❤️ for Bandel",loading:"News loading...",loginNews:"Please login to view village news.",denied:"News is only available to approved Bandel members.",failed:"Could not load news. Please try again later.",empty:"No village news has been published yet."
+villageSlogan:"Our village, our people, our community.",
+locationLabel:"Location:",
+villageLocation:"Bandel (Bundel), Kashipur, Rayagada, Odisha, India",
+panchayatLabel:"Gram Panchayat:",
+villagePanchayat:"Sunger",
+pinLabel:"PIN Code:",
+villagePin:"765015",
+communityTitle:"Connect with the Bandel Community",
+communityText:"Your village, your people and your community matter. Bandel Connect provides a shared online place where approved community members can stay informed and connected.",
+featuresTitle:"Community Features",
+featuresIntro:"Explore the different sections available on Bandel Connect.",
+featureNews:"Village news and community updates.",
+featurePhotos:"Photos and videos shared by members.",
+featureEvents:"Village events and activities.",
+featureJobs:"Village jobs and local work opportunities.",
+featureMarket:"Buy and Sell for community members.",
+featureChat:"Community chat and member connections.",
+featureLostFound:"Lost and Found items in the village.",
+joinTitle:"Join Bandel Connect",
+joinText:"People from the Bandel community can register on the website. After account approval, members can access protected community features. The public homepage is available to all visitors.",
+faqTitle:"Frequently Asked Questions",
+faqQ1:"What is Bandel Connect?",
+faqA1:"Bandel Connect is an online community platform for Bandel village, created to help people connect and discover community updates.",
+faqQ2:"What can I find on Bandel Connect?",
+faqA2:"Members can access village news, photos, videos, events, local jobs and Buy & Sell features.",
+faqQ3:"Who can join Bandel Connect?",
+faqA3:"People from the Bandel community can register. Access to member features requires account approval.",
+faqQ4:"Is registration required?",
+faqA4:"Visitors can view the public homepage. Registration and approval are required for protected member features.",
+latestNews:"📰 Latest Village News",
+explore:"🌿 Explore Bandel",
+news:"News",
+photos:"Photos",
+videos:"Videos",
+events:"Events",
+jobs:"Village Jobs",
+buySell:"Buy & Sell",
+members:"Members",
+helpDesk:"Village Help Desk",
+lostFound:"Lost & Found",
+profile:"My Profile",
+languageLabel:"Language",
+copyright:"© 2026 Bandel Connect",
+footerText:"Made with ❤️ for Bandel",
+loading:"News loading...",
+loginNews:"Please login to view village news.",
+denied:"News is only available to approved Bandel members.",
+failed:"Could not load news. Please try again later.",
+empty:"No village news has been published yet."
 },
+
 Odia:{
-tagline:"ଆମ ଗାଁ, ଆମ ଲୋକ, ଆମ ସମ୍ପ୍ରଦାୟ।",welcome:"ବଣ୍ଡେଲକୁ ସ୍ୱାଗତ",intro:"ଆପଣଙ୍କ ଗାଁ ଓ ଗାଁର ଲୋକଙ୍କ ସହ ଯୋଡ଼ି ହୁଅନ୍ତୁ।",register:"ପଞ୍ଜୀକରଣ",login:"ଲଗଇନ୍",
-aboutTitle:"ବଣ୍ଡେଲ କନେକ୍ଟ ବିଷୟରେ",aboutText:"ବଣ୍ଡେଲ କନେକ୍ଟ ହେଉଛି ବଣ୍ଡେଲ ଗାଁ ପାଇଁ ଏକ ଅନଲାଇନ୍ ସମ୍ପ୍ରଦାୟ ପ୍ଲାଟଫର୍ମ। ଏହା ଲୋକମାନଙ୍କୁ ନିଜ ଗାଁ ସହ ଯୋଡ଼ି ରହିବା, ସମ୍ପ୍ରଦାୟର ଖବର ଜାଣିବା ଏବଂ ଅନ୍ୟ ସଦସ୍ୟଙ୍କ ସହ ଯୋଗାଯୋଗ ରଖିବାରେ ସାହାଯ୍ୟ କରେ।",
-villageTitle:"ବଣ୍ଡେଲ ଗାଁ ବିଷୟରେ",villageText:"ବଣ୍ଡେଲ, ଯାହା ସରକାରୀ ରେକର୍ଡରେ ବୁଣ୍ଡେଲ ନାମରେ ମଧ୍ୟ ଜଣାଶୁଣା, ଭାରତର ଓଡ଼ିଶା ରାଜ୍ୟର ରାୟଗଡ଼ା ଜିଲ୍ଲାର କାଶୀପୁର ବ୍ଲକରେ ଅବସ୍ଥିତ ଏକ ଗାଁ। ଏହି ଗାଁ ସୁଙ୍ଗେର ଗ୍ରାମ ପଞ୍ଚାୟତ ଅଧୀନରେ ଆସେ।",
+tagline:"ଆମ ଗାଁ, ଆମ ଲୋକ, ଆମ ସମ୍ପ୍ରଦାୟ।",
+welcome:"ବଣ୍ଡେଲକୁ ସ୍ୱାଗତ",
+intro:"ଆପଣଙ୍କ ଗାଁ ଓ ଗାଁର ଲୋକଙ୍କ ସହ ଯୋଡ଼ି ହୁଅନ୍ତୁ।",
+register:"ପଞ୍ଜୀକରଣ",
+login:"ଲଗଇନ୍",
+aboutTitle:"ବଣ୍ଡେଲ କନେକ୍ଟ ବିଷୟରେ",
+aboutText:"ବଣ୍ଡେଲ କନେକ୍ଟ ହେଉଛି ବଣ୍ଡେଲ ଗାଁ ପାଇଁ ଏକ ଅନଲାଇନ୍ ସମ୍ପ୍ରଦାୟ ପ୍ଲାଟଫର୍ମ। ଏହା ଲୋକମାନଙ୍କୁ ନିଜ ଗାଁ ସହ ଯୋଡ଼ି ରହିବା, ସମ୍ପ୍ରଦାୟର ଖବର ଜାଣିବା ଏବଂ ଅନ୍ୟ ସଦସ୍ୟଙ୍କ ସହ ଯୋଗାଯୋଗ ରଖିବାରେ ସାହାଯ୍ୟ କରେ।",
+villageTitle:"ବଣ୍ଡେଲ ଗାଁ ବିଷୟରେ",
+villageText:"ବଣ୍ଡେଲ, ଯାହା ସରକାରୀ ରେକର୍ଡରେ ବୁଣ୍ଡେଲ ନାମରେ ମଧ୍ୟ ଜଣାଶୁଣା, ଭାରତର ଓଡ଼ିଶା ରାଜ୍ୟର ରାୟଗଡ଼ା ଜିଲ୍ଲାର କାଶୀପୁର ବ୍ଲକରେ ଅବସ୍ଥିତ ଏକ ଗାଁ। ଏହି ଗାଁ ସୁଙ୍ଗେର ଗ୍ରାମ ପଞ୍ଚାୟତ ଅଧୀନରେ ଆସେ।",
 villageConnectText:"ବଣ୍ଡେଲ କନେକ୍ଟ ହେଉଛି ବଣ୍ଡେଲର ଲୋକମାନଙ୍କୁ ନିକଟତର କରିବା ପାଇଁ ତିଆରି ଏକ ଡିଜିଟାଲ୍ ସମ୍ପ୍ରଦାୟ ପ୍ଲାଟଫର୍ମ। ଏହା ଗାଁର ଲୋକମାନଙ୍କୁ ଯୋଡ଼ି ରହିବା, ଗାଁର ଖବର ଓ ସୂଚନା ସେୟାର କରିବା, ସ୍ଥାନୀୟ ସୁଯୋଗ ଖୋଜିବା ଏବଂ ବନ୍ଧୁ ଓ ପରିବାର ସହ ଯୋଗାଯୋଗ ରଖିବାରେ ସାହାଯ୍ୟ କରେ।",
-villageSlogan:"ଆମ ଗାଁ, ଆମ ଲୋକ, ଆମ ସମ୍ପ୍ରଦାୟ।",locationLabel:"ଅବସ୍ଥାନ:",villageLocation:"ବଣ୍ଡେଲ (ବୁଣ୍ଡେଲ), କାଶୀପୁର, ରାୟଗଡ଼ା, ଓଡ଼ିଶା, ଭାରତ",panchayatLabel:"ଗ୍ରାମ ପଞ୍ଚାୟତ:",villagePanchayat:"ସୁଙ୍ଗେର",pinLabel:"ପିନ୍ କୋଡ୍:",villagePin:"765015",
-communityTitle:"ବଣ୍ଡେଲ ସମ୍ପ୍ରଦାୟ ସହ ଯୋଡ଼ି ହୁଅନ୍ତୁ",communityText:"ଆପଣଙ୍କ ଗାଁ, ଆପଣଙ୍କ ଲୋକ ଏବଂ ଆପଣଙ୍କ ସମ୍ପ୍ରଦାୟ ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ। ବଣ୍ଡେଲ କନେକ୍ଟ ଅନୁମୋଦିତ ସଦସ୍ୟମାନଙ୍କୁ ଏକାଠି ରହିବା ଏବଂ ନୂତନ ସୂଚନା ପାଇବାର ସୁଯୋଗ ଦିଏ।",
-featuresTitle:"ସମ୍ପ୍ରଦାୟର ସୁବିଧା",featuresIntro:"ବଣ୍ଡେଲ କନେକ୍ଟର ବିଭିନ୍ନ ବିଭାଗ ଦେଖନ୍ତୁ।",featureNews:"ଗାଁର ଖବର ଏବଂ ସମ୍ପ୍ରଦାୟର ସୂଚନା।",featurePhotos:"ସଦସ୍ୟମାନଙ୍କ ଦ୍ୱାରା ସେୟାର କରାଯାଇଥିବା ଫଟୋ ଓ ଭିଡିଓ।",featureEvents:"ଗାଁର କାର୍ଯ୍ୟକ୍ରମ ଏବଂ ଗତିବିଧି।",featureJobs:"ଗାଁର ଚାକିରି ଏବଂ ସ୍ଥାନୀୟ କାମର ସୁଯୋଗ।",featureMarket:"ସଦସ୍ୟମାନଙ୍କ ପାଇଁ କିଣା ଓ ବିକ୍ରି।",featureChat:"ସମ୍ପ୍ରଦାୟ ଚାଟ୍ ଏବଂ ସଦସ୍ୟଙ୍କ ସହ ଯୋଗାଯୋଗ।",
-joinTitle:"ବଣ୍ଡେଲ କନେକ୍ଟରେ ଯୋଗ ଦିଅନ୍ତୁ",joinText:"ବଣ୍ଡେଲ ସମ୍ପ୍ରଦାୟର ଲୋକମାନେ ଏହି ୱେବସାଇଟରେ ପଞ୍ଜୀକରଣ କରିପାରିବେ। ଆକାଉଣ୍ଟ ଅନୁମୋଦନ ପରେ ସଦସ୍ୟମାନେ ସୁରକ୍ଷିତ ସୁବିଧା ବ୍ୟବହାର କରିପାରିବେ।",
-faqTitle:"ସାଧାରଣ ପ୍ରଶ୍ନ",faqQ1:"ବଣ୍ଡେଲ କନେକ୍ଟ କ'ଣ?",faqA1:"ବଣ୍ଡେଲ କନେକ୍ଟ ହେଉଛି ବଣ୍ଡେଲ ଗାଁ ପାଇଁ ଏକ ଅନଲାଇନ୍ ସମ୍ପ୍ରଦାୟ ପ୍ଲାଟଫର୍ମ।",faqQ2:"ବଣ୍ଡେଲ କନେକ୍ଟରେ କ'ଣ ମିଳିବ?",faqA2:"ସଦସ୍ୟମାନେ ଗାଁର ଖବର, ଫଟୋ, ଭିଡିଓ, କାର୍ଯ୍ୟକ୍ରମ, ସ୍ଥାନୀୟ କାମ ଏବଂ କିଣା ବିକ୍ରି ସୁବିଧା ପାଇପାରିବେ।",faqQ3:"କିଏ ବଣ୍ଡେଲ କନେକ୍ଟରେ ଯୋଗ ଦେଇପାରିବେ?",faqA3:"ବଣ୍ଡେଲ ସମ୍ପ୍ରଦାୟର ଲୋକମାନେ ପଞ୍ଜୀକରଣ କରିପାରିବେ। ସଦସ୍ୟ ସୁବିଧା ପାଇଁ ଆକାଉଣ୍ଟ ଅନୁମୋଦନ ଆବଶ୍ୟକ।",faqQ4:"ପଞ୍ଜୀକରଣ ଆବଶ୍ୟକ କି?",faqA4:"ସମସ୍ତେ ସାଧାରଣ ହୋମପେଜ୍ ଦେଖିପାରିବେ। ସୁରକ୍ଷିତ ସଦସ୍ୟ ସୁବିଧା ପାଇଁ ପଞ୍ଜୀକରଣ ଏବଂ ଅନୁମୋଦନ ଆବଶ୍ୟକ।",
-latestNews:"📰 ଗାଁର ସର୍ବଶେଷ ଖବର",explore:"🌿 ବଣ୍ଡେଲକୁ ଜାଣନ୍ତୁ",news:"ଖବର",photos:"ଫଟୋ",videos:"ଭିଡିଓ",events:"କାର୍ଯ୍ୟକ୍ରମ",jobs:"ଗାଁର କାମ",buySell:"କିଣା ଓ ବିକ୍ରି",members:"ସଦସ୍ୟମାନେ",helpDesk:"ଗ୍ରାମ ସହାୟତା କେନ୍ଦ୍ର",profile:"ମୋ ପ୍ରୋଫାଇଲ୍",languageLabel:"ଭାଷା",
-copyright:"© 2026 ବଣ୍ଡେଲ କନେକ୍ଟ",footerText:"ବଣ୍ଡେଲ ପାଇଁ ❤️ ସହିତ ତିଆରି",loading:"ଖବର ଲୋଡ୍ ହେଉଛି...",loginNews:"ଗାଁର ଖବର ଦେଖିବା ପାଇଁ ଲଗଇନ୍ କରନ୍ତୁ।",denied:"ଏହି ଖବର କେବଳ ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟଙ୍କ ପାଇଁ।",failed:"ଖବର ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",empty:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଗାଁର ଖବର ପ୍ରକାଶ ପାଇନାହିଁ।"
+villageSlogan:"ଆମ ଗାଁ, ଆମ ଲୋକ, ଆମ ସମ୍ପ୍ରଦାୟ।",
+locationLabel:"ଅବସ୍ଥାନ:",
+villageLocation:"ବଣ୍ଡେଲ (ବୁଣ୍ଡେଲ), କାଶୀପୁର, ରାୟଗଡ଼ା, ଓଡ଼ିଶା, ଭାରତ",
+panchayatLabel:"ଗ୍ରାମ ପଞ୍ଚାୟତ:",
+villagePanchayat:"ସୁଙ୍ଗେର",
+pinLabel:"ପିନ୍ କୋଡ୍:",
+villagePin:"765015",
+communityTitle:"ବଣ୍ଡେଲ ସମ୍ପ୍ରଦାୟ ସହ ଯୋଡ଼ି ହୁଅନ୍ତୁ",
+communityText:"ଆପଣଙ୍କ ଗାଁ, ଆପଣଙ୍କ ଲୋକ ଏବଂ ଆପଣଙ୍କ ସମ୍ପ୍ରଦାୟ ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ। ବଣ୍ଡେଲ କନେକ୍ଟ ଅନୁମୋଦିତ ସଦସ୍ୟମାନଙ୍କୁ ଏକାଠି ରହିବା ଏବଂ ନୂତନ ସୂଚନା ପାଇବାର ସୁଯୋଗ ଦିଏ।",
+featuresTitle:"ସମ୍ପ୍ରଦାୟର ସୁବିଧା",
+featuresIntro:"ବଣ୍ଡେଲ କନେକ୍ଟର ବିଭିନ୍ନ ବିଭାଗ ଦେଖନ୍ତୁ।",
+featureNews:"ଗାଁର ଖବର ଏବଂ ସମ୍ପ୍ରଦାୟର ସୂଚନା।",
+featurePhotos:"ସଦସ୍ୟମାନଙ୍କ ଦ୍ୱାରା ସେୟାର କରାଯାଇଥିବା ଫଟୋ ଓ ଭିଡିଓ।",
+featureEvents:"ଗାଁର କାର୍ଯ୍ୟକ୍ରମ ଏବଂ ଗତିବିଧି।",
+featureJobs:"ଗାଁର ଚାକିରି ଏବଂ ସ୍ଥାନୀୟ କାମର ସୁଯୋଗ।",
+featureMarket:"ସଦସ୍ୟମାନଙ୍କ ପାଇଁ କିଣା ଓ ବିକ୍ରି।",
+featureChat:"ସମ୍ପ୍ରଦାୟ ଚାଟ୍ ଏବଂ ସଦସ୍ୟଙ୍କ ସହ ଯୋଗାଯୋଗ।",
+featureLostFound:"ଗାଁରେ ହଜିଥିବା ଏବଂ ମିଳିଥିବା ଜିନିଷ।",
+joinTitle:"ବଣ୍ଡେଲ କନେକ୍ଟରେ ଯୋଗ ଦିଅନ୍ତୁ",
+joinText:"ବଣ୍ଡେଲ ସମ୍ପ୍ରଦାୟର ଲୋକମାନେ ଏହି ୱେବସାଇଟରେ ପଞ୍ଜୀକରଣ କରିପାରିବେ। ଆକାଉଣ୍ଟ ଅନୁମୋଦନ ପରେ ସଦସ୍ୟମାନେ ସୁରକ୍ଷିତ ସୁବିଧା ବ୍ୟବହାର କରିପାରିବେ।",
+faqTitle:"ସାଧାରଣ ପ୍ରଶ୍ନ",
+faqQ1:"ବଣ୍ଡେଲ କନେକ୍ଟ କ'ଣ?",
+faqA1:"ବଣ୍ଡେଲ କନେକ୍ଟ ହେଉଛି ବଣ୍ଡେଲ ଗାଁ ପାଇଁ ଏକ ଅନଲାଇନ୍ ସମ୍ପ୍ରଦାୟ ପ୍ଲାଟଫର୍ମ।",
+faqQ2:"ବଣ୍ଡେଲ କନେକ୍ଟରେ କ'ଣ ମିଳିବ?",
+faqA2:"ସଦସ୍ୟମାନେ ଗାଁର ଖବର, ଫଟୋ, ଭିଡିଓ, କାର୍ଯ୍ୟକ୍ରମ, ସ୍ଥାନୀୟ କାମ ଏବଂ କିଣା ବିକ୍ରି ସୁବିଧା ପାଇପାରିବେ।",
+faqQ3:"କିଏ ବଣ୍ଡେଲ କନେକ୍ଟରେ ଯୋଗ ଦେଇପାରିବେ?",
+faqA3:"ବଣ୍ଡେଲ ସମ୍ପ୍ରଦାୟର ଲୋକମାନେ ପଞ୍ଜୀକରଣ କରିପାରିବେ। ସଦସ୍ୟ ସୁବିଧା ପାଇଁ ଆକାଉଣ୍ଟ ଅନୁମୋଦନ ଆବଶ୍ୟକ।",
+faqQ4:"ପଞ୍ଜୀକରଣ ଆବଶ୍ୟକ କି?",
+faqA4:"ସମସ୍ତେ ସାଧାରଣ ହୋମପେଜ୍ ଦେଖିପାରିବେ। ସୁରକ୍ଷିତ ସଦସ୍ୟ ସୁବିଧା ପାଇଁ ପଞ୍ଜୀକରଣ ଏବଂ ଅନୁମୋଦନ ଆବଶ୍ୟକ।",
+latestNews:"📰 ଗାଁର ସର୍ବଶେଷ ଖବର",
+explore:"🌿 ବଣ୍ଡେଲକୁ ଜାଣନ୍ତୁ",
+news:"ଖବର",
+photos:"ଫଟୋ",
+videos:"ଭିଡିଓ",
+events:"କାର୍ଯ୍ୟକ୍ରମ",
+jobs:"ଗାଁର କାମ",
+buySell:"କିଣା ଓ ବିକ୍ରି",
+members:"ସଦସ୍ୟମାନେ",
+helpDesk:"ଗ୍ରାମ ସହାୟତା କେନ୍ଦ୍ର",
+lostFound:"ହଜିଥିବା ଏବଂ ମିଳିଥିବା ଜିନିଷ",
+profile:"ମୋ ପ୍ରୋଫାଇଲ୍",
+languageLabel:"ଭାଷା",
+copyright:"© 2026 ବଣ୍ଡେଲ କନେକ୍ଟ",
+footerText:"ବଣ୍ଡେଲ ପାଇଁ ❤️ ସହିତ ତିଆରି",
+loading:"ଖବର ଲୋଡ୍ ହେଉଛି...",
+loginNews:"ଗାଁର ଖବର ଦେଖିବା ପାଇଁ ଲଗଇନ୍ କରନ୍ତୁ।",
+denied:"ଏହି ଖବର କେବଳ ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟଙ୍କ ପାଇଁ।",
+failed:"ଖବର ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ। ପରେ ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
+empty:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଗାଁର ଖବର ପ୍ରକାଶ ପାଇନାହିଁ।"
 }
 };
-function getLanguage(){return localStorage.getItem("bandel_language")==="Odia"?"Odia":"English";}
+
+function getLanguage(){
+return localStorage.getItem("bandel_language")==="Odia"?"Odia":"English";
+}
+
 function applyLanguage(){
-const lang=getLanguage(),words=translations[lang];
+const lang=getLanguage();
+const words=translations[lang];
 document.documentElement.lang=lang==="Odia"?"or":"en";
-Object.keys(words).forEach(function(key){const element=document.getElementById(key);if(element)element.textContent=words[key];});
+
+Object.keys(words).forEach(function(key){
+const element=document.getElementById(key);
+if(element)element.textContent=words[key];
+});
+
 document.getElementById("bandelLanguage").value=lang;
-const box=document.getElementById("newsList"),state=box.dataset.state;
+
+const box=document.getElementById("newsList");
+const state=box.dataset.state;
 if(state&&state!=="loaded"&&words[state])box.textContent=words[state];
 }
-document.getElementById("bandelLanguage").addEventListener("change",function(){localStorage.setItem("bandel_language",this.value);applyLanguage();});
+
+document.getElementById("bandelLanguage").addEventListener("change",function(){
+localStorage.setItem("bandel_language",this.value);
+applyLanguage();
+});
+
 applyLanguage();
 
 const db=window.bandelAuth&&window.bandelAuth.db;
 const VAPID_PUBLIC_KEY="BM3AcdaJmvPPyrxsVL7wJpo34IaCysf1CONboMhqTl4qazvt5XG-AaYHrQAKBbKhQfc_G5eHOVJ5yxbdz33npfc";
+
 if(!db)console.error("Supabase client not found in auth.js");
-function safeText(value){return String(value??"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
-function safeImageUrl(value){try{const url=new URL(value);return url.protocol==="https:"||url.protocol==="http:"?url.href:"";}catch{return "";}}
+
+function safeText(value){
+return String(value??"").replace(/[&<>"']/g,function(c){
+return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+});
+}
+
+function safeImageUrl(value){
+try{
+const url=new URL(value);
+return url.protocol==="https:"||url.protocol==="http:"?url.href:"";
+}catch{
+return "";
+}
+}
+
 async function getApprovedUser(){
 if(!db)throw new Error("Supabase connection is unavailable.");
-const {data:{user},error:authError}=await db.auth.getUser();if(authError)throw authError;if(!user)throw new Error("Please login first.");
-const {data:profile,error:profileError}=await db.from("profiles").select("village,account_status").eq("id",user.id).single();if(profileError)throw profileError;
-if(!profile||profile.village!=="Bandel"||profile.account_status!=="approved")throw new Error("Only approved Bandel members can enable notifications.");
+const {data:{user},error:authError}=await db.auth.getUser();
+if(authError)throw authError;
+if(!user)throw new Error("Please login first.");
+
+const {data:profile,error:profileError}=await db.from("profiles").select("village,account_status").eq("id",user.id).single();
+if(profileError)throw profileError;
+
+if(!profile||profile.village!=="Bandel"||profile.account_status!=="approved"){
+throw new Error("Only approved Bandel members can enable notifications.");
+}
 return user;
 }
+
 async function loadNews(){
-const box=document.getElementById("newsList");box.dataset.state="loading";box.className="news-status";applyLanguage();
+const box=document.getElementById("newsList");
+box.dataset.state="loading";
+box.className="news-status";
+applyLanguage();
+
 try{
 if(!db)throw new Error("Supabase connection unavailable.");
-const {data:{user},error:authError}=await db.auth.getUser();if(authError)throw authError;
-if(!user){box.dataset.state="loginNews";applyLanguage();return;}
+
+const {data:{user},error:authError}=await db.auth.getUser();
+if(authError)throw authError;
+if(!user){
+box.dataset.state="loginNews";
+applyLanguage();
+return;
+}
+
 await getApprovedUser();
-const {data,error}=await db.from("news").select("id,title,content,image_url,created_at").order("created_at",{ascending:false}).limit(10);if(error)throw error;
-if(!data||data.length===0){box.dataset.state="empty";applyLanguage();return;}
-box.dataset.state="loaded";box.className="";
+
+const {data,error}=await db.from("news").select("id,title,content,image_url,created_at").order("created_at",{ascending:false}).limit(10);
+if(error)throw error;
+
+if(!data||data.length===0){
+box.dataset.state="empty";
+applyLanguage();
+return;
+}
+
+box.dataset.state="loaded";
+box.className="";
+
 box.innerHTML=data.map(function(item){
-const image=safeImageUrl(item.image_url),date=item.created_at?new Date(item.created_at).toLocaleDateString(getLanguage()==="Odia"?"or-IN":"en-IN"):"";
+const image=safeImageUrl(item.image_url);
+const date=item.created_at?new Date(item.created_at).toLocaleDateString(getLanguage()==="Odia"?"or-IN":"en-IN"):"";
+
 return `<article class="news-card"><h3>${safeText(item.title)}</h3><div>${safeText(date)}</div><p>${safeText(item.content)}</p>${image?`<img src="${safeText(image)}" alt="Village news photo" loading="lazy">`:""}</article>`;
 }).join("");
+
 }catch(error){
-console.error("News loading:",error);let user=null;try{if(db){const result=await db.auth.getUser();user=result.data.user;}}catch(e){console.error(e);}
-box.dataset.state=user?"failed":"loginNews";box.className="news-status";applyLanguage();
+console.error("News loading:",error);
+let user=null;
+try{
+if(db){
+const result=await db.auth.getUser();
+user=result.data.user;
+}
+}catch(e){
+console.error(e);
+}
+box.dataset.state=user?"failed":"loginNews";
+box.className="news-status";
+applyLanguage();
 }
 }
+
 function urlBase64ToUint8Array(base64String){
-const padding="=".repeat((4-base64String.length%4)%4),base64=(base64String+padding).replace(/-/g,"+").replace(/_/g,"/"),raw=atob(base64);
-return Uint8Array.from([...raw].map(function(char){return char.charCodeAt(0);}));
+const padding="=".repeat((4-base64String.length%4)%4);
+const base64=(base64String+padding).replace(/-/g,"+").replace(/_/g,"/");
+const raw=atob(base64);
+return Uint8Array.from([...raw].map(function(char){
+return char.charCodeAt(0);
+}));
 }
+
 async function saveSubscriptionWithoutUpsert(user,subscription){
-const keys=subscription.toJSON().keys;if(!keys||!keys.p256dh||!keys.auth)throw new Error("Push subscription keys are missing. Please try again.");
-const {data:existing,error:checkError}=await db.from("push_subscriptions").select("id").eq("endpoint",subscription.endpoint).eq("user_id",user.id).maybeSingle();if(checkError)throw checkError;if(existing)return {alreadySaved:true};
-const {error:insertError}=await db.from("push_subscriptions").insert({user_id:user.id,endpoint:subscription.endpoint,p256dh:keys.p256dh,auth:keys.auth});
-if(insertError){if(insertError.code==="23505")throw new Error("This device subscription is already registered.");throw insertError;}
+const keys=subscription.toJSON().keys;
+
+if(!keys||!keys.p256dh||!keys.auth){
+throw new Error("Push subscription keys are missing. Please try again.");
+}
+
+const {data:existing,error:checkError}=await db.from("push_subscriptions").select("id").eq("endpoint",subscription.endpoint).eq("user_id",user.id).maybeSingle();
+
+if(checkError)throw checkError;
+if(existing)return {alreadySaved:true};
+
+const {error:insertError}=await db.from("push_subscriptions").insert({
+user_id:user.id,
+endpoint:subscription.endpoint,
+p256dh:keys.p256dh,
+auth:keys.auth
+});
+
+if(insertError){
+if(insertError.code==="23505")throw new Error("This device subscription is already registered.");
+throw insertError;
+}
+
 return {alreadySaved:false};
 }
+
 async function setupNotifications(){
-const area=document.getElementById("notificationArea"),button=document.getElementById("enableNotifications"),status=document.getElementById("notificationStatus");
+const area=document.getElementById("notificationArea");
+const button=document.getElementById("enableNotifications");
+const status=document.getElementById("notificationStatus");
+
 try{
 const user=await getApprovedUser();
-if(!("serviceWorker" in navigator)||!("PushManager" in window)){area.hidden=false;button.hidden=true;status.textContent="Push notifications are not supported by this browser.";return;}
-area.hidden=false;if(Notification.permission==="denied"){button.hidden=true;status.textContent="Notifications are blocked in browser settings.";return;}
-const registration=await getServiceWorkerRegistration(),existing=await registration.pushManager.getSubscription();
-if(existing){await saveSubscriptionWithoutUpsert(user,existing);button.hidden=true;status.textContent="Notifications are enabled on this device.";}
-}catch(error){console.error("Notification setup:",error);area.hidden=false;button.hidden=false;status.textContent=error.message||"Could not check notification settings. Please try again.";}
+
+if(!("serviceWorker" in navigator)||!("PushManager" in window)){
+area.hidden=false;
+button.hidden=true;
+status.textContent="Push notifications are not supported by this browser.";
+return;
 }
+
+area.hidden=false;
+
+if(Notification.permission==="denied"){
+button.hidden=true;
+status.textContent="Notifications are blocked in browser settings.";
+return;
+}
+
+const registration=await getServiceWorkerRegistration();
+const existing=await registration.pushManager.getSubscription();
+
+if(existing){
+await saveSubscriptionWithoutUpsert(user,existing);
+button.hidden=true;
+status.textContent="Notifications are enabled on this device.";
+}
+
+}catch(error){
+console.error("Notification setup:",error);
+area.hidden=false;
+button.hidden=false;
+status.textContent=error.message||"Could not check notification settings. Please try again.";
+}
+}
+
 document.getElementById("enableNotifications").addEventListener("click",async function(){
-const button=document.getElementById("enableNotifications"),status=document.getElementById("notificationStatus");button.disabled=true;status.textContent="Please wait...";
+const button=document.getElementById("enableNotifications");
+const status=document.getElementById("notificationStatus");
+
+button.disabled=true;
+status.textContent="Please wait...";
+
 try{
-const user=await getApprovedUser();if(!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("This browser does not support push notifications.");
-const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Notification permission was not granted.");
-const registration=await getServiceWorkerRegistration();let subscription=await registration.pushManager.getSubscription();
-if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)});
-await saveSubscriptionWithoutUpsert(user,subscription);button.hidden=true;status.textContent="Notifications enabled successfully on this device!";
-}catch(error){console.error("Enable notifications:",error);status.textContent=error.message||"Could not enable notifications.";button.disabled=false;}
+const user=await getApprovedUser();
+
+if(!("serviceWorker" in navigator)||!("PushManager" in window)){
+throw new Error("This browser does not support push notifications.");
+}
+
+const permission=await Notification.requestPermission();
+if(permission!=="granted")throw new Error("Notification permission was not granted.");
+
+const registration=await getServiceWorkerRegistration();
+let subscription=await registration.pushManager.getSubscription();
+
+if(!subscription){
+subscription=await registration.pushManager.subscribe({
+userVisibleOnly:true,
+applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
 });
+}
+
+await saveSubscriptionWithoutUpsert(user,subscription);
+button.hidden=true;
+status.textContent="Notifications enabled successfully on this device!";
+
+}catch(error){
+console.error("Enable notifications:",error);
+status.textContent=error.message||"Could not enable notifications.";
+button.disabled=false;
+}
+});
+
 (async function(){
 const notificationArea=document.getElementById("notificationArea");
+
 try{
 if(!db)throw new Error("Supabase connection unavailable.");
-const {data,error}=await db.auth.getSession();if(error)throw error;
+
+const {data,error}=await db.auth.getSession();
+if(error)throw error;
+
 document.documentElement.style.visibility="visible";
-if(!data.session){notificationArea.hidden=true;loadNews();return;}
-const member=await window.bandelAuth.requireApprovedMember();if(!member)return;
-loadNews();setupNotifications();
-}catch(error){console.error("Homepage access error:",error);document.documentElement.style.visibility="visible";notificationArea.hidden=true;loadNews();}
+
+if(!data.session){
+notificationArea.hidden=true;
+loadNews();
+return;
+}
+
+const member=await window.bandelAuth.requireApprovedMember();
+if(!member)return;
+
+loadNews();
+setupNotifications();
+
+}catch(error){
+console.error("Homepage access error:",error);
+document.documentElement.style.visibility="visible";
+notificationArea.hidden=true;
+loadNews();
+}
 })();
 </script>
 </body>

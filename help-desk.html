@@ -7,55 +7,37 @@
 <meta name="google" content="notranslate">
 <meta name="robots" content="noindex,nofollow">
 <title>Village Help Desk - Bandel Connect</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth.js"></script>
-
 <style>
 *{box-sizing:border-box}
 html{visibility:hidden}
-body{
- margin:0;background:#f5faf5;color:#164b2b;
- font-family:Arial,sans-serif
-}
-header{
- background:#14532d;color:white;text-align:center;padding:20px
-}
-main{max-width:800px;margin:20px auto;padding:14px}
-.card{
- background:white;border:1px solid #b7dfc5;
- border-radius:12px;padding:17px;margin:15px 0
-}
+body{margin:0;background:#f5faf5;color:#164b2b;font-family:Arial,sans-serif}
+header{background:#14532d;color:white;text-align:center;padding:20px}
+main{max-width:850px;margin:20px auto;padding:14px}
+.card{background:white;border:1px solid #b7dfc5;border-radius:12px;padding:17px;margin:15px 0}
 h2,h3{color:#14532d}
-input,textarea,select,button{
- width:100%;padding:12px;margin:7px 0;
- border-radius:7px;font-size:15px
-}
-input,textarea,select{
- border:1px solid #b7dfc5;background:white
-}
+input,textarea,select,button{width:100%;padding:12px;margin:7px 0;border-radius:7px;font-size:15px}
+input,textarea,select{border:1px solid #b7dfc5;background:white}
 textarea{min-height:110px;resize:vertical}
-button{
- background:#198754;color:white;border:0;
- font-weight:bold;cursor:pointer
-}
+button{background:#198754;color:white;border:0;font-weight:bold;cursor:pointer}
 button:disabled{opacity:.6}
 .secondary{background:#64748b}
 .delete-btn{background:#dc2626}
-.status{
- display:inline-block;padding:5px 9px;border-radius:6px;
- background:#fff2cc;color:#805b00;font-size:13px
-}
+.status{display:inline-block;padding:5px 9px;border-radius:6px;background:#fff2cc;color:#805b00;font-size:13px}
 .solved{background:#dcfce7;color:#166534}
 .rejected{background:#fee2e2;color:#991b1b}
 .request{border-top:1px solid #e2eee5;padding:14px 0}
-.small{font-size:13px;color:#647568}
-.reply{background:#effaf1;padding:10px;border-radius:7px;margin-top:10px}
+.small{font-size:13px;color:#647568;line-height:1.5}
+.reply{background:#effaf1;padding:10px;border-radius:7px;margin-top:10px;white-space:pre-wrap}
 .hidden{display:none}
 .photo{max-width:100%;max-height:220px;border-radius:8px;margin-top:8px}
+.guidance{background:#f0fdf4;border-left:4px solid #198754;padding:12px;border-radius:8px;margin:12px 0}
+.guidance h3{margin:0 0 7px}
+.guidance p{margin:5px 0;line-height:1.5}
+.admin-note{font-size:13px;color:#647568;margin:3px 0 8px;line-height:1.5}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -73,8 +55,30 @@ button:disabled{opacity:.6}
 </div>
 
 <div class="card">
-<h2>Submit a Request</h2>
+<h2>How Bandel Connect Help Desk Works</h2>
 
+<div class="guidance">
+<h3>🏛️ Government Issues</h3>
+<p>Road, water, electricity, drainage aur safai jaise kaam aam taur par Gram Panchayat ya sambandhit government department ke adhikar mein aate hain.</p>
+<p>Bandel Connect complaint ko sahi authority tak pahunchane aur follow-up mein madad karne ki koshish karega. Hum government work hone ki guarantee nahi de sakte.</p>
+</div>
+
+<div class="guidance">
+<h3>🤝 Community Help</h3>
+<p>Financial assistance, food/clothes, elderly assistance aur zaroori madad ke liye gaon ke members se sampark aur voluntary support arrange karne ki koshish ki jayegi.</p>
+<p>Madad milna members ki sahmati aur uplabdhata par nirbhar karega.</p>
+</div>
+
+<p class="small"><b>Status ka matlab:</b><br>
+Pending = Request mili hai.<br>
+In Progress = Complaint aage bhejne, coordination ya follow-up ka kaam chal raha hai.<br>
+Solved = Samasya sach mein hal ho chuki hai.<br>
+Rejected = Request accept nahi ki gayi.
+</p>
+</div>
+
+<div class="card">
+<h2>Submit a Request</h2>
 <form id="requestForm">
 
 <label>Request Type</label>
@@ -102,7 +106,6 @@ button:disabled{opacity:.6}
 
 <button id="submitButton" type="submit">Submit Request</button>
 <p id="formMessage" class="small"></p>
-
 </form>
 </div>
 
@@ -113,7 +116,7 @@ button:disabled{opacity:.6}
 
 <section class="card hidden" id="adminPanel">
 <h2>Admin Help Desk</h2>
-<p class="small">All member complaints and help requests.</p>
+<p class="small">All member complaints and help requests. Main Admin aur Sub Admin yahan requests dekh, reply, update aur delete kar sakte hain.</p>
 <div id="adminRequests">Loading...</div>
 </section>
 
@@ -187,6 +190,25 @@ async function photoUrl(path){
  return data.signedUrl;
 }
 
+function getReadyReplies(type){
+ if(type==="complaint"){
+  return [
+   "यह समस्या पंचायत के अधिकार क्षेत्र में आती है। इसकी लिखित शिकायत सरपंच/ग्राम पंचायत को भेजने की कोशिश की जाएगी।",
+   "आपकी शिकायत संबंधित विभाग तक पहुँचाने की प्रक्रिया की जा रही है।",
+   "आपकी शिकायत सरपंच/ग्राम पंचायत को भेज दी गई है। अब उनके जवाब का इंतजार है।",
+   "इस समस्या पर संबंधित विभाग से Follow-up किया जा रहा है।",
+   "समस्या का समाधान हो गया है।"
+  ];
+ }
+
+ return [
+  "आपकी मदद के लिए गाँव के सदस्यों से संपर्क किया जा रहा है।",
+  "आपकी मदद के लिए एक व्यवस्था की जा रही है।",
+  "कुछ सदस्य मदद के लिए तैयार हैं।",
+  "फिलहाल मदद की व्यवस्था नहीं हो पाई है।"
+ ];
+}
+
 async function renderRequest(item,adminMode=false){
 
  const card = document.createElement("div");
@@ -199,12 +221,9 @@ async function renderRequest(item,adminMode=false){
  const info = document.createElement("p");
  info.className = "small";
  info.textContent =
-  (item.request_type==="complaint"
-   ? "Village Complaint"
-   : "Request Help") +
+  (item.request_type==="complaint" ? "Village Complaint" : "Request Help") +
   " · " + item.category + " · " +
   new Date(item.created_at).toLocaleString("en-IN");
-
  card.append(info);
 
  const description = document.createElement("p");
@@ -231,7 +250,6 @@ async function renderRequest(item,adminMode=false){
 
  if(item.photo_path){
   const url = await photoUrl(item.photo_path);
-
   if(url){
    const img = document.createElement("img");
    img.src = url;
@@ -248,16 +266,15 @@ async function renderRequest(item,adminMode=false){
   const strong = document.createElement("strong");
   strong.textContent = "Admin Reply: ";
 
-  reply.append(
-   strong,
-   document.createTextNode(item.admin_reply)
-  );
-
+  reply.append(strong,document.createTextNode(item.admin_reply));
   card.append(reply);
  }
 
- // ADMIN AND SUB ADMIN CONTROLS
  if(adminMode){
+
+  const statusLabel = document.createElement("p");
+  statusLabel.className = "admin-note";
+  statusLabel.textContent = "Update request status:";
 
   const statusSelect = document.createElement("select");
 
@@ -269,10 +286,45 @@ async function renderRequest(item,adminMode=false){
    statusSelect.append(option);
   });
 
+  const statusNote = document.createElement("p");
+  statusNote.className = "admin-note";
+  statusNote.textContent =
+   "In Progress = forwarding/coordination/follow-up chal raha hai. Solved = problem sach mein hal ho gayi hai.";
+
+  const replyLabel = document.createElement("p");
+  replyLabel.className = "admin-note";
+  replyLabel.textContent = "Ready-made reply select karein ya apna custom reply likhein:";
+
+  const readyReplySelect = document.createElement("select");
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Select Ready-made Reply";
+  readyReplySelect.append(placeholder);
+
+  getReadyReplies(item.request_type).forEach(message=>{
+   const option = document.createElement("option");
+   option.value = message;
+   option.textContent = message;
+   readyReplySelect.append(option);
+  });
+
   const replyInput = document.createElement("textarea");
-  replyInput.placeholder = "Admin reply (optional)";
+  replyInput.placeholder = "Admin reply - yahan apna jawab likhein";
   replyInput.value = item.admin_reply || "";
   replyInput.maxLength = 2000;
+
+  readyReplySelect.addEventListener("change",()=>{
+   if(readyReplySelect.value){
+    replyInput.value = readyReplySelect.value;
+   }
+  });
+
+  const replyNote = document.createElement("p");
+  replyNote.className = "admin-note";
+  replyNote.textContent = item.request_type==="complaint"
+   ? "Important: 'शिकायत भेज दी गई है' wala reply sirf complaint bhejne ke baad select karein. 'Solved' sirf actual solution ke baad karein."
+   : "Important: Madad arrange hone ki pushti ke baad hi uska reply select karein.";
 
   const save = document.createElement("button");
   save.textContent = "Update Request";
@@ -283,9 +335,9 @@ async function renderRequest(item,adminMode=false){
    const {error} = await db
     .from("help_desk_requests")
     .update({
-     status: statusSelect.value,
-     admin_reply: replyInput.value.trim() || null,
-     updated_at: new Date().toISOString()
+     status:statusSelect.value,
+     admin_reply:replyInput.value.trim() || null,
+     updated_at:new Date().toISOString()
     })
     .eq("id",item.id);
 
@@ -300,13 +352,11 @@ async function renderRequest(item,adminMode=false){
    await loadRequests();
   };
 
-  // DELETE REQUEST BUTTON
   const deleteButton = document.createElement("button");
   deleteButton.textContent = "🗑 Delete Request";
   deleteButton.className = "delete-btn";
 
   deleteButton.onclick = async()=>{
-
    const confirmed = confirm(
     "Are you sure you want to permanently delete this request?"
    );
@@ -328,7 +378,6 @@ async function renderRequest(item,adminMode=false){
     return;
    }
 
-   // Remove associated photo after successful request deletion
    if(item.photo_path){
     const {error:photoError} = await db.storage
      .from("help-desk-photos")
@@ -344,7 +393,12 @@ async function renderRequest(item,adminMode=false){
   };
 
   card.append(
+   statusLabel,
    statusSelect,
+   statusNote,
+   replyLabel,
+   readyReplySelect,
+   replyNote,
    replyInput,
    save,
    deleteButton
@@ -375,9 +429,7 @@ async function loadRequests(){
     "You have not submitted any requests yet.";
   }else{
    for(const item of mine){
-    $("myRequests").append(
-     await renderRequest(item,false)
-    );
+    $("myRequests").append(await renderRequest(item,false));
    }
   }
  }
@@ -401,9 +453,7 @@ async function loadRequests(){
     $("adminRequests").textContent = "No requests yet.";
    }else{
     for(const item of all){
-     $("adminRequests").append(
-      await renderRequest(item,true)
-     );
+     $("adminRequests").append(await renderRequest(item,true));
     }
    }
   }
@@ -457,13 +507,13 @@ $("requestForm").addEventListener("submit",async event=>{
   const {error} = await db
    .from("help_desk_requests")
    .insert({
-    user_id: currentUser.id,
-    request_type: $("requestType").value,
-    category: $("category").value,
-    title: $("title").value.trim(),
-    description: $("description").value.trim(),
-    location: $("location").value.trim() || null,
-    photo_path: photoPath
+    user_id:currentUser.id,
+    request_type:$("requestType").value,
+    category:$("category").value,
+    title:$("title").value.trim(),
+    description:$("description").value.trim(),
+    location:$("location").value.trim() || null,
+    photo_path:photoPath
    });
 
   if(error) throw error;
@@ -472,7 +522,6 @@ $("requestForm").addEventListener("submit",async event=>{
   updateCategories();
 
   message.textContent = "Request submitted successfully!";
-
   await loadRequests();
 
  }catch(error){
@@ -508,12 +557,10 @@ async function start(){
  }
 
  document.documentElement.style.visibility = "visible";
-
  await loadRequests();
 }
 
 start();
 </script>
-
 </body>
 </html>

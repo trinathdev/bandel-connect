@@ -1,0 +1,650 @@
+
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex,nofollow">
+<title>Lost & Found - Bandel Connect</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="auth.js"></script>
+<style>
+*{box-sizing:border-box}
+html{visibility:hidden}
+body{margin:0;background:#f5faf5;color:#164b2b;font-family:Arial,sans-serif}
+header{background:#14532d;color:white;text-align:center;padding:20px}
+header h1{margin:5px}
+header h2{color:white;margin:8px}
+main{max-width:950px;margin:20px auto;padding:12px}
+.card{background:white;border:1px solid #b7dfc5;border-radius:12px;padding:16px;margin:15px 0}
+h2,h3{color:#14532d}
+input,select,textarea,button{width:100%;padding:12px;margin:7px 0;border-radius:7px;font-size:15px}
+input,select,textarea{border:1px solid #b7dfc5;background:white;color:#164b2b}
+textarea{min-height:90px;resize:vertical}
+button{border:0;background:#198754;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:not-allowed}
+.secondary{background:#64748b}
+.danger{background:#dc2626}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{width:auto;flex:1;min-width:110px}
+.active-tab{background:#14532d}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1;min-width:130px}
+.item{border-top:1px solid #e2eee5;padding:15px 0}
+.item:first-child{border-top:0}
+.photo{max-width:100%;max-height:260px;border-radius:9px;display:block;margin:10px 0}
+.badge{display:inline-block;padding:5px 9px;border-radius:6px;background:#fef3c7;color:#854d0e;font-size:12px}
+.returned{background:#dcfce7;color:#166534}
+.closed{background:#e2e8f0;color:#334155}
+.member{background:#effaf1;border-left:4px solid #198754;padding:9px;border-radius:6px;font-weight:bold}
+.small{font-size:13px;color:#647568;line-height:1.6}
+.hidden{display:none!important}
+.language{display:flex;align-items:center;gap:10px}
+.language select{max-width:160px}
+.history{background:#f8fcf8;border:1px solid #d7eadb;border-radius:8px;padding:10px;margin-top:10px}
+.history p{margin:5px 0;font-size:13px}
+.stat{background:#effaf1;border:1px solid #c7e5ce;border-radius:9px;padding:12px;text-align:center}
+.stat strong{display:block;font-size:25px;color:#14532d}
+.message{font-size:14px;line-height:1.5}
+hr{border:0;border-top:1px solid #e2eee5;margin:12px 0}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🌿 BANDEL CONNECT</h1>
+<h2 id="heading">Lost & Found</h2>
+<p id="subtitle">Village Lost and Found Service</p>
+</header>
+
+<main>
+
+<div class="card">
+<div class="language">
+<label id="languageLabel" for="language">Language</label>
+<select id="language">
+<option value="en">English</option>
+<option value="or">ଓଡ଼ିଆ</option>
+</select>
+</div>
+<p><a href="index.html" id="back">← Back to Home</a></p>
+<h3 id="welcome">Welcome</h3>
+<button class="secondary" id="logout">Logout</button>
+</div>
+
+<div class="card">
+<h2 id="aboutHeading">Help return lost items to their owners</h2>
+<p id="aboutText">Report items that are lost or found in Bandel village. All approved members can view the posts and history.</p>
+</div>
+
+<div class="row">
+<div class="stat"><strong id="totalCount">0</strong><span id="totalLabel">Total Posts</span></div>
+<div class="stat"><strong id="lostCount">0</strong><span id="lostLabel">Lost</span></div>
+<div class="stat"><strong id="foundCount">0</strong><span id="foundLabel">Found</span></div>
+<div class="stat"><strong id="returnedCount">0</strong><span id="returnedLabel">Returned</span></div>
+</div>
+
+<div class="card">
+<h2 id="submitHeading">Report an Item</h2>
+<form id="itemForm">
+<label id="typeLabel">Report Type</label>
+<select id="itemType" required>
+<option value="lost">Lost Item</option>
+<option value="found">Found Item</option>
+</select>
+
+<label id="nameLabel">Item Name</label>
+<input id="itemName" maxlength="120" required placeholder="Example: Mobile Phone">
+
+<label id="categoryLabel">Category</label>
+<select id="category" required>
+<option value="">Select Category</option>
+</select>
+
+<label id="descriptionLabel">Description</label>
+<textarea id="description" maxlength="2000" required placeholder="Describe the item."></textarea>
+
+<label id="locationLabel">Location</label>
+<input id="location" maxlength="200" required placeholder="Where was it lost or found?">
+
+<label id="dateLabel">Lost / Found Date</label>
+<input id="eventDate" type="date" required>
+
+<label id="photoLabel">Photo (Optional, maximum 100 MB)</label>
+<input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+
+<button id="submitButton" type="submit">Submit Report</button>
+<p id="formMessage" class="message"></p>
+</form>
+</div>
+
+<div class="card">
+<h2 id="browseHeading">Browse Lost & Found</h2>
+<input id="search" placeholder="Search item name, description or location">
+
+<div class="row">
+<select id="typeFilter">
+<option value="all">All Reports</option>
+<option value="lost">Lost Items</option>
+<option value="found">Found Items</option>
+</select>
+<select id="statusFilter">
+<option value="all">All Statuses</option>
+<option value="open">Open</option>
+<option value="returned">Returned</option>
+<option value="closed">Closed</option>
+</select>
+</div>
+
+<select id="categoryFilter">
+<option value="all">All Categories</option>
+</select>
+
+<div class="tabs">
+<button type="button" class="active-tab" id="activeTab">Active Posts</button>
+<button type="button" class="secondary" id="historyTab">History</button>
+</div>
+<p class="small" id="historyInfo">History is visible to all approved members.</p>
+<div id="itemsList">Loading...</div>
+</div>
+
+</main>
+
+<script>
+"use strict";
+
+const db=window.bandelAuth.db;
+const $=id=>document.getElementById(id);
+
+let currentUser=null;
+let currentProfile=null;
+let allItems=[];
+let allHistory=[];
+let activeView="active";
+let signedPhotos={};
+
+let language=localStorage.getItem("bandel_language")||"en";
+if(!["en","or"].includes(language))language="en";
+
+const categories=[
+"Mobile & Electronics",
+"Wallet & Money",
+"Documents",
+"Keys",
+"Jewellery",
+"Clothes & Bags",
+"Vehicle",
+"Pets",
+"Books & School Items",
+"Other"
+];
+
+const T={
+en:{
+heading:"Lost & Found",subtitle:"Village Lost and Found Service",
+language:"Language",back:"← Back to Home",welcome:"Welcome",
+logout:"Logout",aboutHeading:"Help return lost items to their owners",
+aboutText:"Report items that are lost or found in Bandel village. All approved members can view the posts and history.",
+totalLabel:"Total Posts",lostLabel:"Lost",foundLabel:"Found",
+returnedLabel:"Returned",submitHeading:"Report an Item",
+typeLabel:"Report Type",lost:"Lost Item",found:"Found Item",
+nameLabel:"Item Name",categoryLabel:"Category",
+selectCategory:"Select Category",descriptionLabel:"Description",
+descriptionPlaceholder:"Describe the item.",
+locationLabel:"Location",locationPlaceholder:"Where was it lost or found?",
+dateLabel:"Lost / Found Date",photoLabel:"Photo (Optional, maximum 100 MB)",
+submit:"Submit Report",submitting:"Submitting...",
+submitted:"Report submitted successfully!",
+browseHeading:"Browse Lost & Found",searchPlaceholder:"Search item name, description or location",
+allReports:"All Reports",lostItems:"Lost Items",foundItems:"Found Items",
+allStatuses:"All Statuses",open:"Open",returned:"Returned",closed:"Closed",
+allCategories:"All Categories",activeTab:"Active Posts",historyTab:"History",
+historyInfo:"History is visible to all approved members.",
+loading:"Loading...",noItems:"No matching reports found.",
+lostBy:"Lost By",foundBy:"Found By",location:"Location",
+reportedOn:"Reported On",eventDate:"Lost / Found Date",
+status:"Status",photoUnavailable:"Photo unavailable",
+markReturned:"Mark as Returned",markClosed:"Close Post",
+delete:"Delete Post",confirmDelete:"Delete this post permanently? Its history will also be deleted.",
+deleteSuccess:"Post deleted successfully.",
+deleteFailed:"Delete failed: ",statusSuccess:"Status updated successfully.",
+statusFailed:"Status update failed: ",uploadFailed:"Photo upload failed: ",
+photoLarge:"Photo must be 100 MB or smaller.",
+photoType:"Only JPG, PNG and WEBP images are allowed.",
+formError:"Error: ",noPhoto:"No photo uploaded.",
+historyHeading:"Status History",noHistory:"No status changes recorded yet.",
+updatedBy:"Updated by member",adminAction:"Main Admin",
+activePosts:"Active Posts",historyPosts:"History",
+confirmStatus:"Are you sure you want to update this status?",
+categoryNames:categories
+},
+or:{
+heading:"ହଜିଥିବା ଏବଂ ମିଳିଥିବା ଜିନିଷ",
+subtitle:"ଗ୍ରାମର ହଜିଥିବା ଏବଂ ମିଳିଥିବା ସେବା",
+language:"ଭାଷା",back:"← ମୁଖ୍ୟ ପୃଷ୍ଠାକୁ ଫେରନ୍ତୁ",
+welcome:"ସ୍ୱାଗତ",logout:"ଲଗ୍ ଆଉଟ୍",
+aboutHeading:"ହଜିଥିବା ଜିନିଷକୁ ମାଲିକଙ୍କୁ ଫେରାଇବାରେ ସହଯୋଗ କରନ୍ତୁ",
+aboutText:"ବଣ୍ଡେଲ ଗ୍ରାମରେ ହଜିଥିବା କିମ୍ବା ମିଳିଥିବା ଜିନିଷ ବିଷୟରେ ରିପୋର୍ଟ କରନ୍ତୁ। ସମସ୍ତ ଅନୁମୋଦିତ ସଦସ୍ୟ ପୋଷ୍ଟ ଏବଂ ଇତିହାସ ଦେଖିପାରିବେ।",
+totalLabel:"ମୋଟ ପୋଷ୍ଟ",lostLabel:"ହଜିଛି",foundLabel:"ମିଳିଛି",
+returnedLabel:"ଫେରାଇ ଦିଆଯାଇଛି",submitHeading:"ଜିନିଷ ବିଷୟରେ ରିପୋର୍ଟ କରନ୍ତୁ",
+typeLabel:"ରିପୋର୍ଟ ପ୍ରକାର",lost:"ହଜିଥିବା ଜିନିଷ",
+found:"ମିଳିଥିବା ଜିନିଷ",nameLabel:"ଜିନିଷର ନାମ",
+categoryLabel:"ବର୍ଗ",selectCategory:"ବର୍ଗ ବାଛନ୍ତୁ",
+descriptionLabel:"ବିବରଣୀ",descriptionPlaceholder:"ଜିନିଷ ବିଷୟରେ ବର୍ଣ୍ଣନା କରନ୍ତୁ।",
+locationLabel:"ସ୍ଥାନ",locationPlaceholder:"କେଉଁଠାରେ ହଜିଛି କିମ୍ବା ମିଳିଛି?",
+dateLabel:"ହଜିବା / ମିଳିବା ତାରିଖ",
+photoLabel:"ଫଟୋ (ଇଚ୍ଛାଧୀନ, ସର୍ବାଧିକ 100 MB)",
+submit:"ରିପୋର୍ଟ ଦାଖଲ କରନ୍ତୁ",submitting:"ଦାଖଲ ହେଉଛି...",
+submitted:"ରିପୋର୍ଟ ସଫଳତାର ସହ ଦାଖଲ ହୋଇଛି!",
+browseHeading:"ହଜିଥିବା ଏବଂ ମିଳିଥିବା ଜିନିଷ ଦେଖନ୍ତୁ",
+searchPlaceholder:"ଜିନିଷ, ବିବରଣୀ କିମ୍ବା ସ୍ଥାନ ଖୋଜନ୍ତୁ",
+allReports:"ସମସ୍ତ ରିପୋର୍ଟ",lostItems:"ହଜିଥିବା ଜିନିଷ",
+foundItems:"ମିଳିଥିବା ଜିନିଷ",allStatuses:"ସମସ୍ତ ସ୍ଥିତି",
+open:"ଚାଲୁ ଅଛି",returned:"ଫେରାଇ ଦିଆଯାଇଛି",
+closed:"ବନ୍ଦ",allCategories:"ସମସ୍ତ ବର୍ଗ",
+activeTab:"ଚାଲୁଥିବା ପୋଷ୍ଟ",historyTab:"ଇତିହାସ",
+historyInfo:"ସମସ୍ତ ଅନୁମୋଦିତ ସଦସ୍ୟ ଇତିହାସ ଦେଖିପାରିବେ।",
+loading:"ଲୋଡ୍ ହେଉଛି...",noItems:"କୌଣସି ରିପୋର୍ଟ ମିଳିଲା ନାହିଁ।",
+lostBy:"ହଜାଇଥିବା ବ୍ୟକ୍ତି",foundBy:"ପାଇଥିବା ବ୍ୟକ୍ତି",
+location:"ସ୍ଥାନ",reportedOn:"ରିପୋର୍ଟ ତାରିଖ",
+eventDate:"ହଜିବା / ମିଳିବା ତାରିଖ",status:"ସ୍ଥିତି",
+photoUnavailable:"ଫଟୋ ଉପଲବ୍ଧ ନାହିଁ",
+markReturned:"ଫେରାଇ ଦିଆଯାଇଛି ବୋଲି ଚିହ୍ନଟ କରନ୍ତୁ",
+markClosed:"ପୋଷ୍ଟ ବନ୍ଦ କରନ୍ତୁ",delete:"ପୋଷ୍ଟ ଡିଲିଟ୍ କରନ୍ତୁ",
+confirmDelete:"ଏହି ପୋଷ୍ଟକୁ ସ୍ଥାୟୀ ଭାବରେ ଡିଲିଟ୍ କରିବେ କି? ଏହାର ଇତିହାସ ମଧ୍ୟ ଡିଲିଟ୍ ହେବ।",
+deleteSuccess:"ପୋଷ୍ଟ ସଫଳତାର ସହ ଡିଲିଟ୍ ହୋଇଛି।",
+deleteFailed:"ଡିଲିଟ୍ ବିଫଳ: ",statusSuccess:"ସ୍ଥିତି ଅପଡେଟ୍ ହୋଇଛି।",
+statusFailed:"ସ୍ଥିତି ଅପଡେଟ୍ ବିଫଳ: ",
+uploadFailed:"ଫଟୋ ଅପଲୋଡ୍ ବିଫଳ: ",
+photoLarge:"ଫଟୋ 100 MB କିମ୍ବା ତାଠାରୁ କମ୍ ହେବା ଆବଶ୍ୟକ।",
+photoType:"କେବଳ JPG, PNG ଏବଂ WEBP ଫଟୋ ଅନୁମତି ଅଛି।",
+formError:"ତ୍ରୁଟି: ",noPhoto:"କୌଣସି ଫଟୋ ଅପଲୋଡ୍ ହୋଇନାହିଁ।",
+historyHeading:"ସ୍ଥିତି ଇତିହାସ",noHistory:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସ୍ଥିତି ପରିବର୍ତ୍ତନ ହୋଇନାହିଁ।",
+updatedBy:"ସଦସ୍ୟଙ୍କ ଦ୍ୱାରା ଅପଡେଟ୍",
+adminAction:"ମୁଖ୍ୟ ଆଡମିନ୍",
+activePosts:"ଚାଲୁଥିବା ପୋଷ୍ଟ",historyPosts:"ଇତିହାସ",
+confirmStatus:"ଏହି ସ୍ଥିତି ପରିବର୍ତ୍ତନ କରିବେ କି?",
+categoryNames:categories
+}
+};
+
+function tr(key){
+return T[language][key]??T.en[key]??key;
+}
+
+function esc(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;',"'" :"&#39;"
+}[c]));
+}
+
+function dateText(value){
+if(!value)return "—";
+return new Date(value+"T00:00:00").toLocaleDateString(
+language==="or"?"or-IN":"en-IN"
+);
+}
+
+function dateTime(value){
+if(!value)return "—";
+return new Date(value).toLocaleString(
+language==="or"?"or-IN":"en-IN"
+);
+}
+
+function applyLanguage(){
+document.documentElement.lang=language;
+$("language").value=language;
+$("heading").textContent=tr("heading");
+$("subtitle").textContent=tr("subtitle");
+$("languageLabel").textContent=tr("language");
+$("back").textContent=tr("back");
+$("welcome").textContent=tr("welcome")+" "+(currentProfile?.full_name||"");
+$("logout").textContent=tr("logout");
+$("aboutHeading").textContent=tr("aboutHeading");
+$("aboutText").textContent=tr("aboutText");
+$("totalLabel").textContent=tr("totalLabel");
+$("lostLabel").textContent=tr("lostLabel");
+$("foundLabel").textContent=tr("foundLabel");
+$("returnedLabel").textContent=tr("returnedLabel");
+$("submitHeading").textContent=tr("submitHeading");
+$("typeLabel").textContent=tr("typeLabel");
+$("nameLabel").textContent=tr("nameLabel");
+$("categoryLabel").textContent=tr("categoryLabel");
+$("descriptionLabel").textContent=tr("descriptionLabel");
+$("locationLabel").textContent=tr("locationLabel");
+$("dateLabel").textContent=tr("dateLabel");
+$("photoLabel").textContent=tr("photoLabel");
+$("submitButton").textContent=tr("submit");
+$("browseHeading").textContent=tr("browseHeading");
+$("search").placeholder=tr("searchPlaceholder");
+$("activeTab").textContent=tr("activeTab");
+$("historyTab").textContent=tr("historyTab");
+$("historyInfo").textContent=tr("historyInfo");
+
+$("itemType").innerHTML=`
+<option value="lost">${esc(tr("lost"))}</option>
+<option value="found">${esc(tr("found"))}</option>`;
+
+$("typeFilter").innerHTML=`
+<option value="all">${esc(tr("allReports"))}</option>
+<option value="lost">${esc(tr("lostItems"))}</option>
+<option value="found">${esc(tr("foundItems"))}</option>`;
+
+$("statusFilter").innerHTML=`
+<option value="all">${esc(tr("allStatuses"))}</option>
+<option value="open">${esc(tr("open"))}</option>
+<option value="returned">${esc(tr("returned"))}</option>
+<option value="closed">${esc(tr("closed"))}</option>`;
+
+$("category").innerHTML=
+`<option value="">${esc(tr("selectCategory"))}</option>`+
+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+
+$("categoryFilter").innerHTML=
+`<option value="all">${esc(tr("allCategories"))}</option>`+
+categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join("");
+
+$("itemName").placeholder=language==="or"?"ଜିନିଷର ନାମ ଲେଖନ୍ତୁ":"Example: Mobile Phone";
+$("description").placeholder=tr("descriptionPlaceholder");
+$("location").placeholder=tr("locationPlaceholder");
+renderItems();
+}
+
+function statusLabel(status){
+return tr(status==="open"?"open":status==="returned"?"returned":"closed");
+}
+
+function isMainAdmin(){
+return currentProfile?.role==="admin";
+}
+
+function getFilteredItems(){
+const q=$("search").value.trim().toLowerCase();
+const type=$("typeFilter").value;
+const status=$("statusFilter").value;
+const category=$("categoryFilter").value;
+
+return allItems.filter(item=>{
+if(activeView==="active" && item.status!=="open")return false;
+if(activeView==="history" && item.status==="open")return false;
+if(type!=="all" && item.item_type!==type)return false;
+if(status!=="all" && item.status!==status)return false;
+if(category!=="all" && item.category!==category)return false;
+
+const haystack=[
+item.item_name,item.description,item.location,
+item.submitted_by_name,item.category
+].join(" ").toLowerCase();
+
+return !q||haystack.includes(q);
+});
+}
+
+function renderStats(){
+$("totalCount").textContent=allItems.length;
+$("lostCount").textContent=allItems.filter(x=>x.item_type==="lost").length;
+$("foundCount").textContent=allItems.filter(x=>x.item_type==="found").length;
+$("returnedCount").textContent=allItems.filter(x=>x.status==="returned").length;
+}
+
+function renderItems(){
+renderStats();
+const list=$("itemsList");
+const rows=getFilteredItems();
+
+if(!rows.length){
+list.innerHTML=`<p class="small">${esc(tr("noItems"))}</p>`;
+return;
+}
+
+list.innerHTML=rows.map(item=>{
+const personLabel=item.item_type==="lost"?"lostBy":"foundBy";
+const personName=esc(item.submitted_by_name||"—");
+const history=allHistory.filter(h=>h.item_id===item.id);
+const photo=signedPhotos[item.id];
+
+let historyHtml="";
+if(activeView==="history"){
+historyHtml=`
+<div class="history">
+<strong>${esc(tr("historyHeading"))}</strong>
+${history.length?history.map(h=>`
+<p>• ${esc(statusLabel(h.new_status))} — ${esc(dateTime(h.changed_at))}</p>
+`).join(""):`<p>${esc(tr("noHistory"))}</p>`}
+</div>`;
+}
+
+let adminButtons="";
+if(isMainAdmin()){
+adminButtons=`
+<div class="row">
+<button type="button" data-status="returned" data-id="${esc(item.id)}">
+${esc(tr("markReturned"))}
+</button>
+<button type="button" class="secondary" data-status="closed" data-id="${esc(item.id)}">
+${esc(tr("markClosed"))}
+</button>
+<button type="button" class="danger" data-delete="${esc(item.id)}">
+${esc(tr("delete"))}
+</button>
+</div>`;
+}
+
+return `
+<article class="item">
+<h3>${esc(item.item_name)}</h3>
+<span class="badge ${item.status}">${esc(statusLabel(item.status))}</span>
+<span class="badge">${esc(item.item_type==="lost"?tr("lost"):tr("found"))}</span>
+<p class="member">${esc(tr(personLabel))}: ${personName}</p>
+<p><b>${esc(tr("categoryLabel"))}:</b> ${esc(item.category)}</p>
+<p>${esc(item.description)}</p>
+<p><b>${esc(tr("location"))}:</b> ${esc(item.location)}</p>
+<p><b>${esc(tr("eventDate"))}:</b> ${esc(dateText(item.event_date))}</p>
+<p class="small"><b>${esc(tr("reportedOn"))}:</b> ${esc(dateTime(item.created_at))}</p>
+${photo?`<img class="photo" src="${esc(photo)}" alt="Lost or found item photo">`:""}
+${historyHtml}
+${adminButtons}
+</article>`;
+}).join("");
+
+list.querySelectorAll("[data-status]").forEach(button=>{
+button.addEventListener("click",()=>changeStatus(
+button.dataset.id,button.dataset.status
+));
+});
+
+list.querySelectorAll("[data-delete]").forEach(button=>{
+button.addEventListener("click",()=>deleteItem(button.dataset.delete));
+});
+}
+
+async function loadItems(){
+$("itemsList").textContent=tr("loading");
+
+const {data,error}=await db.from("lost_found")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+$("itemsList").textContent=tr("formError")+error.message;
+return;
+}
+
+allItems=data||[];
+allHistory=[];
+signedPhotos={};
+
+const ids=allItems.map(x=>x.id);
+
+if(ids.length){
+const {data:hist,error:histError}=await db.from("lost_found_history")
+.select("*")
+.in("item_id",ids)
+.order("changed_at",{ascending:true});
+
+if(!histError)allHistory=hist||[];
+}
+
+for(const item of allItems){
+if(item.photo_path){
+const {data}=await db.storage.from("lost-found-photos")
+.createSignedUrl(item.photo_path,3600);
+if(data?.signedUrl)signedPhotos[item.id]=data.signedUrl;
+}
+}
+
+renderItems();
+}
+
+async function changeStatus(id,newStatus){
+if(!isMainAdmin())return;
+if(!confirm(tr("confirmStatus")))return;
+
+const {error}=await db.from("lost_found")
+.update({status:newStatus})
+.eq("id",id);
+
+if(error){
+alert(tr("statusFailed")+error.message);
+return;
+}
+
+alert(tr("statusSuccess"));
+await loadItems();
+}
+
+async function deleteItem(id){
+if(!isMainAdmin())return;
+if(!confirm(tr("confirmDelete")))return;
+
+const item=allItems.find(x=>x.id===id);
+
+const {error}=await db.from("lost_found")
+.delete()
+.eq("id",id);
+
+if(error){
+alert(tr("deleteFailed")+error.message);
+return;
+}
+
+// The database cascade also deletes this post's status history.
+if(item?.photo_path){
+const {error:photoError}=await db.storage
+.from("lost-found-photos")
+.remove([item.photo_path]);
+
+if(photoError)console.warn("Photo cleanup:",photoError.message);
+}
+
+alert(tr("deleteSuccess"));
+await loadItems();
+}
+
+$("itemForm").addEventListener("submit",async e=>{
+e.preventDefault();
+
+const button=$("submitButton");
+const message=$("formMessage");
+button.disabled=true;
+button.textContent=tr("submitting");
+message.textContent="";
+
+try{
+const file=$("photo").files[0];
+let photoPath=null;
+
+if(file){
+if(file.size>104857600)throw new Error(tr("photoLarge"));
+if(!["image/jpeg","image/png","image/webp"].includes(file.type))
+throw new Error(tr("photoType"));
+
+const ext=file.type==="image/png"?"png":
+file.type==="image/webp"?"webp":"jpg";
+
+photoPath=currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+
+const {error:uploadError}=await db.storage
+.from("lost-found-photos")
+.upload(photoPath,file,{contentType:file.type,upsert:false});
+
+if(uploadError)throw new Error(tr("uploadFailed")+uploadError.message);
+}
+
+const record={
+item_type:$("itemType").value,
+item_name:$("itemName").value.trim(),
+category:$("category").value,
+description:$("description").value.trim(),
+location:$("location").value.trim(),
+event_date:$("eventDate").value,
+photo_path:photoPath
+};
+
+const {error}=await db.from("lost_found").insert(record);
+if(error)throw error;
+
+$("itemForm").reset();
+$("eventDate").value=new Date().toISOString().slice(0,10);
+message.textContent=tr("submitted");
+message.style.color="green";
+await loadItems();
+
+}catch(error){
+message.textContent=tr("formError")+error.message;
+message.style.color="red";
+}finally{
+button.disabled=false;
+button.textContent=tr("submit");
+}
+});
+
+$("language").addEventListener("change",e=>{
+language=e.target.value;
+localStorage.setItem("bandel_language",language);
+applyLanguage();
+});
+
+$("logout").addEventListener("click",async()=>{
+await db.auth.signOut();
+location.href="login.html";
+});
+
+$("search").addEventListener("input",renderItems);
+$("typeFilter").addEventListener("change",renderItems);
+$("statusFilter").addEventListener("change",renderItems);
+$("categoryFilter").addEventListener("change",renderItems);
+
+$("activeTab").addEventListener("click",()=>{
+activeView="active";
+$("activeTab").className="active-tab";
+$("historyTab").className="secondary";
+renderItems();
+});
+
+$("historyTab").addEventListener("click",()=>{
+activeView="history";
+$("historyTab").className="active-tab";
+$("activeTab").className="secondary";
+renderItems();
+});
+
+async function start(){
+const auth=await window.bandelAuth.requireApprovedMember();
+if(!auth)return;
+
+currentUser=auth.user;
+currentProfile=auth.profile;
+
+$("eventDate").value=new Date().toISOString().slice(0,10);
+applyLanguage();
+await loadItems();
+document.documentElement.style.visibility="visible";
+}
+
+start();
+</script>
+</body>
+</html>

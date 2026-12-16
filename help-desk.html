@@ -32,7 +32,7 @@ button:disabled{opacity:.6}
 .small{font-size:13px;color:#647568;line-height:1.5}
 .reply{background:#effaf1;padding:10px;border-radius:7px;margin-top:10px;white-space:pre-wrap}
 .hidden{display:none}
-.photo{max-width:100%;max-height:220px;border-radius:8px;margin-top:8px}
+.photo{max-width:100%;max-height:300px;border-radius:8px;margin-top:8px;display:block}
 .guidance{background:#f0fdf4;border-left:4px solid #198754;padding:12px;border-radius:8px;margin:12px 0}
 .guidance h3{margin:0 0 7px}
 .guidance p{margin:5px 0;line-height:1.5}
@@ -41,10 +41,10 @@ button:disabled{opacity:.6}
 .language-row label{font-weight:bold}
 .language-row select{max-width:180px;margin:0}
 .member-name{background:#effaf1;border-left:4px solid #198754;padding:9px;border-radius:6px;font-weight:bold;color:#14532d}
+.request-meta{line-height:1.7}
 </style>
 </head>
 <body>
-
 <header>
 <h1>🌿 BANDEL CONNECT</h1>
 <h2 id="pageHeading">Village Help Desk</h2>
@@ -118,13 +118,14 @@ button:disabled{opacity:.6}
 </div>
 
 <div class="card">
-<h2 id="myRequestsHeading">My Requests</h2>
-<div id="myRequests">Loading...</div>
+<h2 id="allRequestsHeading">All Village Requests</h2>
+<p class="small" id="allRequestsDescription">All approved members can view village complaints and help requests.</p>
+<div id="allRequests">Loading...</div>
 </div>
 
 <section class="card hidden" id="adminPanel">
 <h2 id="adminHeading">Admin Help Desk</h2>
-<p class="small" id="adminDescription">All member complaints and help requests.</p>
+<p class="small" id="adminDescription">Main Admin and Sub Admin can update, reply and delete requests here.</p>
 <div id="adminRequests">Loading...</div>
 </section>
 </main>
@@ -171,11 +172,10 @@ description:"Description",descriptionPlaceholder:"Explain your problem or help r
 location:"Location (Optional)",locationPlaceholder:"Where is the problem?",
 photo:"Photo (Optional, maximum 100 MB)",submit:"Submit Request",
 submitting:"Submitting...",submitted:"Request submitted successfully!",
-myRequests:"My Requests",loading:"Loading...",
-noMyRequests:"You have not submitted any requests yet.",
-adminHeading:"Admin Help Desk",
-adminDescription:"All member complaints and help requests. Main Admin and Sub Admin can review, reply, update and delete requests here.",
-noRequests:"No requests yet.",unableLoad:"Unable to load requests: ",
+allRequests:"All Village Requests",
+allRequestsDescription:"All approved members can view village complaints and help requests.",
+loading:"Loading...",noRequests:"No requests have been submitted yet.",
+unableLoad:"Unable to load requests: ",
 requestComplaint:"Village Complaint",requestHelp:"Request Help",
 locationText:"Location: ",submittedBy:"Submitted by: ",
 nameUnavailable:"Name not available",adminReply:"Admin Reply: ",
@@ -193,8 +193,10 @@ deleteSuccess:"Request deleted successfully.",updateFailed:"Update failed: ",
 deleteFailed:"Delete failed: ",photoTooLarge:"Photo must be 100 MB or smaller.",
 photoType:"Only JPG, PNG and WEBP photos are allowed.",error:"Error: ",
 pending:"Pending",inProgress:"In Progress",solved:"Solved",rejected:"Rejected",
-categoriesComplaint:complaintCategories,
-categoriesHelp:helpCategories,
+adminHeading:"Admin Help Desk",
+adminDescription:"Main Admin and Sub Admin can update, reply and delete requests here.",
+complaintCategories:complaintCategories,
+helpCategories:helpCategories,
 readyComplaint:[
 "This issue falls under the authority of the Panchayat. We will try to forward a written complaint to the Sarpanch/Gram Panchayat.",
 "Your complaint is being processed for forwarding to the relevant department.",
@@ -236,11 +238,10 @@ location:"ସ୍ଥାନ (ଇଚ୍ଛାଧୀନ)",locationPlaceholder:"ସ�
 photo:"ଫଟୋ (ଇଚ୍ଛାଧୀନ, ସର୍ବାଧିକ 100 MB)",
 submit:"ଅନୁରୋଧ ଦାଖଲ କରନ୍ତୁ",submitting:"ଦାଖଲ ହେଉଛି...",
 submitted:"ଅନୁରୋଧ ସଫଳତାର ସହ ଦାଖଲ ହୋଇଛି!",
-myRequests:"ମୋର ଅନୁରୋଧ",loading:"ଲୋଡ୍ ହେଉଛି...",
-noMyRequests:"ଆପଣ ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଅନୁରୋଧ ଦାଖଲ କରିନାହାନ୍ତି।",
-adminHeading:"ଆଡମିନ୍ ସହାୟତା କେନ୍ଦ୍ର",
-adminDescription:"ସମସ୍ତ ସଦସ୍ୟଙ୍କ ଅଭିଯୋଗ ଏବଂ ସହାୟତା ଅନୁରୋଧ। ମୁଖ୍ୟ ଆଡମିନ୍ ଏବଂ ସବ୍-ଆଡମିନ୍ ଏଠାରେ ଅନୁରୋଧ ଯାଞ୍ଚ, ଉତ୍ତର, ଅପଡେଟ୍ ଏବଂ ଡିଲିଟ୍ କରିପାରିବେ।",
-noRequests:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଅନୁରୋଧ ନାହିଁ।",
+allRequests:"ଗ୍ରାମର ସମସ୍ତ ଅନୁରୋଧ",
+allRequestsDescription:"ସମସ୍ତ ଅନୁମୋଦିତ ସଦସ୍ୟ ଗ୍ରାମର ଅଭିଯୋଗ ଏବଂ ସହାୟତା ଅନୁରୋଧ ଦେଖିପାରିବେ।",
+loading:"ଲୋଡ୍ ହେଉଛି...",
+noRequests:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଅନୁରୋଧ ଦାଖଲ ହୋଇନାହିଁ।",
 unableLoad:"ଅନୁରୋଧ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ: ",
 requestComplaint:"ଗ୍ରାମ ସମସ୍ୟା ଅଭିଯୋଗ",
 requestHelp:"ସହାୟତା ଅନୁରୋଧ",locationText:"ସ୍ଥାନ: ",
@@ -265,8 +266,10 @@ photoType:"କେବଳ JPG, PNG ଏବଂ WEBP ଫଟୋ ଅନୁମତି ଅ
 error:"ତ୍ରୁଟି: ",
 pending:"ବିଚାରାଧୀନ",inProgress:"କାର୍ଯ୍ୟ ଚାଲିଛି",
 solved:"ସମାଧାନ ହୋଇଛି",rejected:"ପ୍ରତ୍ୟାଖ୍ୟାନ",
-categoriesComplaint:["ରାସ୍ତା","ପାଣି","ବିଦ୍ୟୁତ୍","ଡ୍ରେନେଜ୍","ପରିମଳ","ଅନ୍ୟାନ୍ୟ ଗ୍ରାମ ସମସ୍ୟା"],
-categoriesHelp:["ଆର୍ଥିକ ସହାୟତା","ଖାଦ୍ୟ କିମ୍ବା ପୋଷାକ","ବୟସ୍କଙ୍କ ସହାୟତା","ଚିକିତ୍ସା କିମ୍ବା ଜରୁରୀ ସହାୟତା","ଅନ୍ୟାନ୍ୟ ସହାୟତା"],
+adminHeading:"ଆଡମିନ୍ ସହାୟତା କେନ୍ଦ୍ର",
+adminDescription:"ମୁଖ୍ୟ ଆଡମିନ୍ ଏବଂ ସବ୍-ଆଡମିନ୍ ଏଠାରେ ଅନୁରୋଧ ଅପଡେଟ୍, ଉତ୍ତର ଏବଂ ଡିଲିଟ୍ କରିପାରିବେ।",
+complaintCategories:["ରାସ୍ତା","ପାଣି","ବିଦ୍ୟୁତ୍","ଡ୍ରେନେଜ୍","ପରିମଳ","ଅନ୍ୟାନ୍ୟ ଗ୍ରାମ ସମସ୍ୟା"],
+helpCategories:["ଆର୍ଥିକ ସହାୟତା","ଖାଦ୍ୟ କିମ୍ବା ପୋଷାକ","ବୟସ୍କଙ୍କ ସହାୟତା","ଚିକିତ୍ସା କିମ୍ବା ଜରୁରୀ ସହାୟତା","ଅନ୍ୟାନ୍ୟ ସହାୟତା"],
 readyComplaint:[
 "ଏହି ସମସ୍ୟା ପଞ୍ଚାୟତ ଅଧୀନରେ ଆସୁଛି। ସରପଞ୍ଚ/ଗ୍ରାମ ପଞ୍ଚାୟତଙ୍କ ନିକଟକୁ ଲିଖିତ ଅଭିଯୋଗ ପଠାଇବାକୁ ଚେଷ୍ଟା କରାଯିବ।",
 "ଆପଣଙ୍କ ଅଭିଯୋଗ ସମ୍ପୃକ୍ତ ବିଭାଗକୁ ପଠାଇବା ପ୍ରକ୍ରିୟା ଚାଲିଛି।",
@@ -306,7 +309,8 @@ function applyLanguage(){
  requestTypeLabel:"requestType",categoryLabel:"category",
  titleLabel:"title",descriptionLabel:"description",
  locationLabel:"location",photoLabel:"photo",
- submitButton:"submit",myRequestsHeading:"myRequests",
+ submitButton:"submit",allRequestsHeading:"allRequests",
+ allRequestsDescription:"allRequestsDescription",
  adminHeading:"adminHeading",adminDescription:"adminDescription",
  logout:"logout"
  };
@@ -327,14 +331,12 @@ function applyLanguage(){
 function updateCategories(){
  const type=$("requestType").value;
  const choices=type==="complaint"?complaintCategories:helpCategories;
+ const translated=type==="complaint"
+  ?translations.or.complaintCategories:translations.or.helpCategories;
  $("category").innerHTML=
  `<option value="">${escapeHTML(tr("selectCategory"))}</option>`+
  choices.map((value,index)=>{
-  const display=language==="or"
-   ? (type==="complaint"
-      ? translations.or.categoriesComplaint[index]
-      : translations.or.categoriesHelp[index])
-   : value;
+  const display=language==="or"?translated[index]:value;
   return `<option value="${escapeHTML(value)}">${escapeHTML(display)}</option>`;
  }).join("");
 }
@@ -343,9 +345,9 @@ $("requestType").addEventListener("change",updateCategories);
 function categoryLabel(value){
  if(language==="or"){
   let i=complaintCategories.indexOf(value);
-  if(i>=0)return translations.or.categoriesComplaint[i];
+  if(i>=0)return translations.or.complaintCategories[i];
   i=helpCategories.indexOf(value);
-  if(i>=0)return translations.or.categoriesHelp[i];
+  if(i>=0)return translations.or.helpCategories[i];
  }
  return value;
 }
@@ -363,7 +365,10 @@ function statusClass(status){
 async function photoUrl(path){
  if(!path)return null;
  const {data,error}=await db.storage.from("help-desk-photos").createSignedUrl(path,300);
- if(error)return null;
+ if(error){
+  console.error("Photo URL error:",error.message);
+  return null;
+ }
  return data.signedUrl;
 }
 
@@ -389,20 +394,20 @@ async function renderRequest(item,adminMode=false){
  card.append(heading);
 
  const info=document.createElement("p");
- info.className="small";
+ info.className="small request-meta";
+ const dateText=item.created_at
+  ?new Date(item.created_at).toLocaleString(language==="or"?"or-IN":"en-IN")
+  :"";
  info.textContent=
   (item.request_type==="complaint"?tr("requestComplaint"):tr("requestHelp"))+
-  " · "+categoryLabel(item.category)+" · "+
-  new Date(item.created_at).toLocaleString(language==="or"?"or-IN":"en-IN");
+  " · "+categoryLabel(item.category)+" · "+dateText;
  card.append(info);
 
- // Admin/Sub Admin ko submit karne wale member ka naam dikhayein.
- if(adminMode){
-  const author=document.createElement("p");
-  author.className="member-name";
-  author.textContent=tr("submittedBy")+(getProfileName(item)||tr("nameUnavailable"));
-  card.append(author);
- }
+ // Submitter ka naam sabhi approved members ko dikhaya jayega.
+ const author=document.createElement("p");
+ author.className="member-name";
+ author.textContent=tr("submittedBy")+(getProfileName(item)||tr("nameUnavailable"));
+ card.append(author);
 
  const description=document.createElement("p");
  description.textContent=item.description||"";
@@ -416,7 +421,7 @@ async function renderRequest(item,adminMode=false){
 
  const status=document.createElement("span");
  status.className=statusClass(item.status);
- status.textContent=statusLabel(item.status);
+ status.textContent=statusLabel(item.status||"Pending");
  card.append(status);
 
  if(item.photo_path){
@@ -426,7 +431,15 @@ async function renderRequest(item,adminMode=false){
    img.src=url;
    img.alt="Request photo";
    img.className="photo";
+   img.loading="lazy";
    card.append(img);
+  }else{
+   const photoError=document.createElement("p");
+   photoError.className="small";
+   photoError.textContent=language==="or"
+    ?"ଫଟୋ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ।"
+    :"Unable to load attached photo.";
+   card.append(photoError);
   }
  }
 
@@ -449,7 +462,7 @@ async function renderRequest(item,adminMode=false){
    const option=document.createElement("option");
    option.value=s;
    option.textContent=statusLabel(s);
-   option.selected=s===item.status;
+   option.selected=s===(item.status||"Pending");
    statusSelect.append(option);
   });
 
@@ -534,42 +547,42 @@ async function renderRequest(item,adminMode=false){
 }
 
 async function loadRequests(){
- $("myRequests").textContent=tr("loading");
+ $("allRequests").textContent=tr("loading");
 
- const {data:mine,error:mineError}=await db.from("help_desk_requests")
-  .select("*").eq("user_id",currentUser.id)
+ // Sabhi approved members ke liye sabhi requests load hongi.
+ // profiles(full_name) relationship submitter ka naam laata hai.
+ const {data:all,error}=await db.from("help_desk_requests")
+  .select("*,profiles(full_name)")
   .order("created_at",{ascending:false});
 
- if(mineError){
-  $("myRequests").textContent=tr("unableLoad")+mineError.message;
+ if(error){
+  $("allRequests").textContent=tr("unableLoad")+error.message;
+  if(["admin","sub_admin"].includes(currentProfile.role)){
+   $("adminRequests").textContent=tr("unableLoad")+error.message;
+  }
+  return;
+ }
+
+ $("allRequests").replaceChildren();
+
+ if(!all || all.length===0){
+  $("allRequests").textContent=tr("noRequests");
  }else{
-  $("myRequests").replaceChildren();
-  if(!mine.length){
-   $("myRequests").textContent=tr("noMyRequests");
-  }else{
-   for(const item of mine){
-    $("myRequests").append(await renderRequest(item,false));
-   }
+  for(const item of all){
+   $("allRequests").append(await renderRequest(item,false));
   }
  }
 
+ // Main Admin aur Sub Admin ko alag management controls milenge.
  if(["admin","sub_admin"].includes(currentProfile.role)){
   $("adminRequests").textContent=tr("loading");
+  $("adminRequests").replaceChildren();
 
-  const {data:all,error}=await db.from("help_desk_requests")
-   .select("*,profiles(full_name)")
-   .order("created_at",{ascending:false});
-
-  if(error){
-   $("adminRequests").textContent=tr("unableLoad")+error.message;
+  if(!all || all.length===0){
+   $("adminRequests").textContent=tr("noRequests");
   }else{
-   $("adminRequests").replaceChildren();
-   if(!all.length){
-    $("adminRequests").textContent=tr("noRequests");
-   }else{
-    for(const item of all){
-     $("adminRequests").append(await renderRequest(item,true));
-    }
+   for(const item of all){
+    $("adminRequests").append(await renderRequest(item,true));
    }
   }
  }
@@ -635,20 +648,26 @@ $("logout").addEventListener("click",async()=>{
 });
 
 async function start(){
- const member=await window.bandelAuth.requireApprovedMember();
- if(!member)return;
+ try{
+  const member=await window.bandelAuth.requireApprovedMember();
+  if(!member)return;
 
- currentUser=member.user;
- currentProfile=member.profile;
+  currentUser=member.user;
+  currentProfile=member.profile;
 
- if(["admin","sub_admin"].includes(currentProfile.role)){
-  $("adminPanel").classList.remove("hidden");
+  if(["admin","sub_admin"].includes(currentProfile.role)){
+   $("adminPanel").classList.remove("hidden");
+  }
+
+  applyLanguage();
+  $("welcome").textContent=tr("welcome")+", "+(currentProfile.full_name||"Member");
+  document.documentElement.style.visibility="visible";
+  await loadRequests();
+ }catch(error){
+  console.error("Help Desk startup error:",error);
+  document.documentElement.style.visibility="visible";
+  $("allRequests").textContent="Unable to open Help Desk: "+error.message;
  }
-
- applyLanguage();
- $("welcome").textContent=tr("welcome")+", "+(currentProfile.full_name||"Member");
- document.documentElement.style.visibility="visible";
- await loadRequests();
 }
 start();
 </script>

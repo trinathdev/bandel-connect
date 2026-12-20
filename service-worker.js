@@ -99,7 +99,7 @@ self.addEventListener("push", (event) => {
   const title =
     notification.title ||
     payload.title ||
-    "🌿 Bandel Connect";
+    " Bandel Connect";
 
   const body =
     notification.body ||

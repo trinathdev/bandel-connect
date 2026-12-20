@@ -15,7 +15,7 @@
       buySell: "Buy & Sell",
       profile: "My Profile",
       latestNews: "📰 Gaon Ki Latest News",
-      explore: "🌿 Explore Bandel"
+      explore: " Explore Bandel"
     },
 
     Odia: {
@@ -32,7 +32,7 @@
       buySell: "କିଣା ଓ ବିକ୍ରି",
       profile: "ମୋ ପ୍ରୋଫାଇଲ୍",
       latestNews: "📰 ଗାଁର ସର୍ବଶେଷ ଖବର",
-      explore: "🌿 ବାଣ୍ଡେଲକୁ ଜାଣନ୍ତୁ"
+      explore: " ବାଣ୍ଡେଲକୁ ଜାଣନ୍ତୁ"
     }
   };
 

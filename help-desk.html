@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
@@ -42,11 +41,13 @@ button:disabled{opacity:.6}
 .language-row select{max-width:180px;margin:0}
 .member-name{background:#effaf1;border-left:4px solid #198754;padding:9px;border-radius:6px;font-weight:bold;color:#14532d}
 .request-meta{line-height:1.7}
+.reply-language-box{background:#f0fdf4;border:1px solid #b7dfc5;padding:10px;border-radius:8px;margin:10px 0}
+.reply-language-box label{font-weight:bold;display:block}
 </style>
 </head>
 <body>
 <header>
-<h1> BANDEL CONNECT</h1>
+<h1>BANDEL CONNECT</h1>
 <h2 id="pageHeading">Village Help Desk</h2>
 <p id="pageSubtitle">Village Complaints & Help Requests</p>
 </header>
@@ -139,11 +140,13 @@ const $ = id => document.getElementById(id);
 let currentUser = null;
 let currentProfile = null;
 let language = localStorage.getItem("bandel_language") || "en";
+
 if(!["en","or"].includes(language)) language = "en";
 
 const complaintCategories = [
  "Road","Water","Electricity","Drainage","Cleanliness","Other Village Problem"
 ];
+
 const helpCategories = [
  "Financial Assistance","Food or Clothes","Elderly Assistance",
  "Medical or Essential Help","Other Help"
@@ -184,6 +187,7 @@ statusNote:"In Progress = forwarding, coordination or follow-up is underway. Sol
 replyLabel:"Select a ready-made reply or write your own:",
 readyPlaceholder:"Select Ready-made Reply",
 replyPlaceholder:"Admin reply - write your response here",
+replyLanguage:"Reply Language",
 complaintReplyNote:"Important: Select the complaint forwarded reply only after forwarding the complaint. Select Solved only after the problem is actually resolved.",
 helpReplyNote:"Important: Select a reply confirming help only after help has actually been arranged.",
 update:"Update Request",delete:"🗑 Delete Request",
@@ -195,8 +199,7 @@ photoType:"Only JPG, PNG and WEBP photos are allowed.",error:"Error: ",
 pending:"Pending",inProgress:"In Progress",solved:"Solved",rejected:"Rejected",
 adminHeading:"Admin Help Desk",
 adminDescription:"Main Admin and Sub Admin can update, reply and delete requests here.",
-complaintCategories:complaintCategories,
-helpCategories:helpCategories,
+complaintCategories:complaintCategories,helpCategories:helpCategories,
 readyComplaint:[
 "This issue falls under the authority of the Panchayat. We will try to forward a written complaint to the Sarpanch/Gram Panchayat.",
 "Your complaint is being processed for forwarding to the relevant department.",
@@ -240,31 +243,28 @@ submit:"ଅନୁରୋଧ ଦାଖଲ କରନ୍ତୁ",submitting:"ଦା�
 submitted:"ଅନୁରୋଧ ସଫଳତାର ସହ ଦାଖଲ ହୋଇଛି!",
 allRequests:"ଗ୍ରାମର ସମସ୍ତ ଅନୁରୋଧ",
 allRequestsDescription:"ସମସ୍ତ ଅନୁମୋଦିତ ସଦସ୍ୟ ଗ୍ରାମର ଅଭିଯୋଗ ଏବଂ ସହାୟତା ଅନୁରୋଧ ଦେଖିପାରିବେ।",
-loading:"ଲୋଡ୍ ହେଉଛି...",
-noRequests:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଅନୁରୋଧ ଦାଖଲ ହୋଇନାହିଁ।",
+loading:"ଲୋଡ୍ ହେଉଛି...",noRequests:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଅନୁରୋଧ ଦାଖଲ ହୋଇନାହିଁ।",
 unableLoad:"ଅନୁରୋଧ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ: ",
 requestComplaint:"ଗ୍ରାମ ସମସ୍ୟା ଅଭିଯୋଗ",
 requestHelp:"ସହାୟତା ଅନୁରୋଧ",locationText:"ସ୍ଥାନ: ",
-submittedBy:"ଦାଖଲ କରିଛନ୍ତି: ",
-nameUnavailable:"ନାମ ଉପଲବ୍ଧ ନାହିଁ",
+submittedBy:"ଦାଖଲ କରିଛନ୍ତି: ",nameUnavailable:"ନାମ ଉପଲବ୍ଧ ନାହିଁ",
 adminReply:"ଆଡମିନ୍ ଉତ୍ତର: ",
 updateStatus:"ଅନୁରୋଧର ସ୍ଥିତି ବଦଳାନ୍ତୁ:",
 statusNote:"In Progress = ଅଭିଯୋଗ ପଠାଇବା, ସମନ୍ୱୟ କିମ୍ବା ଅନୁସରଣ ଚାଲିଛି। Solved = ସମସ୍ୟାର ପ୍ରକୃତ ସମାଧାନ ହୋଇଛି।",
 replyLabel:"ପ୍ରସ୍ତୁତ ଉତ୍ତର ବାଛନ୍ତୁ କିମ୍ବା ନିଜ ଉତ୍ତର ଲେଖନ୍ତୁ:",
 readyPlaceholder:"ପ୍ରସ୍ତୁତ ଉତ୍ତର ବାଛନ୍ତୁ",
 replyPlaceholder:"ଆଡମିନ୍ ଉତ୍ତର - ଏଠାରେ ଲେଖନ୍ତୁ",
+replyLanguage:"ଉତ୍ତରର ଭାଷା",
 complaintReplyNote:"ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ: ଅଭିଯୋଗ ପଠାଇବା ପରେ ହିଁ 'ଅଭିଯୋଗ ପଠାଯାଇଛି' ଉତ୍ତର ବାଛନ୍ତୁ। ସମସ୍ୟା ପ୍ରକୃତରେ ସମାଧାନ ହେବା ପରେ ହିଁ 'Solved' ବାଛନ୍ତୁ।",
 helpReplyNote:"ଗୁରୁତ୍ୱପୂର୍ଣ୍ଣ: ସହାୟତା ବ୍ୟବସ୍ଥା ହୋଇଥିବା ନିଶ୍ଚିତ ହେବା ପରେ ହିଁ ସେହି ଉତ୍ତର ବାଛନ୍ତୁ।",
 update:"ଅନୁରୋଧ ଅପଡେଟ୍ କରନ୍ତୁ",
 delete:"🗑 ଅନୁରୋଧ ଡିଲିଟ୍ କରନ୍ତୁ",
 confirmDelete:"ଆପଣ ଏହି ଅନୁରୋଧକୁ ସବୁଦିନ ପାଇଁ ଡିଲିଟ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?",
 deleting:"ଡିଲିଟ୍ ହେଉଛି...",updateSuccess:"ଅନୁରୋଧ ସଫଳତାର ସହ ଅପଡେଟ୍ ହୋଇଛି।",
-deleteSuccess:"ଅନୁରୋଧ ଡିଲିଟ୍ ହୋଇଛି।",
-updateFailed:"ଅପଡେଟ୍ ବିଫଳ: ",deleteFailed:"ଡିଲିଟ୍ ବିଫଳ: ",
-photoTooLarge:"ଫଟୋ 100 MB କିମ୍ବା ତାଠାରୁ କମ୍ ହେବା ଆବଶ୍ୟକ।",
+deleteSuccess:"ଅନୁରୋଧ ଡିଲିଟ୍ ହୋଇଛି।",updateFailed:"ଅପଡେଟ୍ ବିଫଳ: ",
+deleteFailed:"ଡିଲିଟ୍ ବିଫଳ: ",photoTooLarge:"ଫଟୋ 100 MB କିମ୍ବା ତାଠାରୁ କମ୍ ହେବା ଆବଶ୍ୟକ।",
 photoType:"କେବଳ JPG, PNG ଏବଂ WEBP ଫଟୋ ଅନୁମତି ଅଛି।",
-error:"ତ୍ରୁଟି: ",
-pending:"ବିଚାରାଧୀନ",inProgress:"କାର୍ଯ୍ୟ ଚାଲିଛି",
+error:"ତ୍ରୁଟି: ",pending:"ବିଚାରାଧୀନ",inProgress:"କାର୍ଯ୍ୟ ଚାଲିଛି",
 solved:"ସମାଧାନ ହୋଇଛି",rejected:"ପ୍ରତ୍ୟାଖ୍ୟାନ",
 adminHeading:"ଆଡମିନ୍ ସହାୟତା କେନ୍ଦ୍ର",
 adminDescription:"ମୁଖ୍ୟ ଆଡମିନ୍ ଏବଂ ସବ୍-ଆଡମିନ୍ ଏଠାରେ ଅନୁରୋଧ ଅପଡେଟ୍, ଉତ୍ତର ଏବଂ ଡିଲିଟ୍ କରିପାରିବେ।",
@@ -372,11 +372,13 @@ async function photoUrl(path){
  return data.signedUrl;
 }
 
-function getReadyReplies(type){
- if(language==="or"){
-  return type==="complaint"?translations.or.readyComplaint:translations.or.readyHelp;
- }
- return type==="complaint"?translations.en.readyComplaint:translations.en.readyHelp;
+/* Ready-made replies now use their own selected language,
+   independently of the page language. */
+function getReadyReplies(type,replyLanguage){
+ const selected=replyLanguage==="or"?"or":"en";
+ return type==="complaint"
+  ?translations[selected].readyComplaint
+  :translations[selected].readyHelp;
 }
 
 function getProfileName(item){
@@ -403,7 +405,6 @@ async function renderRequest(item,adminMode=false){
   " · "+categoryLabel(item.category)+" · "+dateText;
  card.append(info);
 
- // Submitter ka naam sabhi approved members ko dikhaya jayega.
  const author=document.createElement("p");
  author.className="member-name";
  author.textContent=tr("submittedBy")+(getProfileName(item)||tr("nameUnavailable"));
@@ -470,31 +471,63 @@ async function renderRequest(item,adminMode=false){
   statusNote.className="admin-note";
   statusNote.textContent=tr("statusNote");
 
+  /* Separate reply language selector */
+  const replyLanguageBox=document.createElement("div");
+  replyLanguageBox.className="reply-language-box";
+
+  const replyLanguageLabel=document.createElement("label");
+  replyLanguageLabel.textContent=tr("replyLanguage");
+
+  const replyLanguageSelect=document.createElement("select");
+  replyLanguageSelect.innerHTML=
+   '<option value="en">English</option>'+
+   '<option value="or">ଓଡ଼ିଆ</option>';
+
+  /* Default to page language, but each admin card can be changed separately */
+  replyLanguageSelect.value=language;
+
   const replyLabel=document.createElement("p");
   replyLabel.className="admin-note";
   replyLabel.textContent=tr("replyLabel");
 
   const readyReplySelect=document.createElement("select");
-  const placeholder=document.createElement("option");
-  placeholder.value="";
-  placeholder.textContent=tr("readyPlaceholder");
-  readyReplySelect.append(placeholder);
 
-  getReadyReplies(item.request_type).forEach(message=>{
-   const option=document.createElement("option");
-   option.value=message;
-   option.textContent=message;
-   readyReplySelect.append(option);
-  });
+  function fillReadyReplies(){
+   readyReplySelect.replaceChildren();
+
+   const placeholder=document.createElement("option");
+   placeholder.value="";
+   placeholder.textContent=
+    replyLanguageSelect.value==="or"
+     ?translations.or.readyPlaceholder
+     :translations.en.readyPlaceholder;
+   readyReplySelect.append(placeholder);
+
+   getReadyReplies(item.request_type,replyLanguageSelect.value).forEach(message=>{
+    const option=document.createElement("option");
+    option.value=message;
+    option.textContent=message;
+    readyReplySelect.append(option);
+   });
+  }
 
   const replyInput=document.createElement("textarea");
   replyInput.placeholder=tr("replyPlaceholder");
   replyInput.value=item.admin_reply||"";
   replyInput.maxLength=2000;
 
+  replyLanguageSelect.addEventListener("change",()=>{
+   fillReadyReplies();
+   /* Existing typed reply is preserved when language changes */
+  });
+
+  fillReadyReplies();
+
   readyReplySelect.addEventListener("change",()=>{
    if(readyReplySelect.value)replyInput.value=readyReplySelect.value;
   });
+
+  replyLanguageBox.append(replyLanguageLabel,replyLanguageSelect);
 
   const replyNote=document.createElement("p");
   replyNote.className="admin-note";
@@ -540,8 +573,11 @@ async function renderRequest(item,adminMode=false){
    await loadRequests();
   };
 
-  card.append(statusLabelEl,statusSelect,statusNote,replyLabel,
-   readyReplySelect,replyNote,replyInput,save,deleteButton);
+  card.append(
+   statusLabelEl,statusSelect,statusNote,
+   replyLanguageBox,replyLabel,readyReplySelect,
+   replyNote,replyInput,save,deleteButton
+  );
  }
  return card;
 }
@@ -549,8 +585,6 @@ async function renderRequest(item,adminMode=false){
 async function loadRequests(){
  $("allRequests").textContent=tr("loading");
 
- // Sabhi approved members ke liye sabhi requests load hongi.
- // profiles(full_name) relationship submitter ka naam laata hai.
  const {data:all,error}=await db.from("help_desk_requests")
   .select("*,profiles(full_name)")
   .order("created_at",{ascending:false});
@@ -573,7 +607,6 @@ async function loadRequests(){
   }
  }
 
- // Main Admin aur Sub Admin ko alag management controls milenge.
  if(["admin","sub_admin"].includes(currentProfile.role)){
   $("adminRequests").textContent=tr("loading");
   $("adminRequests").replaceChildren();

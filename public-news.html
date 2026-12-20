@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google" content="notranslate">
 
-<title>Bandel Village News | Bandel Connect</title>
-<meta name="description" content="Read the latest public village news and updates from Bandel, Kashipur, Rayagada, Odisha.">
+<title>Bandel Connect – News</title>
+<meta name="description" content="Community updates and information from Bandel, Kashipur, Rayagada, Odisha.">
 <link rel="canonical" href="https://trinathdev.github.io/bandel-connect/public-news.html">
 
-<meta property="og:title" content="Bandel Village News">
-<meta property="og:description" content="Latest public news and updates from Bandel village.">
+<meta property="og:title" content="Bandel Connect – News">
+<meta property="og:description" content="Community updates and information from Bandel village.">
 <meta property="og:type" content="website">
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -35,8 +35,8 @@ footer{text-align:center;padding:20px;color:#67836d}
 
 <body>
 <header>
-<h1> BANDEL CONNECT</h1>
-<p id="heading">📰 Bandel Village News</p>
+<h1>BANDEL CONNECT</h1>
+<p id="heading">📰 Bandel Connect – News</p>
 <p><a href="index.html" id="homeLink">← Back to Home</a></p>
 <label id="languageLabel" for="language">Language:</label>
 <select id="language">
@@ -47,8 +47,8 @@ footer{text-align:center;padding:20px;color:#67836d}
 
 <main class="container">
 <section class="card">
-<h2 id="latestTitle"> Latest Village News</h2>
-<p id="intro">Public village news and updates from Bandel.</p>
+<h2 id="latestTitle">Latest News</h2>
+<p id="intro">Community updates and information from Bandel.</p>
 <div id="newsList"></div>
 <div id="message" class="message">Loading news...</div>
 </section>
@@ -64,24 +64,24 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 const words={
 English:{
-heading:"📰 Bandel Village News",
+heading:"📰 Bandel Connect – News",
 home:"← Back to Home",
 language:"Language:",
-latest:" Latest Village News",
-intro:"Public village news and updates from Bandel.",
+latest:"Latest News",
+intro:"Community updates and information from Bandel.",
 loading:"Loading news...",
-empty:"No public village news has been published yet.",
+empty:"No news has been published yet.",
 error:"Unable to load news.",
 posted:"Published:"
 },
 Odia:{
-heading:"📰 ବଣ୍ଡେଲ ଗ୍ରାମର ଖବର",
+heading:"📰 ବଣ୍ଡେଲ କନେକ୍ଟ – ଖବର",
 home:"← ମୁଖ୍ୟ ପୃଷ୍ଠାକୁ ଫେରନ୍ତୁ",
 language:"ଭାଷା:",
-latest:" ଗାଁର ସର୍ବଶେଷ ଖବର",
-intro:"ବଣ୍ଡେଲ ଗ୍ରାମର ସାର୍ବଜନୀନ ଖବର ଓ ସୂଚନା।",
+latest:"ସର୍ବଶେଷ ଖବର",
+intro:"ବଣ୍ଡେଲ ଗ୍ରାମର ସମୁଦାୟ ସୂଚନା ଓ ଅପଡେଟ୍।",
 loading:"ଖବର ଲୋଡ୍ ହେଉଛି...",
-empty:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସାର୍ବଜନୀନ ଖବର ପ୍ରକାଶିତ ହୋଇନାହିଁ।",
+empty:"ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଖବର ପ୍ରକାଶିତ ହୋଇନାହିଁ।",
 error:"ଖବର ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ।",
 posted:"ପ୍ରକାଶିତ:"
 }
@@ -178,7 +178,7 @@ if(url.protocol==="https:"){
 
 const img=document.createElement("img");
 img.src=url.href;
-img.alt=item.title||"Bandel village news";
+img.alt=item.title||"Bandel Connect news";
 img.loading="lazy";
 img.onerror=()=>img.remove();
 

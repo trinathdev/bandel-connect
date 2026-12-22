@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>Notifications - Bandel Connect</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f3f7f3;
+  color:#222;
+}
+header{
+  background:#14532d;
+  color:white;
+  padding:18px;
+  text-align:center;
+}
+header h2{margin:0}
+main{
+  max-width:700px;
+  margin:20px auto;
+  padding:15px;
+}
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+button{
+  border:0;
+  border-radius:8px;
+  padding:10px 14px;
+  cursor:pointer;
+  background:#14532d;
+  color:white;
+  font-size:14px;
+}
+button:disabled{opacity:.5}
+.filters{
+  display:flex;
+  gap:8px;
+  margin:18px 0;
+  flex-wrap:wrap;
+}
+.filters button{
+  background:#e0e9e1;
+  color:#14532d;
+}
+.filters button.active{
+  background:#14532d;
+  color:white;
+}
+.notification{
+  background:white;
+  border-radius:12px;
+  padding:15px;
+  margin-bottom:12px;
+  border-left:5px solid #aaa;
+  box-shadow:0 2px 7px #0000000d;
+  cursor:pointer;
+}
+.notification.unread{
+  border-left-color:#16a34a;
+  background:#f0fff4;
+}
+.notification h3{
+  margin:0 0 8px;
+  font-size:16px;
+}
+.notification p{
+  margin:0 0 10px;
+  color:#555;
+  line-height:1.5;
+}
+.notification small{color:#777}
+.empty{
+  text-align:center;
+  padding:35px 10px;
+  color:#666;
+  background:white;
+  border-radius:12px;
+}
+.back{
+  display:inline-block;
+  color:white;
+  text-decoration:none;
+  margin-top:12px;
+}
+#message{
+  padding:10px 0;
+  color:#14532d;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2 id="heading">Notifications</h2>
+  <a class="back" href="./index.html" id="back">← Back to Home</a>
+</header>
+
+<main>
+  <div class="top">
+    <div>
+      <strong id="welcome">Your Notifications</strong>
+      <div id="count">Unread: 0</div>
+    </div>
+    <button id="markAll" onclick="markAllRead()">
+      Mark All Read
+    </button>
+  </div>
+
+  <div class="filters">
+    <button class="active" onclick="setFilter('all',this)" id="allBtn">All</button>
+    <button onclick="setFilter('unread',this)" id="unreadBtn">Unread</button>
+    <button onclick="setFilter('read',this)" id="readBtn">Read</button>
+  </div>
+
+  <div id="message"></div>
+  <div id="notificationList"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./auth.js"></script>
+
+<script>
+"use strict";
+
+let currentUser = null;
+let notifications = [];
+let currentFilter = "all";
+
+const db = window.bandelAuth.db;
+
+const lang = (
+  localStorage.getItem("bandel_language") || "English"
+).toLowerCase();
+
+const odia = lang === "odia" || lang === "or";
+
+const words = odia ? {
+  heading:"ବିଜ୍ଞପ୍ତି",
+  back:"← ହୋମ୍ ପେଜ୍",
+  welcome:"ଆପଣଙ୍କ ବିଜ୍ଞପ୍ତି",
+  unread:"ଅପଠିତ",
+  markAll:"ସବୁ ପଢ଼ା ହୋଇଛି",
+  all:"ସବୁ",
+  read:"ପଢ଼ା ହୋଇଛି",
+  empty:"କୌଣସି ବିଜ୍ଞପ୍ତି ନାହିଁ",
+  loading:"ଲୋଡ୍ ହେଉଛି...",
+  error:"ବିଜ୍ଞପ୍ତି ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ",
+  news:"ଗ୍ରାମ ଖବର",
+  event:"ଗ୍ରାମ କାର୍ଯ୍ୟକ୍ରମ",
+  helpdesk:"ଗ୍ରାମ ସହାୟତା",
+  lost_found:"ହଜିଥିବା ଓ ମିଳିଥିବା",
+  chat:"ଚାଟ୍",
+  new:"ନୂଆ"
+} : {
+  heading:"Notifications",
+  back:"← Back to Home",
+  welcome:"Your Notifications",
+  unread:"Unread",
+  markAll:"Mark All Read",
+  all:"All",
+  read:"Read",
+  empty:"No notifications yet",
+  loading:"Loading...",
+  error:"Could not load notifications",
+  news:"Village News",
+  event:"Village Event",
+  helpdesk:"Village Help Desk",
+  lost_found:"Lost & Found",
+  chat:"Chat",
+  new:"NEW"
+};
+
+document.getElementById("heading").textContent = words.heading;
+document.getElementById("back").textContent = words.back;
+document.getElementById("welcome").textContent = words.welcome;
+document.getElementById("markAll").textContent = words.markAll;
+document.getElementById("allBtn").textContent = words.all;
+document.getElementById("unreadBtn").textContent = words.unread;
+document.getElementById("readBtn").textContent = words.read;
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[c]);
+}
+
+function typeName(type){
+  return words[type] || type;
+}
+
+function dateText(value){
+  const date = new Date(value);
+  return date.toLocaleString(odia ? "or-IN" : "en-IN");
+}
+
+async function loadNotifications(){
+  document.getElementById("message").textContent = words.loading;
+
+  const {data,error} = await db
+    .from("notifications")
+    .select("id,user_id,notification_type,title,message,url,related_id,is_read,created_at")
+    .eq("user_id",currentUser.id)
+    .order("created_at",{ascending:false})
+    .limit(200);
+
+  if(error){
+    console.error(error);
+    document.getElementById("message").textContent = words.error;
+    return;
+  }
+
+  notifications = data || [];
+  document.getElementById("message").textContent = "";
+  renderNotifications();
+}
+
+function renderNotifications(){
+  const list = document.getElementById("notificationList");
+
+  const unreadCount = notifications.filter(n => !n.is_read).length;
+  document.getElementById("count").textContent =
+    words.unread + ": " + unreadCount;
+
+  document.getElementById("markAll").disabled = unreadCount === 0;
+
+  const filtered = notifications.filter(n => {
+    if(currentFilter === "unread") return !n.is_read;
+    if(currentFilter === "read") return n.is_read;
+    return true;
+  });
+
+  if(!filtered.length){
+    list.innerHTML = '<div class="empty">' +
+      escapeHTML(words.empty) + '</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(n => `
+    <div class="notification ${n.is_read ? "" : "unread"}"
+         data-id="${escapeHTML(n.id)}">
+      <h3>${escapeHTML(typeName(n.notification_type))}:
+      ${escapeHTML(n.title)}</h3>
+      <p>${escapeHTML(n.message)}</p>
+      <small>${escapeHTML(dateText(n.created_at))}</small>
+      ${n.is_read ? "" : '<small> • ' + escapeHTML(words.new) + '</small>'}
+    </div>
+  `).join("");
+
+  list.querySelectorAll(".notification").forEach(card => {
+    card.addEventListener("click", () => {
+      openNotification(card.dataset.id);
+    });
+  });
+}
+
+function setFilter(filter,button){
+  currentFilter = filter;
+
+  document.querySelectorAll(".filters button").forEach(b => {
+    b.classList.remove("active");
+  });
+
+  button.classList.add("active");
+  renderNotifications();
+}
+
+async function openNotification(id){
+  const item = notifications.find(n => n.id === id);
+  if(!item) return;
+
+  if(!item.is_read){
+    const {error} = await db
+      .from("notifications")
+      .update({is_read:true})
+      .eq("id",id)
+      .eq("user_id",currentUser.id);
+
+    if(error){
+      alert("Could not mark notification as read.");
+      console.error(error);
+      return;
+    }
+
+    item.is_read = true;
+    renderNotifications();
+  }
+
+  const url = item.url || "./index.html";
+
+  // Only allow relative website links.
+  if(
+    typeof url === "string" &&
+    url.startsWith("./") &&
+    !url.startsWith("//") &&
+    !url.includes("\\")
+  ){
+    window.location.href = url;
+  }
+}
+
+async function markAllRead(){
+  const {error} = await db
+    .from("notifications")
+    .update({is_read:true})
+    .eq("user_id",currentUser.id)
+    .eq("is_read",false);
+
+  if(error){
+    alert("Could not update notifications.");
+    console.error(error);
+    return;
+  }
+
+  notifications.forEach(n => n.is_read = true);
+  renderNotifications();
+}
+
+async function start(){
+  const result = await window.bandelAuth.requireApprovedMember();
+
+  if(!result) return;
+
+  currentUser = result.user;
+  await loadNotifications();
+}
+
+start();
+</script>
+
+</body>
+</html>

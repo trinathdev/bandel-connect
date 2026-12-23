@@ -1,0 +1,21 @@
+/* Bandel Connect — shared responsive green theme */
+:root{--bc-green:#14532d;--bc-green-2:#166534;--bc-bg:#f4f8f5;--bc-card:#fff;--bc-text:#17251b;--bc-muted:#647268;--bc-border:#dce8df;--bc-shadow:0 5px 20px rgba(20,83,45,.08)}
+html{color-scheme:light}
+body{background:var(--bc-bg);color:var(--bc-text);font-family:Arial,"Noto Sans",sans-serif}
+header,.header,.topbar,.navbar,.nav-header{background:var(--bc-green);color:#fff}
+main,.container,.page-container{max-width:1100px}
+button,.btn,a.button,input[type=submit],input[type=button]{border-radius:10px}
+button,.btn,input[type=submit],input[type=button]{background:var(--bc-green-2);color:#fff;border:1px solid var(--bc-green-2);font-weight:600}
+button:hover,.btn:hover,input[type=submit]:hover{filter:brightness(.94)}
+a{color:var(--bc-green-2)}
+input,select,textarea{border:1px solid var(--bc-border);border-radius:9px;padding:10px;max-width:100%;box-sizing:border-box}
+input:focus,select:focus,textarea:focus{outline:2px solid #86b99a;outline-offset:1px}
+.card,.feature-card,.request-card,.post-card,.item-card,.panel,.section-card{border:1px solid var(--bc-border);border-radius:14px;box-shadow:var(--bc-shadow)}
+img,video{max-width:100%;height:auto}
+.bandel-theme-toggle{position:fixed;right:14px;bottom:18px;z-index:9999;border-radius:999px;padding:10px 14px;box-shadow:0 3px 12px #0002}
+@media(max-width:600px){body{font-size:15px}.container,.page-container,main{width:auto;max-width:100%;padding-left:12px;padding-right:12px}.card,.feature-card,.request-card,.post-card,.item-card,.panel,.section-card{border-radius:12px}}
+html[data-bandel-theme="dark"]{color-scheme:dark;--bc-bg:#101a13;--bc-card:#17251b;--bc-text:#e8f1e9;--bc-muted:#a7b8aa;--bc-border:#304638;--bc-shadow:0 5px 20px rgba(0,0,0,.22)}
+html[data-bandel-theme="dark"] body{background:var(--bc-bg);color:var(--bc-text)}
+html[data-bandel-theme="dark"] .card,html[data-bandel-theme="dark"] .feature-card,html[data-bandel-theme="dark"] .request-card,html[data-bandel-theme="dark"] .post-card,html[data-bandel-theme="dark"] .item-card,html[data-bandel-theme="dark"] .panel,html[data-bandel-theme="dark"] .section-card{background:var(--bc-card);color:var(--bc-text);border-color:var(--bc-border)}
+html[data-bandel-theme="dark"] input,html[data-bandel-theme="dark"] select,html[data-bandel-theme="dark"] textarea{background:#17251b;color:var(--bc-text);border-color:var(--bc-border)}
+html[data-bandel-theme="dark"] a{color:#9bd5ac}

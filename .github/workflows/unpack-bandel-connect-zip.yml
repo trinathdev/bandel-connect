@@ -1,3 +1,4 @@
+
 name: Unpack Bandel Connect ZIP
 
 on:
@@ -6,7 +7,7 @@ on:
     branches:
       - main
     paths:
-      - bandel-connect-professional-redesign.zip
+      - 'bandel-connect-professional-redesign*.zip'
 
 permissions:
   contents: write
@@ -20,35 +21,40 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract website files
+      - name: Find and extract ZIP
+        shell: bash
         run: |
-          set -e
-          ZIP_FILE="bandel-connect-professional-redesign.zip"
-          if [ ! -f "$ZIP_FILE" ]; then
-            echo "Expected ZIP not found at repository root: $ZIP_FILE"
-            echo "Files at repository root:"
+          set -euo pipefail
+
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname 'bandel-connect-professional-redesign*.zip' -print -quit)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ZIP file not found in repository root"
             ls -la
             exit 1
           fi
 
-          mkdir -p /tmp/bandel-connect-site
-          unzip -q "$ZIP_FILE" -d /tmp/bandel-connect-site
+          mkdir -p /tmp/bandel-site
+          unzip -q "$ZIP_FILE" -d /tmp/bandel-site
 
-          SITE_DIR="$(find /tmp/bandel-connect-site -type f -name index.html -printf '%h\n' | head -n 1)"
-          if [ -z "$SITE_DIR" ]; then
-            echo "index.html was not found inside the ZIP."
+          INDEX_FILE=$(find /tmp/bandel-site -type f -name index.html -print -quit)
+
+          if [ -z "$INDEX_FILE" ]; then
+            echo "index.html not found inside ZIP"
             exit 1
           fi
 
+          SITE_DIR=$(dirname "$INDEX_FILE")
           cp -a "$SITE_DIR"/. .
           rm -f "$ZIP_FILE"
 
-      - name: Commit extracted website files
+      - name: Commit extracted files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
+
           if ! git diff --cached --quiet; then
-            git commit -m "Deploy Bandel Connect website from ZIP"
+            git commit -m "Extract Bandel Connect website ZIP"
             git push
           fi

@@ -1,6 +1,7 @@
 name: Unpack Bandel Connect ZIP
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -22,8 +23,16 @@ jobs:
       - name: Extract website files
         run: |
           set -e
+          ZIP_FILE="bandel-connect-professional-redesign.zip"
+          if [ ! -f "$ZIP_FILE" ]; then
+            echo "Expected ZIP not found at repository root: $ZIP_FILE"
+            echo "Files at repository root:"
+            ls -la
+            exit 1
+          fi
+
           mkdir -p /tmp/bandel-connect-site
-          unzip -q bandel-connect-professional-redesign.zip -d /tmp/bandel-connect-site
+          unzip -q "$ZIP_FILE" -d /tmp/bandel-connect-site
 
           SITE_DIR="$(find /tmp/bandel-connect-site -type f -name index.html -printf '%h\n' | head -n 1)"
           if [ -z "$SITE_DIR" ]; then
@@ -32,7 +41,7 @@ jobs:
           fi
 
           cp -a "$SITE_DIR"/. .
-          rm -f bandel-connect-professional-redesign.zip
+          rm -f "$ZIP_FILE"
 
       - name: Commit extracted website files
         run: |

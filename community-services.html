@@ -38,7 +38,7 @@ label{font-weight:600;font-size:14px}
 .toplink{color:#fff}
 .interest-box{background:#f3faf4;border:1px solid #d4ead8;border-radius:10px;padding:12px;margin-top:12px}
 .interest-box h4{margin:0 0 8px;color:#14532d}
-.interest-person{padding:7px 0;border-top:1px solid #e0eee3;font-size:14px}
+.interest-person{padding:9px 0;border-top:1px solid #e0eee3;font-size:14px}.call-link{display:inline-block;margin:6px 0;background:#198754;color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:700}
 @media(max-width:560px){.tabs{grid-template-columns:1fr}.card{padding:13px}}
 </style>
 </head>
@@ -148,7 +148,7 @@ label{font-weight:600;font-size:14px}
 
     const ids=data.map(x=>x.id);
     const {data:interestRows,error:interestError}=await db.from('community_service_interests')
-      .select('request_id,user_id').in('request_id',ids);
+      .select('request_id,user_id,phone').in('request_id',ids);
 
     if(interestError){
       $('requests').innerHTML='<p class="error">Interest details load nahi hui: '+esc(interestError.message)+'</p>';
@@ -173,21 +173,21 @@ label{font-weight:600;font-size:14px}
     $('requests').innerHTML=data.map(x=>{
       const isOwner=x.user_id===me.id;
       const myRequestInterests=visibleRows.filter(i=>i.request_id===x.id);
-      const interestedNames=myRequestInterests.map(i=>profileMap[i.user_id]||'Bandel Member');
+      
 
       let interestSection='';
       if(isOwner){
         interestSection=`<div class="interest-box">
           <h4>Interested Members (${myRequestInterests.length})</h4>
           ${myRequestInterests.length
-            ?interestedNames.map(name=>`<div class="interest-person">🤝 ${esc(name)}</div>`).join('')
+            ?myRequestInterests.map(i=>{const name=profileMap[i.user_id]||'Bandel Member';const phone=String(i.phone||'').replace(/[^0-9+]/g,'');return `<div class="interest-person">🤝 <strong>${esc(name)}</strong><br>${phone?`<a class="call-link" href="tel:${esc(phone)}">📞 Call Now</a>`:'<span class="muted">Phone number available nahi hai.</span>'}</div>`}).join('')
             :'<p class="muted">Abhi kisi member ne interest nahi bheja hai.</p>'}
         </div>`;
       }
 
       const actionButton=isOwner
         ?`<button class="secondary" data-done="${esc(x.id)}" ${x.status==='Completed'?'disabled':''}>${x.status==='Completed'?'Completed':'Complete mark karein'}</button>`
-        :`<button class="primary" data-help="${esc(x.id)}" ${myInterestedRequestIds.has(x.id)?'disabled':''}>${myInterestedRequestIds.has(x.id)?'Interest sent':'Main madad kar sakta/sakti hoon'}</button>`;
+        :`<button class="primary" data-help="${esc(x.id)}" ${(myInterestedRequestIds.has(x.id)||x.status==='Completed')?'disabled':''}>${x.status==='Completed'?'Request completed':myInterestedRequestIds.has(x.id)?'Interest sent':'Main madad kar sakta/sakti hoon'}</button>`;
 
       return `<article class="request">
         <span class="pill">${esc(labels[x.service_type]||x.service_type)}</span>
@@ -207,14 +207,20 @@ label{font-weight:600;font-size:14px}
   }
 
   async function interest(id,b){
+    const raw=prompt('Apna 10 digit mobile number likhein. Ye number sirf request post karne wale member ko dikhega.');
+    if(raw===null)return;
+    const phone=raw.replace(/\D/g,'');
+    if(!/^[6-9]\d{9}$/.test(phone)){alert('Sahi 10 digit Indian mobile number likhein.');return;}
+    if(!confirm('Kya aap apna phone number is request ke owner ke saath share karna chahte hain?'))return;
     b.disabled=true;
-    const {error}=await db.from('community_service_interests').insert({request_id:id,user_id:me.id});
+    const {error}=await db.from('community_service_interests').insert({request_id:id,user_id:me.id,phone});
     if(error){
       alert(error.code==='23505'?'Aap pehle hi interest bhej chuke hain.':error.message);
       b.disabled=false;
       return;
     }
     b.textContent='Interest sent';
+    await load();
   }
 
   async function complete(id,b){

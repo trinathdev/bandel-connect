@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
@@ -5,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="google" content="notranslate">
 <meta name="robots" content="noindex,nofollow">
-<title>Bandel Community Services - Bandel Connect</title>
+<title>Community Services - Bandel Connect</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="auth.js"></script>
 <link rel="stylesheet" href="./site.css">
@@ -27,10 +28,10 @@ textarea{min-height:90px}
 label{font-weight:600;font-size:14px}
 .muted,.meta{color:#647568;font-size:13px;line-height:1.5}
 .request{border-top:1px solid #e3eee5;padding:14px 0}
-.pill{display:inline-block;background:#e6f6e9;color:#14532d;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:700}
+.pill{display:inline-block;background:#e6f6e9;color:#14532d;padding:5px 9px;border-radius:20px;font-size:12px;font-weight:700;margin:2px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .actions button{width:auto;padding:9px 12px}
-.secondary{background:#64748b}
+.secondary{background:#64748b;color:white;border:0;border-radius:9px;cursor:pointer}
 .success{color:#166534}
 .error{color:#b91c1c}
 .hidden{display:none!important}
@@ -38,83 +39,262 @@ label{font-weight:600;font-size:14px}
 .toplink{color:#fff}
 .interest-box{background:#f3faf4;border:1px solid #d4ead8;border-radius:10px;padding:12px;margin-top:12px}
 .interest-box h4{margin:0 0 8px;color:#14532d}
-.interest-person{padding:9px 0;border-top:1px solid #e0eee3;font-size:14px}.call-link{display:inline-block;margin:6px 0;background:#198754;color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:700}
+.interest-person{padding:9px 0;border-top:1px solid #e0eee3;font-size:14px}
+.call-link{display:inline-block;margin:6px 0;background:#198754;color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:700}
+button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:560px){.tabs{grid-template-columns:1fr}.card{padding:13px}}
 </style>
 </head>
 <body>
 <header>
 <h1>BANDEL CONNECT</h1>
-<h2>Community Services</h2>
-<p>Gaon ke log, ek-doosre ki madad ❤️</p>
-<a class="toplink" href="index.html">← Home</a>
+<h2 id="headerTitle">Community Services</h2>
+<p id="headerTagline">People of Bandel helping each other ❤️</p>
+<a class="toplink" href="index.html" id="homeLink">← Home</a>
 </header>
+
 <main>
 <div class="card">
-<h2>Apni zaroorat ya madad share karein</h2>
-<p class="muted">Sirf approved Bandel members ke liye. Personal phone number ya sensitive details post mein na likhein.</p>
+<h2 id="formHeading">Share a Need or Offer Help</h2>
+<p class="muted" id="privacyNote">For approved Bandel members only. Do not include your personal phone number or sensitive information in your public post.</p>
+
 <div class="tabs" role="group">
-<button class="active" data-type="ride">🚗 Koi Saath Chalega?</button>
-<button data-type="borrow">🧰 Samaan Udhaar</button>
-<button data-type="task">🤝 Mera Chhota Kaam</button>
+<button class="active" data-type="ride" id="typeRide">🚗 Need a Travel Companion?</button>
+<button data-type="borrow" id="typeBorrow">🧰 Borrow an Item</button>
+<button data-type="task" id="typeTask">🤝 Need a Small Task Done?</button>
 </div>
+
 <form id="postForm">
 <input type="hidden" id="kind" value="ride">
-<label for="title">Post ka title</label>
-<input id="title" maxlength="90" required placeholder="Jaise: Kashipur hospital jaana hai">
-<label for="details">Puri jaankari</label>
-<textarea id="details" maxlength="1200" required placeholder="Date, time, samaan ya kaam ki details likhein"></textarea>
-<label for="place">Jagah / destination</label>
-<input id="place" maxlength="120" placeholder="Jaise: Kashipur / Bandel">
-<label for="when">Kab chahiye? (optional)</label>
-<input id="when" maxlength="80" placeholder="Jaise: Kal subah 9 baje">
+
+<label for="title" id="titleLabel">Request title</label>
+<input id="title" maxlength="90" required placeholder="Example: Need to go to Kashipur hospital">
+
+<label for="details" id="detailsLabel">Details</label>
+<textarea id="details" maxlength="1200" required placeholder="Describe the date, time, item or task"></textarea>
+
+<label for="place" id="placeLabel">Location / Destination</label>
+<input id="place" maxlength="120" placeholder="Example: Kashipur / Bandel">
+
+<label for="when" id="whenLabel">When do you need it? (Optional)</label>
+<input id="when" maxlength="80" placeholder="Example: Tomorrow at 9 AM">
+
 <button class="primary" type="submit" id="submitBtn">Post Request</button>
 <p id="formMsg" class="muted" aria-live="polite"></p>
 </form>
 </div>
+
 <div class="card">
-<h2>Community ki requests</h2>
-<p class="muted">Aap kisi ki madad kar sakte hain toh “Main madad kar sakta/sakti hoon” dabayein. Request post karne wale ko aapka interest dikhega.</p>
+<h2 id="requestsHeading">Community Requests</h2>
+<p class="muted" id="requestsDescription">If you can help someone, select the help button. The person who posted the request will see your interest.</p>
+
 <div id="filterTabs" class="tabs">
-<button class="active" data-filter="all">Sabhi</button>
-<button data-filter="ride">Ride</button>
-<button data-filter="borrow">Samaan</button>
+<button class="active" data-filter="all" id="filterAll">All</button>
+<button data-filter="ride" id="filterRide">Travel</button>
+<button data-filter="borrow" id="filterBorrow">Items</button>
+<button data-filter="task" id="filterTask">Small Tasks</button>
 </div>
-<div id="requests"><p class="empty">Loading...</p></div>
+
+<div id="requests"><p class="empty" id="loadingText">Loading...</p></div>
 </div>
 </main>
+
 <script>
 (async()=>{
   const auth=await window.bandelAuth.requireApprovedMember();
   if(!auth)return;
-  const db=auth.db,me=auth.profile;
-  document.documentElement.style.visibility='visible';
 
-  const labels={ride:'Koi Saath Chalega?',borrow:'Samaan Udhaar',task:'Mera Chhota Kaam'};
-  let active='ride',filter='all';
+  const db=auth.db,me=auth.profile;
   const $=id=>document.getElementById(id);
 
-  document.querySelectorAll('[data-type]').forEach(b=>b.addEventListener('click',()=>{
-    active=b.dataset.type;
-    $('kind').value=active;
-    document.querySelectorAll('[data-type]').forEach(x=>x.classList.toggle('active',x===b));
-    $('title').placeholder=active==='ride'
-      ?'Jaise: Kashipur hospital jaana hai'
-      :active==='borrow'
-        ?'Jaise: 2 din ke liye water pump chahiye'
-        :'Jaise: Dawa laane mein madad chahiye';
-  }));
+  const savedLanguage=localStorage.getItem('bandel_language');
+  const profileLanguage=String(me.language||'').toLowerCase();
 
-  document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{
-    filter=b.dataset.filter;
-    document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));
-    load();
-  }));
+  const lang=(
+    profileLanguage==='odia' ||
+    profileLanguage==='or' ||
+    savedLanguage==='Odia' ||
+    savedLanguage==='or'
+  )?'or':'en';
+
+  const translations={
+    en:{
+      headerTitle:'Community Services',
+      tagline:'People of Bandel helping each other ❤️',
+      home:'← Home',
+      formHeading:'Share a Need or Offer Help',
+      privacy:'For approved Bandel members only. Do not include your personal phone number or sensitive information in your public post.',
+      ride:'🚗 Need a Travel Companion?',
+      borrow:'🧰 Borrow an Item',
+      task:'🤝 Need a Small Task Done?',
+      titleLabel:'Request title',
+      detailsLabel:'Details',
+      placeLabel:'Location / Destination',
+      whenLabel:'When do you need it? (Optional)',
+      titleRide:'Example: Need to go to Kashipur hospital',
+      titleBorrow:'Example: Need a water pump for 2 days',
+      titleTask:'Example: Need help collecting medicine',
+      detailsPlaceholder:'Describe the date, time, item or task',
+      placePlaceholder:'Example: Kashipur / Bandel',
+      whenPlaceholder:'Example: Tomorrow at 9 AM',
+      post:'Post Request',
+      posting:'Posting...',
+      posted:'Your request has been posted!',
+      requestsHeading:'Community Requests',
+      requestsDescription:'If you can help someone, select the help button. The person who posted the request will see your interest.',
+      all:'All',
+      travel:'Travel',
+      items:'Items',
+      tasks:'Small Tasks',
+      loading:'Loading...',
+      noRequests:'There are no requests yet.',
+      loadError:'Could not load requests: ',
+      interestLoadError:'Could not load interest details: ',
+      by:'By',
+      completed:'Completed',
+      open:'Open',
+      interested:'Interested Members',
+      noInterest:'No members have expressed interest yet.',
+      noPhone:'Phone number is not available.',
+      call:'📞 Call Now',
+      markComplete:'Mark as Completed',
+      requestCompleted:'Request completed',
+      interestSent:'Interest sent',
+      help:'I can help',
+      phonePrompt:'Enter your 10-digit mobile number. This number will only be visible to the member who posted the request.',
+      invalidPhone:'Please enter a valid 10-digit Indian mobile number.',
+      phoneConsent:'Do you agree to share your phone number with the owner of this request?',
+      duplicate:'You have already expressed interest in this request.',
+      completeConfirm:'Do you want to mark this request as completed?',
+      formError:'Error: ',
+      requestError:'Could not submit your interest: '
+    },
+    or:{
+      headerTitle:'ସମୁଦାୟ ସେବା',
+      tagline:'ବଣ୍ଡେଲର ଲୋକେ ପରସ୍ପରକୁ ସାହାଯ୍ୟ କରନ୍ତି ❤️',
+      home:'← ମୁଖ୍ୟ ପୃଷ୍ଠା',
+      formHeading:'ଆପଣଙ୍କ ଆବଶ୍ୟକତା କିମ୍ବା ସାହାଯ୍ୟ ବିଷୟରେ ଲେଖନ୍ତୁ',
+      privacy:'କେବଳ ଅନୁମୋଦିତ ବଣ୍ଡେଲ ସଦସ୍ୟଙ୍କ ପାଇଁ। ସାର୍ବଜନୀନ ପୋଷ୍ଟରେ ନିଜ ଫୋନ୍ ନମ୍ବର କିମ୍ବା ସମ୍ବେଦନଶୀଳ ତଥ୍ୟ ଲେଖନ୍ତୁ ନାହିଁ।',
+      ride:'🚗 ଯାତ୍ରା ପାଇଁ ସାଥୀ ଦରକାର?',
+      borrow:'🧰 କୌଣସି ଜିନିଷ ଧାର ଦରକାର?',
+      task:'🤝 ଛୋଟ କାମରେ ସାହାଯ୍ୟ ଦରକାର?',
+      titleLabel:'ଅନୁରୋଧର ଶୀର୍ଷକ',
+      detailsLabel:'ବିବରଣୀ',
+      placeLabel:'ସ୍ଥାନ / ଗନ୍ତବ୍ୟସ୍ଥଳ',
+      whenLabel:'କେବେ ଦରକାର? (ଇଚ୍ଛାଧୀନ)',
+      titleRide:'ଉଦାହରଣ: କାଶୀପୁର ଡାକ୍ତରଖାନା ଯିବାକୁ ହେବ',
+      titleBorrow:'ଉଦାହରଣ: ୨ ଦିନ ପାଇଁ ପାଣି ପମ୍ପ ଦରକାର',
+      titleTask:'ଉଦାହରଣ: ଔଷଧ ଆଣିବାରେ ସାହାଯ୍ୟ ଦରକାର',
+      detailsPlaceholder:'ତାରିଖ, ସମୟ, ଜିନିଷ କିମ୍ବା କାମ ବିଷୟରେ ଲେଖନ୍ତୁ',
+      placePlaceholder:'ଉଦାହରଣ: କାଶୀପୁର / ବଣ୍ଡେଲ',
+      whenPlaceholder:'ଉଦାହରଣ: ଆସନ୍ତାକାଲି ସକାଳ ୯ଟା',
+      post:'ଅନୁରୋଧ ପୋଷ୍ଟ କରନ୍ତୁ',
+      posting:'ପୋଷ୍ଟ ହେଉଛି...',
+      posted:'ଆପଣଙ୍କ ଅନୁରୋଧ ପୋଷ୍ଟ ହୋଇଛି!',
+      requestsHeading:'ଗ୍ରାମବାସୀଙ୍କ ଅନୁରୋଧ',
+      requestsDescription:'ଆପଣ କାହାକୁ ସାହାଯ୍ୟ କରିପାରିଲେ ସାହାଯ୍ୟ ବଟନ୍ ଦବାନ୍ତୁ। ଅନୁରୋଧ ପୋଷ୍ଟ କରିଥିବା ସଦସ୍ୟ ଆପଣଙ୍କ ଆଗ୍ରହ ଦେଖିପାରିବେ।',
+      all:'ସମସ୍ତ',
+      travel:'ଯାତ୍ରା',
+      items:'ଜିନିଷ',
+      tasks:'ଛୋଟ କାମ',
+      loading:'ଲୋଡ୍ ହେଉଛି...',
+      noRequests:'ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ଅନୁରୋଧ ନାହିଁ।',
+      loadError:'ଅନୁରୋଧ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ: ',
+      interestLoadError:'ଆଗ୍ରହର ବିବରଣୀ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ: ',
+      by:'ପୋଷ୍ଟ କରିଛନ୍ତି',
+      completed:'ସମ୍ପୂର୍ଣ୍ଣ',
+      open:'ଖୋଲା',
+      interested:'ଆଗ୍ରହୀ ସଦସ୍ୟ',
+      noInterest:'ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସଦସ୍ୟ ଆଗ୍ରହ ଦେଖାଇ ନାହାନ୍ତି।',
+      noPhone:'ଫୋନ୍ ନମ୍ବର ଉପଲବ୍ଧ ନାହିଁ।',
+      call:'📞 କଲ୍ କରନ୍ତୁ',
+      markComplete:'ସମ୍ପୂର୍ଣ୍ଣ ବୋଲି ଚିହ୍ନିତ କରନ୍ତୁ',
+      requestCompleted:'ଅନୁରୋଧ ସମ୍ପୂର୍ଣ୍ଣ',
+      interestSent:'ଆଗ୍ରହ ପଠାଯାଇଛି',
+      help:'ମୁଁ ସାହାଯ୍ୟ କରିପାରିବି',
+      phonePrompt:'ଆପଣଙ୍କ ୧୦ ଅଙ୍କ ବିଶିଷ୍ଟ ମୋବାଇଲ୍ ନମ୍ବର ଲେଖନ୍ତୁ। ଏହି ନମ୍ବର କେବଳ ଅନୁରୋଧ ପୋଷ୍ଟ କରିଥିବା ସଦସ୍ୟ ଦେଖିପାରିବେ।',
+      invalidPhone:'ଦୟାକରି ଠିକ୍ ୧୦ ଅଙ୍କର ଭାରତୀୟ ମୋବାଇଲ୍ ନମ୍ବର ଲେଖନ୍ତୁ।',
+      phoneConsent:'ଆପଣଙ୍କ ଫୋନ୍ ନମ୍ବର ଏହି ଅନୁରୋଧର ମାଲିକଙ୍କ ସହିତ ସେୟାର କରିବାକୁ ରାଜି କି?',
+      duplicate:'ଆପଣ ଏହି ଅନୁରୋଧ ପାଇଁ ପୂର୍ବରୁ ଆଗ୍ରହ ଦେଖାଇଛନ୍ତି।',
+      completeConfirm:'ଆପଣ ଏହି ଅନୁରୋଧକୁ ସମ୍ପୂର୍ଣ୍ଣ ବୋଲି ଚିହ୍ନିତ କରିବାକୁ ଚାହୁଁଛନ୍ତି କି?',
+      formError:'ତ୍ରୁଟି: ',
+      requestError:'ଆପଣଙ୍କ ଆଗ୍ରହ ପଠାଯାଇପାରିଲା ନାହିଁ: '
+    }
+  };
+
+  const t=translations[lang];
+
+  const labels={
+    ride:lang==='or'?'ଯାତ୍ରା ସାଥୀ':'Travel Companion',
+    borrow:lang==='or'?'ଜିନିଷ ଧାର':'Borrow an Item',
+    task:lang==='or'?'ଛୋଟ କାମ':'Small Task'
+  };
+
+  function setText(id,value){$(id).textContent=value;}
+
+  setText('headerTitle',t.headerTitle);
+  setText('headerTagline',t.tagline);
+  setText('homeLink',t.home);
+  setText('formHeading',t.formHeading);
+  setText('privacyNote',t.privacy);
+  setText('typeRide',t.ride);
+  setText('typeBorrow',t.borrow);
+  setText('typeTask',t.task);
+  setText('titleLabel',t.titleLabel);
+  setText('detailsLabel',t.detailsLabel);
+  setText('placeLabel',t.placeLabel);
+  setText('whenLabel',t.whenLabel);
+  setText('requestsHeading',t.requestsHeading);
+  setText('requestsDescription',t.requestsDescription);
+  setText('filterAll',t.all);
+  setText('filterRide',t.travel);
+  setText('filterBorrow',t.items);
+  setText('filterTask',t.tasks);
+  setText('loadingText',t.loading);
+  setText('submitBtn',t.post);
+
+  $('title').placeholder=t.titleRide;
+  $('details').placeholder=t.detailsPlaceholder;
+  $('place').placeholder=t.placePlaceholder;
+  $('when').placeholder=t.whenPlaceholder;
+
+  document.documentElement.lang=lang==='or'?'or':'en';
+  document.documentElement.style.visibility='visible';
+
+  let active='ride',filter='all';
+
+  function updateTitlePlaceholder(){
+    $('title').placeholder=active==='ride'?t.titleRide:
+      active==='borrow'?t.titleBorrow:t.titleTask;
+  }
+
+  document.querySelectorAll('[data-type]').forEach(b=>{
+    b.addEventListener('click',()=>{
+      active=b.dataset.type;
+      $('kind').value=active;
+      document.querySelectorAll('[data-type]').forEach(x=>
+        x.classList.toggle('active',x===b)
+      );
+      updateTitlePlaceholder();
+    });
+  });
+
+  document.querySelectorAll('[data-filter]').forEach(b=>{
+    b.addEventListener('click',()=>{
+      filter=b.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach(x=>
+        x.classList.toggle('active',x===b)
+      );
+      load();
+    });
+  });
 
   $('postForm').addEventListener('submit',async e=>{
     e.preventDefault();
     $('submitBtn').disabled=true;
-    $('formMsg').textContent='Posting...';
+    setText('submitBtn',t.posting);
+    setText('formMsg','');
+
     const {error}=await db.from('community_service_requests').insert({
       user_id:me.id,
       service_type:active,
@@ -123,78 +303,126 @@ label{font-weight:600;font-size:14px}
       place:$('place').value.trim()||null,
       needed_when:$('when').value.trim()||null
     });
+
     $('submitBtn').disabled=false;
-    if(error){$('formMsg').textContent='Error: '+error.message;return;}
-    $('formMsg').textContent='Request post ho gayi!';
+    setText('submitBtn',t.post);
+
+    if(error){
+      $('formMsg').textContent=t.formError+error.message;
+      return;
+    }
+
+    $('formMsg').textContent=t.posted;
     $('postForm').reset();
+    $('kind').value='ride';
+    active='ride';
+    document.querySelectorAll('[data-type]').forEach(x=>
+      x.classList.toggle('active',x.dataset.type==='ride')
+    );
+    updateTitlePlaceholder();
     await load();
   });
 
   async function load(){
+    $('requests').innerHTML='<p class="empty">'+esc(t.loading)+'</p>';
+
     let q=db.from('community_service_requests')
       .select('id,user_id,service_type,title,details,place,needed_when,status,created_at,profiles(full_name)')
       .order('created_at',{ascending:false}).limit(100);
+
     if(filter!=='all')q=q.eq('service_type',filter);
 
     const {data,error}=await q;
+
     if(error){
-      $('requests').innerHTML='<p class="error">Requests load nahi hui: '+esc(error.message)+'</p>';
+      $('requests').innerHTML='<p class="error">'+esc(t.loadError+error.message)+'</p>';
       return;
     }
+
     if(!data?.length){
-      $('requests').innerHTML='<p class="empty">Abhi koi request nahi hai.</p>';
+      $('requests').innerHTML='<p class="empty">'+esc(t.noRequests)+'</p>';
       return;
     }
 
     const ids=data.map(x=>x.id);
-    const {data:interestRows,error:interestError}=await db.from('community_service_interests')
-      .select('request_id,user_id,phone').in('request_id',ids);
+
+    const {data:interestRows,error:interestError}=await db
+      .from('community_service_interests')
+      .select('request_id,user_id,phone')
+      .in('request_id',ids);
 
     if(interestError){
-      $('requests').innerHTML='<p class="error">Interest details load nahi hui: '+esc(interestError.message)+'</p>';
+      $('requests').innerHTML='<p class="error">'+esc(t.interestLoadError+interestError.message)+'</p>';
       return;
     }
 
     const visibleRows=interestRows||[];
+
     const myInterestedRequestIds=new Set(
       visibleRows.filter(x=>x.user_id===me.id).map(x=>x.request_id)
     );
 
     const ownerInterestUserIds=[...new Set(
-      visibleRows.filter(x=>data.some(r=>r.id===x.request_id&&r.user_id===me.id)).map(x=>x.user_id)
+      visibleRows
+        .filter(x=>data.some(r=>r.id===x.request_id&&r.user_id===me.id))
+        .map(x=>x.user_id)
     )];
 
     let profileMap={};
+
     if(ownerInterestUserIds.length){
-      const {data:people}=await db.from('profiles').select('id,full_name').in('id',ownerInterestUserIds);
-      (people||[]).forEach(p=>profileMap[p.id]=p.full_name||'Bandel Member');
+      const {data:people}=await db.from('profiles')
+        .select('id,full_name')
+        .in('id',ownerInterestUserIds);
+
+      (people||[]).forEach(p=>{
+        profileMap[p.id]=p.full_name||'Bandel Member';
+      });
     }
 
     $('requests').innerHTML=data.map(x=>{
       const isOwner=x.user_id===me.id;
       const myRequestInterests=visibleRows.filter(i=>i.request_id===x.id);
-      
+      const isCompleted=x.status==='Completed';
 
       let interestSection='';
+
       if(isOwner){
         interestSection=`<div class="interest-box">
-          <h4>Interested Members (${myRequestInterests.length})</h4>
+          <h4>${esc(t.interested)} (${myRequestInterests.length})</h4>
           ${myRequestInterests.length
-            ?myRequestInterests.map(i=>{const name=profileMap[i.user_id]||'Bandel Member';const phone=String(i.phone||'').replace(/[^0-9+]/g,'');return `<div class="interest-person">🤝 <strong>${esc(name)}</strong><br>${phone?`<a class="call-link" href="tel:${esc(phone)}">📞 Call Now</a>`:'<span class="muted">Phone number available nahi hai.</span>'}</div>`}).join('')
-            :'<p class="muted">Abhi kisi member ne interest nahi bheja hai.</p>'}
+            ?myRequestInterests.map(i=>{
+              const name=profileMap[i.user_id]||'Bandel Member';
+              const phone=String(i.phone||'').replace(/[^0-9+]/g,'');
+              return `<div class="interest-person">
+                🤝 <strong>${esc(name)}</strong><br>
+                ${phone
+                  ?`<a class="call-link" href="tel:${esc(phone)}">${esc(t.call)}</a>`
+                  :`<span class="muted">${esc(t.noPhone)}</span>`}
+              </div>`;
+            }).join('')
+            :`<p class="muted">${esc(t.noInterest)}</p>`}
         </div>`;
       }
 
       const actionButton=isOwner
-        ?`<button class="secondary" data-done="${esc(x.id)}" ${x.status==='Completed'?'disabled':''}>${x.status==='Completed'?'Completed':'Complete mark karein'}</button>`
-        :`<button class="primary" data-help="${esc(x.id)}" ${(myInterestedRequestIds.has(x.id)||x.status==='Completed')?'disabled':''}>${x.status==='Completed'?'Request completed':myInterestedRequestIds.has(x.id)?'Interest sent':'Main madad kar sakta/sakti hoon'}</button>`;
+        ?`<button class="secondary" data-done="${esc(x.id)}" ${isCompleted?'disabled':''}>
+            ${esc(isCompleted?t.completed:t.markComplete)}
+          </button>`
+        :`<button class="primary" data-help="${esc(x.id)}"
+            ${(myInterestedRequestIds.has(x.id)||isCompleted)?'disabled':''}>
+            ${esc(isCompleted?t.requestCompleted:
+              myInterestedRequestIds.has(x.id)?t.interestSent:t.help)}
+          </button>`;
+
+      const statusText=isCompleted?t.completed:t.open;
 
       return `<article class="request">
         <span class="pill">${esc(labels[x.service_type]||x.service_type)}</span>
-        <span class="pill">${esc(x.status||'Open')}</span>
+        <span class="pill">${esc(statusText)}</span>
         <h3>${esc(x.title)}</h3>
         <p>${esc(x.details)}</p>
-        <p class="meta">By ${esc(x.profiles?.full_name||'Bandel Member')} · ${new Date(x.created_at).toLocaleString()}</p>
+        <p class="meta">${esc(t.by)} ${esc(x.profiles?.full_name||'Bandel Member')} · ${new Date(x.created_at).toLocaleString(lang==='or'?'or-IN':'en-IN')}</p>
         ${x.place?`<p class="meta">📍 ${esc(x.place)}</p>`:''}
         ${x.needed_when?`<p class="meta">🕒 ${esc(x.needed_when)}</p>`:''}
         <div class="actions">${actionButton}</div>
@@ -202,37 +430,73 @@ label{font-weight:600;font-size:14px}
       </article>`;
     }).join('');
 
-    document.querySelectorAll('[data-help]').forEach(b=>b.addEventListener('click',()=>interest(b.dataset.help,b)));
-    document.querySelectorAll('[data-done]').forEach(b=>b.addEventListener('click',()=>complete(b.dataset.done,b)));
+    document.querySelectorAll('[data-help]').forEach(b=>{
+      b.addEventListener('click',()=>interest(b.dataset.help,b));
+    });
+
+    document.querySelectorAll('[data-done]').forEach(b=>{
+      b.addEventListener('click',()=>complete(b.dataset.done,b));
+    });
   }
 
   async function interest(id,b){
-    const raw=prompt('Apna 10 digit mobile number likhein. Ye number sirf request post karne wale member ko dikhega.');
+    const raw=prompt(t.phonePrompt);
     if(raw===null)return;
+
     const phone=raw.replace(/\D/g,'');
-    if(!/^[6-9]\d{9}$/.test(phone)){alert('Sahi 10 digit Indian mobile number likhein.');return;}
-    if(!confirm('Kya aap apna phone number is request ke owner ke saath share karna chahte hain?'))return;
+
+    if(!/^[6-9]\d{9}$/.test(phone)){
+      alert(t.invalidPhone);
+      return;
+    }
+
+    if(!confirm(t.phoneConsent))return;
+
     b.disabled=true;
-    const {error}=await db.from('community_service_interests').insert({request_id:id,user_id:me.id,phone});
+
+    const {error}=await db.from('community_service_interests').insert({
+      request_id:id,
+      user_id:me.id,
+      phone
+    });
+
     if(error){
-      alert(error.code==='23505'?'Aap pehle hi interest bhej chuke hain.':error.message);
+      alert(error.code==='23505'?t.duplicate:t.requestError+error.message);
       b.disabled=false;
       return;
     }
-    b.textContent='Interest sent';
+
+    b.textContent=t.interestSent;
     await load();
   }
 
   async function complete(id,b){
-    if(!confirm('Kya aap is request ko complete mark karna chahte hain?'))return;
+    if(!confirm(t.completeConfirm))return;
+
+    b.disabled=true;
+
     const {error}=await db.from('community_service_requests')
-      .update({status:'Completed'}).eq('id',id).eq('user_id',me.id);
-    if(error){alert(error.message);return;}
+      .update({status:'Completed'})
+      .eq('id',id)
+      .eq('user_id',me.id);
+
+    if(error){
+      alert(error.message);
+      b.disabled=false;
+      return;
+    }
+
     await load();
   }
 
   function esc(s){
-    return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    return String(s??'').replace(/[&<>"']/g,c=>({
+      '&':'&amp;',
+      '<':'&lt;',
+      '>':'&gt;',
+      '"':'&quot;',
+      "'":'&#39;'
+    }[c]));
   }
 
   await load();

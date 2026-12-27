@@ -74,9 +74,10 @@ for select to authenticated using (
  exists(select 1 from public.profiles p where p.id=auth.uid() and p.village='Bandel' and p.account_status='approved')
 );
 drop policy if exists "Admins create emergency alerts" on public.emergency_alerts;
-create policy "Admins create emergency alerts" on public.emergency_alerts
+drop policy if exists "Approved members create emergency alerts" on public.emergency_alerts;
+create policy "Approved members create emergency alerts" on public.emergency_alerts
 for insert to authenticated with check (
- created_by=auth.uid() and exists(select 1 from public.profiles p where p.id=auth.uid() and p.village='Bandel' and p.account_status='approved' and lower(coalesce(p.role,'')) in ('admin','sub_admin'))
+ created_by=auth.uid() and exists(select 1 from public.profiles p where p.id=auth.uid() and p.village='Bandel' and p.account_status='approved')
 );
 drop policy if exists "Admins update emergency alerts" on public.emergency_alerts;
 create policy "Admins update emergency alerts" on public.emergency_alerts
@@ -92,9 +93,10 @@ for select to authenticated using (
  exists(select 1 from public.profiles p where p.id=auth.uid() and p.village='Bandel' and p.account_status='approved')
 );
 drop policy if exists "Admins create polls" on public.community_polls;
-create policy "Admins create polls" on public.community_polls
+drop policy if exists "Approved members create polls" on public.community_polls;
+create policy "Approved members create polls" on public.community_polls
 for insert to authenticated with check (
- created_by=auth.uid() and exists(select 1 from public.profiles p where p.id=auth.uid() and p.village='Bandel' and p.account_status='approved' and lower(coalesce(p.role,'')) in ('admin','sub_admin'))
+ created_by=auth.uid() and exists(select 1 from public.profiles p where p.id=auth.uid() and p.village='Bandel' and p.account_status='approved')
 );
 drop policy if exists "Admins update polls" on public.community_polls;
 create policy "Admins update polls" on public.community_polls
@@ -138,9 +140,10 @@ for select to authenticated using (
  exists(select 1 from public.profiles p where p.id=auth.uid() and p.village='Bandel' and p.account_status='approved')
 );
 drop policy if exists "Admins create volunteer opportunities" on public.volunteer_opportunities;
-create policy "Admins create volunteer opportunities" on public.volunteer_opportunities
+drop policy if exists "Approved members create volunteer opportunities" on public.volunteer_opportunities;
+create policy "Approved members create volunteer opportunities" on public.volunteer_opportunities
 for insert to authenticated with check (
- created_by=auth.uid() and exists(select 1 from public.profiles p where p.id=auth.uid() and p.village='Bandel' and p.account_status='approved' and lower(coalesce(p.role,'')) in ('admin','sub_admin'))
+ created_by=auth.uid() and exists(select 1 from public.profiles p where p.id=auth.uid() and p.village='Bandel' and p.account_status='approved')
 );
 drop policy if exists "Admins update volunteer opportunities" on public.volunteer_opportunities;
 create policy "Admins update volunteer opportunities" on public.volunteer_opportunities
@@ -238,3 +241,20 @@ for each row execute function public.bandel_new_volunteer_notice();
 drop trigger if exists bandel_volunteer_join_notice on public.volunteer_signups;
 create trigger bandel_volunteer_join_notice after insert on public.volunteer_signups
 for each row execute function public.bandel_volunteer_join_notice();
+
+-- Only Main Admin can permanently delete these three feature records.
+drop policy if exists "Main Admin delete emergency alerts" on public.emergency_alerts;
+create policy "Main Admin delete emergency alerts" on public.emergency_alerts
+for delete to authenticated using (
+ exists(select 1 from public.profiles p where p.id=auth.uid() and p.village='Bandel' and p.account_status='approved' and lower(coalesce(p.role,''))='admin')
+);
+drop policy if exists "Main Admin delete community polls" on public.community_polls;
+create policy "Main Admin delete community polls" on public.community_polls
+for delete to authenticated using (
+ exists(select 1 from public.profiles p where p.id=auth.uid() and p.village='Bandel' and p.account_status='approved' and lower(coalesce(p.role,''))='admin')
+);
+drop policy if exists "Main Admin delete volunteer opportunities" on public.volunteer_opportunities;
+create policy "Main Admin delete volunteer opportunities" on public.volunteer_opportunities
+for delete to authenticated using (
+ exists(select 1 from public.profiles p where p.id=auth.uid() and p.village='Bandel' and p.account_status='approved' and lower(coalesce(p.role,''))='admin')
+);

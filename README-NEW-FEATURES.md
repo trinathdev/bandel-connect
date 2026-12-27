@@ -24,3 +24,6 @@ The SQL creates the new tables, indexes, Row Level Security policies and notific
 
 ## Existing website
 All files from the uploaded website ZIP are retained. The homepage now includes the three new feature links, and the notification page recognizes the new notification types. `auth.js` also returns the member's saved language and role to feature pages.
+
+
+Permissions update: every approved Bandel member can create Emergency Alerts, Village Polls, and Volunteer Activities. Every approved member can vote and join volunteer activities. Only the Main Admin (role=admin) can permanently delete these records; poll votes and volunteer signups are removed by their foreign-key cascades. Each post displays the creator's profile name and database creation date/time.

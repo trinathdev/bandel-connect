@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate"><meta name="robots" content="noindex,nofollow">
+<title>Volunteer Team - Bandel Connect</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./auth.js"></script>
+<link rel="stylesheet" href="./site.css"><script src="./site-theme.js" defer></script>
+<style>
+:root{--g:#14532d;--g2:#198754;--bg:#f4f8f5;--line:#dce8df}
+*{box-sizing:border-box}html{visibility:hidden}body{margin:0;background:var(--bg);color:#183b25;font-family:Arial,"Noto Sans",sans-serif;line-height:1.55}
+header{background:var(--g);color:#fff;text-align:center;padding:20px 14px}header h1{margin:0;font-size:23px}header p{margin:5px 0 10px;color:#e6f5e9}header a{color:#fff}
+main{max-width:900px;margin:18px auto;padding:0 13px 35px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;margin:14px 0;box-shadow:0 4px 14px #14532d0b}
+h2,h3{color:var(--g);margin-top:0}.muted,.meta{color:#65766a;font-size:13px}.field{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:11px;border:1px solid #cbdccc;border-radius:9px;background:#fff;font:inherit;color:#183b25}textarea{min-height:85px;resize:vertical}
+button,.btn{border:0;border-radius:9px;background:var(--g2);color:white;padding:10px 14px;font-weight:700;cursor:pointer;font:inherit}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#64748b}.danger{background:#b91c1c}.hidden{display:none!important}
+.notice{padding:12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbebc8;margin:10px 0}.alert{border-left:5px solid #dc2626}.resolved{border-left-color:#16a34a;opacity:.82}
+.item{padding:13px 0;border-top:1px solid #e6eee7}.item:first-child{border-top:0}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:0 0 auto}.row .grow{flex:1 1 180px}.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#e7f5eb;color:#14532d;font-size:12px;font-weight:700}
+.options{display:grid;gap:8px;margin:12px 0}.option{border:1px solid #d9e7dc;border-radius:9px;padding:9px}.bar{height:8px;background:#e5eee7;border-radius:9px;overflow:hidden;margin-top:5px}.bar>span{display:block;height:100%;background:#198754}
+.msg{min-height:20px;font-size:13px;color:#166534}.empty{text-align:center;padding:25px;color:#647568}
+@media(max-width:560px){main{padding:0 10px 30px}.card{padding:13px}.row button{flex:1}}
+</style></head>
+<body><header><h1>BANDEL CONNECT</h1><p id="subtitle">Work together to make Bandel better</p><a id="homeLink" href="./index.html">← Home</a><h2 id="pageTitle">Volunteer Team</h2></header>
+<main>
+<section class="card" id="adminPanel">
+<h2 data-i="3"></h2><p class="muted" data-i="4"></p>
+<form id="createForm">
+<label class="field" data-i="5"></label><input id="title" minlength="4" maxlength="120" required>
+<label class="field" data-i="6"></label><textarea id="description" minlength="5" maxlength="1200" required></textarea>
+<label class="field" data-i="7"></label><select id="category"></select>
+<label class="field" data-i="13"></label><input id="slots" type="number" min="1" max="500">
+<label class="field" data-i="14"></label><input id="eventDate" type="datetime-local">
+<button type="submit" data-i="15"></button><p class="msg" id="msg"></p>
+</form></section>
+<section class="card"><h2 data-i="16"></h2><div id="list"><p class="empty">Loading...</p></div></section>
+</main>
+<script>
+const TXT={"en": ["Volunteer Team", "Work together to make Bandel better", "← Home", "Create Volunteer Activity", "Only Main Admin and Sub Admin can publish activities. Approved members can join.", "Activity title", "Description", "Work category", "Cleanliness", "Helping people", "Tree plantation", "Village event", "Other", "Volunteers needed (optional)", "Date and time (optional)", "Publish Activity", "Volunteer Activities", "No volunteer activities yet.", "Join Activity", "You have joined", "Mark Completed", "Activity published.", "Activity marked completed.", "Could not load activities.", "Could not publish activity.", "Could not join activity.", "Joined", "Open", "Completed"], "or": ["ସ୍ୱେଚ୍ଛାସେବୀ ଦଳ", "ବଣ୍ଡେଲକୁ ଭଲ କରିବା ପାଇଁ ଏକାଠି କାମ କରନ୍ତୁ", "← ହୋମ୍", "ସ୍ୱେଚ୍ଛାସେବୀ କାର୍ଯ୍ୟ ତିଆରି କରନ୍ତୁ", "କେବଳ ମୁଖ୍ୟ ଆଡମିନ୍ ଏବଂ ସବ୍-ଆଡମିନ୍ କାର୍ଯ୍ୟ ପ୍ରକାଶ କରିପାରିବେ। ଅନୁମୋଦିତ ସଦସ୍ୟ ଯୋଗ ଦେଇପାରିବେ।", "କାର୍ଯ୍ୟର ଶୀର୍ଷକ", "ବିବରଣୀ", "କାର୍ଯ୍ୟର ବର୍ଗ", "ସଫେଇ", "ଲୋକଙ୍କୁ ସାହାଯ୍ୟ", "ଗଛ ଲଗାଇବା", "ଗାଁର କାର୍ଯ୍ୟକ୍ରମ", "ଅନ୍ୟାନ୍ୟ", "କେତେ ଜଣ ସ୍ୱେଚ୍ଛାସେବୀ ଦରକାର (ଇଚ୍ଛାଧୀନ)", "ତାରିଖ ଓ ସମୟ (ଇଚ୍ଛାଧୀନ)", "କାର୍ଯ୍ୟ ପ୍ରକାଶ କରନ୍ତୁ", "ସ୍ୱେଚ୍ଛାସେବୀ କାର୍ଯ୍ୟ", "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ସ୍ୱେଚ୍ଛାସେବୀ କାର୍ଯ୍ୟ ନାହିଁ।", "ଯୋଗ ଦିଅନ୍ତୁ", "ଆପଣ ଯୋଗ ଦେଇଛନ୍ତି", "ସମ୍ପୂର୍ଣ୍ଣ ବୋଲି ଚିହ୍ନିତ କରନ୍ତୁ", "କାର୍ଯ୍ୟ ପ୍ରକାଶ ହୋଇଛି।", "କାର୍ଯ୍ୟ ସମ୍ପୂର୍ଣ୍ଣ ହୋଇଛି।", "କାର୍ଯ୍ୟ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ।", "କାର୍ଯ୍ୟ ପ୍ରକାଶ ହୋଇପାରିଲା ନାହିଁ।", "ଯୋଗ ଦେଇପାରିଲେ ନାହିଁ।", "ଯୋଗ ଦେଇଛନ୍ତି", "ଖୋଲା", "ସମ୍ପୂର୍ଣ୍ଣ"]};
+(async()=>{
+ const auth=await window.bandelAuth.requireApprovedMember();if(!auth)return;
+ const db=auth.db,me=auth.profile;
+ const profileLang=String(me.language||'').toLowerCase(),saved=(localStorage.getItem('bandel_language')||'').toLowerCase();
+ const lang=(profileLang==='odia'||profileLang==='or'||saved==='odia'||saved==='or')?'or':'en';
+ const locale=lang==='or'?'or-IN':'en-IN';
+ document.documentElement.lang=lang==='or'?'or':'en';
+ document.getElementById('pageTitle').textContent=TXT[lang][0];
+ document.getElementById('subtitle').textContent=TXT[lang][1];
+ document.getElementById('homeLink').textContent=TXT[lang][2];
+ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function val(id){return document.getElementById(id).value.trim();}
+ 
+const words=TXT[lang],admin=['admin','sub_admin'].includes(String(me.role||'').toLowerCase());
+document.querySelectorAll('[data-i]').forEach(e=>e.textContent=words[Number(e.dataset.i)]);
+document.getElementById('adminPanel').classList.toggle('hidden',!admin);
+document.getElementById('category').innerHTML=[8,9,10,11,12].map((n,i)=>`<option value="${['Cleanliness','Helping people','Tree plantation','Village event','Other'][i]}">${words[n]}</option>`).join('');
+async function load(){
+ const {data:items,error}=await db.from('volunteer_opportunities').select('*').order('created_at',{ascending:false}).limit(100);
+ const box=document.getElementById('list');if(error){box.textContent=words[23];return}
+ if(!items.length){box.innerHTML=`<p class="empty">${words[17]}</p>`;return}
+ const ids=items.map(x=>x.id);
+ const [{data:joins,error:je},{data:mine,error:meErr}]=await Promise.all([
+  db.from('volunteer_signups').select('opportunity_id,user_id').in('opportunity_id',ids),
+  db.from('volunteer_signups').select('opportunity_id').eq('user_id',me.id).in('opportunity_id',ids)
+ ]);
+ if(je||meErr){box.textContent=words[23];return}
+ box.innerHTML=items.map(v=>{
+  const count=joins.filter(j=>j.opportunity_id===v.id).length,joined=mine.some(j=>j.opportunity_id===v.id),open=v.status==='Open';
+  return `<article class="item"><div class="row"><strong class="grow">${esc(v.title)}</strong><span class="pill">${open?words[27]:words[28]}</span></div>
+  <p>${esc(v.description).replace(/\n/g,'<br>')}</p><div class="meta">${esc(v.category)} · ${count}${v.slots?' / '+v.slots:''} ${words[26]}${v.event_date?' · '+new Date(v.event_date).toLocaleString(locale):''}</div>
+  ${open&&!joined?`<button class="join" data-id="${v.id}">${words[18]}</button>`:''}
+  ${joined?`<span class="pill">${words[19]}</span>`:''}
+  ${admin&&open?`<button class="complete secondary" data-id="${v.id}">${words[20]}</button>`:''}</article>`;
+ }).join('');
+ box.querySelectorAll('.join').forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.from('volunteer_signups').insert({opportunity_id:b.dataset.id,user_id:me.id});if(error){alert(words[25]+' '+error.message);b.disabled=false}else load()});
+ box.querySelectorAll('.complete').forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.from('volunteer_opportunities').update({status:'Completed'}).eq('id',b.dataset.id);if(error){alert(error.message);b.disabled=false}else load()});
+}
+document.getElementById('createForm').onsubmit=async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;const slots=Number(document.getElementById('slots').value)||null,date=document.getElementById('eventDate').value;const {error}=await db.from('volunteer_opportunities').insert({created_by:me.id,title:val('title'),description:val('description'),category:document.getElementById('category').value,slots,event_date:date?new Date(date).toISOString():null});b.disabled=false;if(error){document.getElementById('msg').textContent=words[24]+' '+error.message;return}e.target.reset();document.getElementById('msg').textContent=words[21];load()};
+await load();
+
+ document.documentElement.style.visibility='visible';
+})();
+</script></body></html>

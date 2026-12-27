@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate"><meta name="robots" content="noindex,nofollow">
+<title>Emergency Alert - Bandel Connect</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./auth.js"></script>
+<link rel="stylesheet" href="./site.css"><script src="./site-theme.js" defer></script>
+<style>
+:root{--g:#14532d;--g2:#198754;--bg:#f4f8f5;--line:#dce8df}
+*{box-sizing:border-box}html{visibility:hidden}body{margin:0;background:var(--bg);color:#183b25;font-family:Arial,"Noto Sans",sans-serif;line-height:1.55}
+header{background:var(--g);color:#fff;text-align:center;padding:20px 14px}header h1{margin:0;font-size:23px}header p{margin:5px 0 10px;color:#e6f5e9}header a{color:#fff}
+main{max-width:900px;margin:18px auto;padding:0 13px 35px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;margin:14px 0;box-shadow:0 4px 14px #14532d0b}
+h2,h3{color:var(--g);margin-top:0}.muted,.meta{color:#65766a;font-size:13px}.field{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:11px;border:1px solid #cbdccc;border-radius:9px;background:#fff;font:inherit;color:#183b25}textarea{min-height:85px;resize:vertical}
+button,.btn{border:0;border-radius:9px;background:var(--g2);color:white;padding:10px 14px;font-weight:700;cursor:pointer;font:inherit}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#64748b}.danger{background:#b91c1c}.hidden{display:none!important}
+.notice{padding:12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbebc8;margin:10px 0}.alert{border-left:5px solid #dc2626}.resolved{border-left-color:#16a34a;opacity:.82}
+.item{padding:13px 0;border-top:1px solid #e6eee7}.item:first-child{border-top:0}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:0 0 auto}.row .grow{flex:1 1 180px}.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#e7f5eb;color:#14532d;font-size:12px;font-weight:700}
+.options{display:grid;gap:8px;margin:12px 0}.option{border:1px solid #d9e7dc;border-radius:9px;padding:9px}.bar{height:8px;background:#e5eee7;border-radius:9px;overflow:hidden;margin-top:5px}.bar>span{display:block;height:100%;background:#198754}
+.msg{min-height:20px;font-size:13px;color:#166534}.empty{text-align:center;padding:25px;color:#647568}
+@media(max-width:560px){main{padding:0 10px 30px}.card{padding:13px}.row button{flex:1}}
+</style></head>
+<body><header><h1>BANDEL CONNECT</h1><p id="subtitle">Important alerts for Bandel members</p><a id="homeLink" href="./index.html">← Home</a><h2 id="pageTitle">Emergency Alert</h2></header>
+<main>
+<section class="card" id="adminPanel">
+<h2 data-i="5"></h2><p class="muted" data-i="4"></p>
+<form id="createForm">
+<label class="field" data-i="6"></label><input id="title" maxlength="100" required minlength="4">
+<label class="field" data-i="7"></label><select id="category">
+<option>General</option><option>Road</option><option>Water</option><option>Electricity</option><option>Weather / Disaster</option><option>Missing Person</option><option>Other</option></select>
+<label class="field" data-i="14"></label><textarea id="message" minlength="10" maxlength="1500" required></textarea>
+<button type="submit" data-i="15"></button><p class="msg" id="msg" aria-live="polite"></p>
+</form></section>
+<section class="card"><h2 data-i="16"></h2><div id="list"><p class="empty">Loading...</p></div></section>
+</main>
+<script>
+const TXT={"en": ["Emergency Alert", "Important alerts for Bandel members", "← Home", "Publish Alert", "Only Main Admin and Sub Admin can publish alerts. All approved members can view active alerts.", "Create Emergency Alert", "Alert title", "Category", "General", "Road", "Water", "Electricity", "Weather / Disaster", "Missing Person", "Other", "Alert details", "Publish Alert", "Active Alerts", "No active alerts right now.", "Resolve", "Resolved", "Alert published.", "Alert marked as resolved.", "Could not load alerts.", "Could not publish alert.","Active","Resolved"], "or": ["ଜରୁରୀକାଳୀନ ସୂଚନା", "ବଣ୍ଡେଲ ସଦସ୍ୟଙ୍କ ପାଇଁ ଜରୁରୀ ସୂଚନା", "← ହୋମ୍", "ସୂଚନା ପ୍ରକାଶ କରନ୍ତୁ", "କେବଳ ମୁଖ୍ୟ ଆଡମିନ୍ ଏବଂ ସବ୍-ଆଡମିନ୍ ସୂଚନା ପ୍ରକାଶ କରିପାରିବେ। ସମସ୍ତ ଅନୁମୋଦିତ ସଦସ୍ୟ ସକ୍ରିୟ ସୂଚନା ଦେଖିପାରିବେ।", "ଜରୁରୀ ସୂଚନା ତିଆରି କରନ୍ତୁ", "ସୂଚନାର ଶୀର୍ଷକ", "ବର୍ଗ", "ସାଧାରଣ", "ରାସ୍ତା", "ପାଣି", "ବିଦ୍ୟୁତ୍", "ପାଣିପାଗ / ବିପର୍ଯ୍ୟୟ", "ନିଖୋଜ ବ୍ୟକ୍ତି", "ଅନ୍ୟାନ୍ୟ", "ସୂଚନାର ବିବରଣୀ", "ପ୍ରକାଶ କରନ୍ତୁ", "ସକ୍ରିୟ ସୂଚନା", "ଏବେ କୌଣସି ସକ୍ରିୟ ସୂଚନା ନାହିଁ।", "ସମାଧାନ ହୋଇଛି ବୋଲି ଚିହ୍ନିତ କରନ୍ତୁ", "ସମାଧାନ ହୋଇଛି", "ସୂଚନା ପ୍ରକାଶ ହୋଇଛି।", "ସୂଚନା ସମାଧାନ ହୋଇଛି ବୋଲି ଚିହ୍ନିତ ହୋଇଛି।", "ସୂଚନା ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ।", "ସୂଚନା ପ୍ରକାଶ ହୋଇପାରିଲା ନାହିଁ।","ସକ୍ରିୟ","ସମାଧାନ ହୋଇଛି"]};
+(async()=>{
+ const auth=await window.bandelAuth.requireApprovedMember();if(!auth)return;
+ const db=auth.db,me=auth.profile;
+ const profileLang=String(me.language||'').toLowerCase(),saved=(localStorage.getItem('bandel_language')||'').toLowerCase();
+ const lang=(profileLang==='odia'||profileLang==='or'||saved==='odia'||saved==='or')?'or':'en';
+ const locale=lang==='or'?'or-IN':'en-IN';
+ document.documentElement.lang=lang==='or'?'or':'en';
+ document.getElementById('pageTitle').textContent=TXT[lang][0];
+ document.getElementById('subtitle').textContent=TXT[lang][1];
+ document.getElementById('homeLink').textContent=TXT[lang][2];
+ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function val(id){return document.getElementById(id).value.trim();}
+ 
+const words=TXT[lang],admin=['admin','sub_admin'].includes(String(me.role||'').toLowerCase());
+document.querySelectorAll('[data-i]').forEach(e=>e.textContent=words[Number(e.dataset.i)]);
+document.getElementById('adminPanel').classList.toggle('hidden',!admin);
+const category=document.getElementById('category');category.innerHTML=[8,9,10,11,12,13,14].map((n,i)=>`<option value="${['General','Road','Water','Electricity','Weather / Disaster','Missing Person','Other'][i]}">${words[n]}</option>`).join('');
+async function load(){
+ const {data,error}=await db.from('emergency_alerts').select('*').order('created_at',{ascending:false}).limit(100);
+ const box=document.getElementById('list');if(error){box.textContent=words[23];return}
+ if(!data.length){box.innerHTML=`<p class="empty">${words[17]}</p>`;return}
+ box.innerHTML=data.map(a=>`<article class="item alert ${a.status==='Resolved'?'resolved':''}">
+ <div class="row"><strong class="grow">${esc(a.title)}</strong><span class="pill">${a.status==='Active'?words[25]:words[26]}</span></div>
+ <p>${esc(a.message).replace(/\n/g,'<br>')}</p><div class="meta">${esc(a.category)} · ${new Date(a.created_at).toLocaleString(locale)}</div>
+ ${admin&&a.status==='Active'?`<button class="resolve" data-id="${a.id}">${words[19]}</button>`:''}</article>`).join('');
+ box.querySelectorAll('.resolve').forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.from('emergency_alerts').update({status:'Resolved',resolved_at:new Date().toISOString()}).eq('id',b.dataset.id);if(error){alert(error.message);b.disabled=false}else{document.getElementById('msg').textContent=words[22];load()}});
+}
+document.getElementById('createForm').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;const {error}=await db.from('emergency_alerts').insert({created_by:me.id,title:val('title'),category:category.value,message:val('message')});btn.disabled=false;if(error){document.getElementById('msg').textContent=words[24]+' '+error.message;return}e.target.reset();document.getElementById('msg').textContent=words[21];load()};
+await load();
+
+ document.documentElement.style.visibility='visible';
+})();
+</script></body></html>

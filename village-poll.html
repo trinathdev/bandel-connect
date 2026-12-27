@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate"><meta name="robots" content="noindex,nofollow">
+<title>Village Poll - Bandel Connect</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./auth.js"></script>
+<link rel="stylesheet" href="./site.css"><script src="./site-theme.js" defer></script>
+<style>
+:root{--g:#14532d;--g2:#198754;--bg:#f4f8f5;--line:#dce8df}
+*{box-sizing:border-box}html{visibility:hidden}body{margin:0;background:var(--bg);color:#183b25;font-family:Arial,"Noto Sans",sans-serif;line-height:1.55}
+header{background:var(--g);color:#fff;text-align:center;padding:20px 14px}header h1{margin:0;font-size:23px}header p{margin:5px 0 10px;color:#e6f5e9}header a{color:#fff}
+main{max-width:900px;margin:18px auto;padding:0 13px 35px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px;margin:14px 0;box-shadow:0 4px 14px #14532d0b}
+h2,h3{color:var(--g);margin-top:0}.muted,.meta{color:#65766a;font-size:13px}.field{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:11px;border:1px solid #cbdccc;border-radius:9px;background:#fff;font:inherit;color:#183b25}textarea{min-height:85px;resize:vertical}
+button,.btn{border:0;border-radius:9px;background:var(--g2);color:white;padding:10px 14px;font-weight:700;cursor:pointer;font:inherit}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#64748b}.danger{background:#b91c1c}.hidden{display:none!important}
+.notice{padding:12px;border-radius:10px;background:#f0fdf4;border:1px solid #bbebc8;margin:10px 0}.alert{border-left:5px solid #dc2626}.resolved{border-left-color:#16a34a;opacity:.82}
+.item{padding:13px 0;border-top:1px solid #e6eee7}.item:first-child{border-top:0}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:0 0 auto}.row .grow{flex:1 1 180px}.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#e7f5eb;color:#14532d;font-size:12px;font-weight:700}
+.options{display:grid;gap:8px;margin:12px 0}.option{border:1px solid #d9e7dc;border-radius:9px;padding:9px}.bar{height:8px;background:#e5eee7;border-radius:9px;overflow:hidden;margin-top:5px}.bar>span{display:block;height:100%;background:#198754}
+.msg{min-height:20px;font-size:13px;color:#166534}.empty{text-align:center;padding:25px;color:#647568}
+@media(max-width:560px){main{padding:0 10px 30px}.card{padding:13px}.row button{flex:1}}
+</style></head>
+<body><header><h1>BANDEL CONNECT</h1><p id="subtitle">Share your opinion on village matters</p><a id="homeLink" href="./index.html">← Home</a><h2 id="pageTitle">Village Voting Poll</h2></header>
+<main>
+<section class="card" id="adminPanel">
+<h2 data-i="3"></h2><p class="muted" data-i="4"></p>
+<form id="createForm">
+<label class="field" data-i="5"></label><input id="title" minlength="5" maxlength="140" required>
+<label class="field" data-i="6"></label><textarea id="description" maxlength="800"></textarea>
+<div id="optionFields"></div>
+<label class="field" data-i="12"></label><input id="closes" type="datetime-local">
+<button type="submit" data-i="13"></button><p class="msg" id="msg"></p>
+</form></section>
+<section class="card"><h2 data-i="14"></h2><div id="list"><p class="empty">Loading...</p></div></section>
+</main>
+<script>
+const TXT={"en": ["Village Voting Poll", "Share your opinion on village matters", "← Home", "Create a Poll", "Only Main Admin and Sub Admin can create polls. Each approved member can vote once per poll.", "Poll question", "Description (optional)", "Option 1", "Option 2", "Option 3 (optional)", "Option 4 (optional)", "Option 5 (optional)", "Poll closing date (optional)", "Publish Poll", "Village Polls", "No polls have been created yet.", "Vote", "You have voted", "Close Poll", "Poll closed.", "Poll published.", "Please add at least two options.", "Results", "votes", "Could not load polls.", "Could not publish poll.", "Could not submit vote.","Closed","Open"], "or": ["ଗାଁର ମତଦାନ ପୋଲ୍", "ଗାଁର ବିଷୟରେ ନିଜ ମତ ଦିଅନ୍ତୁ", "← ହୋମ୍", "ପୋଲ୍ ତିଆରି କରନ୍ତୁ", "କେବଳ ମୁଖ୍ୟ ଆଡମିନ୍ ଏବଂ ସବ୍-ଆଡମିନ୍ ପୋଲ୍ ତିଆରି କରିପାରିବେ। ପ୍ରତ୍ୟେକ ଅନୁମୋଦିତ ସଦସ୍ୟ ଗୋଟିଏ ପୋଲ୍‌ରେ ଥରେ ଭୋଟ୍ ଦେଇପାରିବେ।", "ପ୍ରଶ୍ନ", "ବିବରଣୀ (ଇଚ୍ଛାଧୀନ)", "ବିକଳ୍ପ ୧", "ବିକଳ୍ପ ୨", "ବିକଳ୍ପ ୩ (ଇଚ୍ଛାଧୀନ)", "ବିକଳ୍ପ ୪ (ଇଚ୍ଛାଧୀନ)", "ବିକଳ୍ପ ୫ (ଇଚ୍ଛାଧୀନ)", "ପୋଲ୍ ବନ୍ଦ ତାରିଖ (ଇଚ୍ଛାଧୀନ)", "ପୋଲ୍ ପ୍ରକାଶ କରନ୍ତୁ", "ଗାଁର ପୋଲ୍", "ଏପର୍ଯ୍ୟନ୍ତ କୌଣସି ପୋଲ୍ ତିଆରି ହୋଇନାହିଁ।", "ଭୋଟ୍ ଦିଅନ୍ତୁ", "ଆପଣ ଭୋଟ୍ ଦେଇଛନ୍ତି", "ପୋଲ୍ ବନ୍ଦ କରନ୍ତୁ", "ପୋଲ୍ ବନ୍ଦ ହୋଇଛି।", "ପୋଲ୍ ପ୍ରକାଶ ହୋଇଛି।", "ଦୟାକରି ଅତି କମରେ ଦୁଇଟି ବିକଳ୍ପ ଦିଅନ୍ତୁ।", "ଫଳାଫଳ", "ଭୋଟ୍", "ପୋଲ୍ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ।", "ପୋଲ୍ ପ୍ରକାଶ ହୋଇପାରିଲା ନାହିଁ।", "ଭୋଟ୍ ଦାଖଲ ହୋଇପାରିଲା ନାହିଁ।","ବନ୍ଦ","ଖୋଲା"]};
+(async()=>{
+ const auth=await window.bandelAuth.requireApprovedMember();if(!auth)return;
+ const db=auth.db,me=auth.profile;
+ const profileLang=String(me.language||'').toLowerCase(),saved=(localStorage.getItem('bandel_language')||'').toLowerCase();
+ const lang=(profileLang==='odia'||profileLang==='or'||saved==='odia'||saved==='or')?'or':'en';
+ const locale=lang==='or'?'or-IN':'en-IN';
+ document.documentElement.lang=lang==='or'?'or':'en';
+ document.getElementById('pageTitle').textContent=TXT[lang][0];
+ document.getElementById('subtitle').textContent=TXT[lang][1];
+ document.getElementById('homeLink').textContent=TXT[lang][2];
+ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ function val(id){return document.getElementById(id).value.trim();}
+ 
+const words=TXT[lang],admin=['admin','sub_admin'].includes(String(me.role||'').toLowerCase());
+document.querySelectorAll('[data-i]').forEach(e=>e.textContent=words[Number(e.dataset.i)]);
+document.getElementById('adminPanel').classList.toggle('hidden',!admin);
+document.getElementById('optionFields').innerHTML=[7,8,9,10,11].map((n,i)=>`<label class="field">${words[n]}</label><input class="poll-option" maxlength="90" ${i<2?'required':''}>`).join('');
+async function load(){
+ const {data:polls,error}=await db.from('community_polls').select('*').order('created_at',{ascending:false}).limit(100);
+ const box=document.getElementById('list');if(error){box.textContent=words[24];return}
+ if(!polls.length){box.innerHTML=`<p class="empty">${words[15]}</p>`;return}
+ const ids=polls.map(p=>p.id);
+ const [{data:votes,error:ve},{data:mine,error:meErr}]=await Promise.all([
+  db.rpc('bandel_poll_results',{p_poll_ids:ids}),
+  db.from('community_poll_votes').select('poll_id').eq('user_id',me.id).in('poll_id',ids)
+ ]);
+ if(ve||meErr){box.textContent=words[24];return}
+ box.innerHTML=polls.map(p=>{
+  const opts=Array.isArray(p.options)?p.options:[];const pv=votes.filter(v=>v.poll_id===p.id);const total=pv.reduce((sum,v)=>sum+Number(v.vote_count||0),0);
+  const voted=mine.some(v=>v.poll_id===p.id);const closed=p.status!=='Open'||(p.closes_at&&new Date(p.closes_at)<=new Date());
+  const result=opts.map((o,i)=>{const count=Number(pv.find(v=>Number(v.option_index)===i)?.vote_count||0);const pct=total?Math.round(count*100/total):0;return `<div class="option"><div class="row"><span class="grow">${esc(o)}</span><strong>${pct}%</strong></div><div class="bar"><span style="width:${pct}%"></span></div><small class="meta">${count} ${words[22]}</small></div>`}).join('');
+  const choices=opts.map((o,i)=>`<label class="option"><input type="radio" name="vote-${p.id}" value="${i}" style="width:auto"> ${esc(o)}</label>`).join('');
+  return `<article class="item"><div class="row"><strong class="grow">${esc(p.title)}</strong><span class="pill">${closed?words[27]:words[28]}</span></div>${p.description?`<p>${esc(p.description)}</p>`:''}
+  <div class="meta">${new Date(p.created_at).toLocaleString(locale)}${p.closes_at?' · '+new Date(p.closes_at).toLocaleString(locale):''}</div>
+  ${!closed&&!voted?`<form class="voteForm" data-id="${p.id}"><div class="options">${choices}</div><button type="submit">${words[16]}</button></form>`:''}
+  ${voted?`<p class="pill">${words[17]}</p>`:''}<h4>${words[21]} · ${total} ${words[22]}</h4>${result}
+  ${admin&&!closed?`<button class="closePoll secondary" data-id="${p.id}">${words[18]}</button>`:''}</article>`;
+ }).join('');
+ box.querySelectorAll('.voteForm').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const picked=f.querySelector('input:checked');if(!picked)return alert('Choose an option');const b=f.querySelector('button');b.disabled=true;const {error}=await db.from('community_poll_votes').insert({poll_id:f.dataset.id,user_id:me.id,option_index:Number(picked.value)});if(error){alert(words[26]+' '+error.message);b.disabled=false}else load()});
+ box.querySelectorAll('.closePoll').forEach(b=>b.onclick=async()=>{b.disabled=true;const {error}=await db.from('community_polls').update({status:'Closed'}).eq('id',b.dataset.id);if(error){alert(error.message);b.disabled=false}else load()});
+}
+document.getElementById('createForm').onsubmit=async e=>{e.preventDefault();const opts=[...document.querySelectorAll('.poll-option')].map(x=>x.value.trim()).filter(Boolean);if(opts.length<2)return alert(words[21]);const b=e.submitter;b.disabled=true;const close=document.getElementById('closes').value;const {error}=await db.from('community_polls').insert({created_by:me.id,title:val('title'),description:val('description'),options:opts,closes_at:close?new Date(close).toISOString():null});b.disabled=false;if(error){document.getElementById('msg').textContent=words[25]+' '+error.message;return}e.target.reset();document.getElementById('msg').textContent=words[20];load()};
+await load();
+
+ document.documentElement.style.visibility='visible';
+})();
+</script></body></html>

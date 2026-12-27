@@ -42,7 +42,7 @@
         const { data: profile, error: profileError } =
           await authClient
             .from("profiles")
-            .select("id,full_name,village,account_status,role")
+            .select("id,full_name,village,language,account_status,role")
             .eq("id", session.user.id)
             .maybeSingle();
 

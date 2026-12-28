@@ -30,22 +30,23 @@ jobs:
 
           if [ -z "$ZIP_FILE" ]; then
             echo "ZIP file not found in repository root"
-            ls -la
             exit 1
           fi
 
-          mkdir -p /tmp/bandel-site
-          unzip -q "$ZIP_FILE" -d /tmp/bandel-site
+          EXTRACT_DIR=$(mktemp -d)
+          unzip -q "$ZIP_FILE" -d "$EXTRACT_DIR"
 
-          INDEX_FILE=$(find /tmp/bandel-site -type f -name index.html -print -quit)
+          shopt -s dotglob nullglob
+          ITEMS=("$EXTRACT_DIR"/*)
 
-          if [ -z "$INDEX_FILE" ]; then
-            echo "index.html not found inside ZIP"
-            exit 1
+          if [ "${#ITEMS[@]}" -eq 1 ] && [ -d "${ITEMS[0]}" ]; then
+            SOURCE_DIR="${ITEMS[0]}"
+          else
+            SOURCE_DIR="$EXTRACT_DIR"
           fi
 
-          SITE_DIR=$(dirname "$INDEX_FILE")
-          cp -a "$SITE_DIR"/. .
+          cp -a "$SOURCE_DIR"/. .
+          rm -rf "$EXTRACT_DIR"
           rm -f "$ZIP_FILE"
 
       - name: Commit extracted files

@@ -5,6 +5,9 @@
     if(saved==="dark") document.documentElement.setAttribute("data-bandel-theme","dark");
     if(document.querySelector(".bandel-theme-toggle")) return;
     function add(){
+      // Keep the toggle button on the homepage only.
+      var pagePath=window.location.pathname.replace(/\/+$/,"");
+      if(!(pagePath==="" || pagePath.endsWith("/index.html"))) return;
       if(document.querySelector(".bandel-theme-toggle")) return;
       var b=document.createElement("button");
       b.type="button"; b.className="bandel-theme-toggle"; b.setAttribute("aria-label","Toggle dark mode");

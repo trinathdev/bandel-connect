@@ -83,6 +83,11 @@
 
   // Shared Dark Mode
   function setupBandelTheme() {
+    // Show the theme switch only on the public homepage.
+    const pagePath = window.location.pathname.replace(/\/+$/, "");
+    const isHomePage = pagePath === "" || pagePath.endsWith("/index.html");
+    if (!isHomePage) return;
+
     if (document.getElementById("bandelThemeStyle")) return;
 
     const savedTheme = localStorage.getItem("bandel_theme");

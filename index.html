@@ -84,7 +84,7 @@ header p{margin:10px 0}
 .welcome{text-align:center;padding:25px 12px}
 .welcome h2{font-size:27px;margin-bottom:10px}
 .actions{display:flex;justify-content:center;gap:12px;padding:10px 15px 15px;flex-wrap:wrap}
-.actions a{background:#198754;color:white;text-decoration:none;padding:14px 28px;border-radius:8px;font-weight:bold}
+.actions a,.actions button{background:#198754;color:white;text-decoration:none;padding:14px 28px;border-radius:8px;border:0;font:inherit;font-weight:bold;cursor:pointer;font-weight:bold}
 .install-area,.notification-area{text-align:center;padding:10px 12px 20px}
 #installButton,#enableNotifications{background:#14532d;color:white;border:0;border-radius:8px;padding:13px 20px;font-size:15px;font-weight:bold;cursor:pointer}
 #installButton:disabled,#enableNotifications:disabled{opacity:.6}
@@ -131,6 +131,7 @@ footer{text-align:center;padding:25px;color:#47745a;font-size:13px}
 <div class="actions">
 <a href="register.html" id="register">Register</a>
 <a href="login.html" id="login">Login</a>
+<button type="button" id="logout" hidden>Logout</button>
 </div>
 
 <div class="install-area" id="installArea" hidden>
@@ -294,6 +295,7 @@ welcome:"Welcome to Bandel",
 intro:"Connect with your village and your people.",
 register:"Register",
 login:"Login",
+logout:"Logout",
 aboutTitle:"About Bandel Connect",
 aboutText:"Bandel Connect is an online community platform for Bandel village. It is created to help people stay connected with their village, discover community updates and stay in touch with other members. Our aim is to bring people together through one digital community.",
 villageTitle:"About Bandel Village",
@@ -358,6 +360,7 @@ welcome:"ବଣ୍ଡେଲକୁ ସ୍ୱାଗତ",
 intro:"ଆପଣଙ୍କ ଗାଁ ଓ ଗାଁର ଲୋକଙ୍କ ସହ ଯୋଡ଼ି ହୁଅନ୍ତୁ।",
 register:"ପଞ୍ଜୀକରଣ",
 login:"ଲଗଇନ୍",
+logout:"ଲଗଆଉଟ୍",
 aboutTitle:"ବଣ୍ଡେଲ କନେକ୍ଟ ବିଷୟରେ",
 aboutText:"ବଣ୍ଡେଲ କନେକ୍ଟ ହେଉଛି ବଣ୍ଡେଲ ଗାଁ ପାଇଁ ଏକ ଅନଲାଇନ୍ ସମ୍ପ୍ରଦାୟ ପ୍ଲାଟଫର୍ମ। ଏହା ଲୋକମାନଙ୍କୁ ନିଜ ଗାଁ ସହ ଯୋଡ଼ି ରହିବା, ସମ୍ପ୍ରଦାୟର ଖବର ଜାଣିବା ଏବଂ ଅନ୍ୟ ସଦସ୍ୟଙ୍କ ସହ ଯୋଗାଯୋଗ ରଖିବାରେ ସାହାଯ୍ୟ କରେ।",
 villageTitle:"ବଣ୍ଡେଲ ଗାଁ ବିଷୟରେ",
@@ -446,6 +449,35 @@ applyLanguage();
 applyLanguage();
 
 const db=window.bandelAuth&&window.bandelAuth.db;
+
+function updateAuthButtons(session){
+const loggedIn=!!session;
+document.getElementById("register").hidden=loggedIn;
+document.getElementById("login").hidden=loggedIn;
+document.getElementById("logout").hidden=!loggedIn;
+}
+
+document.getElementById("logout").addEventListener("click",async function(){
+const button=this;
+button.disabled=true;
+try{
+if(!db)throw new Error("Supabase connection is unavailable.");
+const {error}=await db.auth.signOut();
+if(error)throw error;
+updateAuthButtons(null);
+loadNews();
+}catch(error){
+console.error("Homepage logout:",error);
+alert("Logout failed. Please try again.");
+}finally{
+button.disabled=false;
+}
+});
+
+if(db){
+db.auth.onAuthStateChange((_event,session)=>updateAuthButtons(session));
+}
+
 const VAPID_PUBLIC_KEY="BM3AcdaJmvPPyrxsVL7wJpo34IaCysf1CONboMhqTl4qazvt5XG-AaYHrQAKBbKhQfc_G5eHOVJ5yxbdz33npfc";
 
 if(!db)console.error("Supabase client not found in auth.js");
@@ -657,6 +689,7 @@ if(!db)throw new Error("Supabase connection unavailable.");
 
 const {data,error}=await db.auth.getSession();
 if(error)throw error;
+updateAuthButtons(data.session);
 
 document.documentElement.style.visibility="visible";
 

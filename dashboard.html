@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex,nofollow">
+<title>Bandel Connect - Live Village Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./auth.js"></script>
+<link rel="stylesheet" href="./site.css">
+<script src="./site-theme.js" defer></script>
+
+<style>
+*{box-sizing:border-box}
+html{visibility:hidden}
+body{margin:0;background:#f4faf5;color:#174d32;font-family:Arial,sans-serif}
+header{background:#14532d;color:#fff;text-align:center;padding:22px 14px}
+header h1{margin:0;font-size:25px}
+header p{margin:8px 0}
+header a{color:#fff}
+main{max-width:1050px;margin:18px auto;padding:12px}
+.card{background:#fff;border:1px solid #cce4d1;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 3px 12px #164b2b0c}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+button,input{font:inherit}
+button{border:0;border-radius:8px;padding:10px 14px;background:#198754;color:white;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5}
+.logout{background:#b91c1c}
+.search{width:100%;padding:13px;border:1px solid #b7d9c0;border-radius:9px;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.feature{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:105px;text-align:center;text-decoration:none;color:#14532d;background:#f5fff6;border:1px solid #cce4d1;border-radius:12px;padding:12px;font-weight:700}
+.feature .emoji{font-size:27px;margin-bottom:7px}
+.feature small{font-size:11px;color:#66806c;margin-top:5px}
+.feature.hidden{display:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:#f2faf3;border:1px solid #d4ead8;border-radius:10px;padding:13px;text-align:center}
+.stat strong{display:block;font-size:23px;color:#14532d;margin-bottom:5px}
+.stat span{font-size:12px;color:#526b59}
+.section-title{margin:4px 0 12px;color:#14532d}
+.activity{padding:11px 0;border-bottom:1px solid #e3eee5}
+.activity:last-child{border-bottom:0}
+.activity a{color:#14532d;font-weight:700;text-decoration:none}
+.meta{font-size:12px;color:#718174;margin-top:4px}
+.event{padding:10px 0;border-bottom:1px solid #e3eee5}
+.event:last-child{border:0}
+.fav{background:#e8f5eb;color:#14532d;margin-top:8px;font-size:12px;padding:6px 9px}
+.fav.active{background:#14532d;color:white}
+.message{color:#647568;font-size:13px}
+.admin{border-color:#e8d6a5;background:#fffdf5}
+.hidden{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:430px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+
+<body>
+<header>
+<h1>BANDEL CONNECT</h1>
+<p id="heading">📊 Bandel Live Village Dashboard</p>
+<a href="index.html" id="homeLink">← Back to Home</a>
+</header>
+
+<main>
+<section class="card welcome">
+<div>
+<strong id="welcome">Welcome</strong>
+<div class="message" id="memberRole">Bandel Member</div>
+</div>
+<div>
+<button id="languageButton" type="button">ଓଡ଼ିଆ</button>
+<button id="logoutButton" class="logout" type="button">Logout</button>
+</div>
+</section>
+
+<section class="card">
+<h2 class="section-title" id="overviewTitle">🏡 Village Overview</h2>
+<div class="stats">
+<div class="stat"><strong id="newsCount">—</strong><span id="newsLabel">News</span></div>
+<div class="stat"><strong id="photoCount">—</strong><span id="photoLabel">Photos</span></div>
+<div class="stat"><strong id="videoCount">—</strong><span id="videoLabel">Videos</span></div>
+<div class="stat"><strong id="eventCount">—</strong><span id="eventLabel">Events</span></div>
+<div class="stat"><strong id="jobCount">—</strong><span id="jobLabel">Jobs</span></div>
+<div class="stat"><strong id="marketCount">—</strong><span id="marketLabel">Buy & Sell</span></div>
+<div class="stat"><strong id="memberCount">—</strong><span id="memberLabel">Members</span></div>
+<div class="stat"><strong id="helpCount">—</strong><span id="helpLabel">Help Requests</span></div>
+</div>
+<p class="message" id="overviewNote">Live totals from available village records.</p>
+</section>
+
+<section class="card">
+<h2 class="section-title" id="searchTitle">🔎 Quick Search</h2>
+<input class="search" id="quickSearch" type="search" placeholder="Search dashboard features...">
+<p class="message" id="searchNote">Type to find a feature quickly.</p>
+</section>
+
+<section class="card">
+<h2 class="section-title" id="featuresTitle">📌 Village Features</h2>
+<div class="grid" id="featureGrid">
+<a class="feature" data-search="news village news updates" href="news.html"><span class="emoji">📰</span><span data-en="News" data-or="ଖବର">News</span><button class="fav" type="button" data-fav="news">☆ Favourite</button></a>
+<a class="feature" data-search="photos pictures gallery" href="photos.html"><span class="emoji">📸</span><span data-en="Photos" data-or="ଫଟୋ">Photos</span><button class="fav" type="button" data-fav="photos">☆ Favourite</button></a>
+<a class="feature" data-search="videos clips" href="videos.html"><span class="emoji">🎥</span><span data-en="Videos" data-or="ଭିଡିଓ">Videos</span><button class="fav" type="button" data-fav="videos">☆ Favourite</button></a>
+<a class="feature" data-search="events programs celebrations" href="events.html"><span class="emoji">🎉</span><span data-en="Events" data-or="କାର୍ଯ୍ୟକ୍ରମ">Events</span><button class="fav" type="button" data-fav="events">☆ Favourite</button></a>
+<a class="feature" data-search="jobs labour local work" href="jobs.html"><span class="emoji">💼</span><span data-en="Village Jobs" data-or="ଗାଁର କାମ">Village Jobs</span><button class="fav" type="button" data-fav="jobs">☆ Favourite</button></a>
+<a class="feature" data-search="buy sell marketplace items" href="buy-sell.html"><span class="emoji">🛒</span><span data-en="Buy & Sell" data-or="କିଣା ଓ ବିକ୍ରି">Buy & Sell</span><button class="fav" type="button" data-fav="market">☆ Favourite</button></a>
+<a class="feature" data-search="members people village" href="members.html"><span class="emoji">👥</span><span data-en="Members" data-or="ସଦସ୍ୟ">Members</span><button class="fav" type="button" data-fav="members">☆ Favourite</button></a>
+<a class="feature" data-search="help desk complaints requests" href="help-desk.html"><span class="emoji">🆘</span><span data-en="Village Help Desk" data-or="ଗ୍ରାମ ସହାୟତା">Village Help Desk</span><button class="fav" type="button" data-fav="help">☆ Favourite</button></a>
+<a class="feature" data-search="community services travel borrow task help" href="community-services.html"><span class="emoji">🤝</span><span data-en="Community Services" data-or="ସମୁଦାୟ ସେବା">Community Services</span><button class="fav" type="button" data-fav="community">☆ Favourite</button></a>
+<a class="feature" data-search="lost found missing returned" href="lost-found.html"><span class="emoji">🔍</span><span data-en="Lost & Found" data-or="ହଜିଥିବା ଓ ମିଳିଥିବା">Lost & Found</span><button class="fav" type="button" data-fav="lost">☆ Favourite</button></a>
+</div>
+<p class="message" id="noFeature" hidden>No matching feature found.</p>
+</section>
+
+<section class="card">
+<h2 class="section-title" id="favouritesTitle">⭐ Favourite Shortcuts</h2>
+<div class="grid" id="favouritesGrid"></div>
+<p class="message" id="favouritesNote">Tap ☆ on any feature to add it here.</p>
+</section>
+
+<section class="card">
+<h2 class="section-title" id="eventsTitle">📅 Upcoming Events</h2>
+<div id="upcomingEvents" class="message">Loading events...</div>
+</section>
+
+<section class="card">
+<h2 class="section-title" id="activityTitle">🕒 Recent Village Activity</h2>
+<div id="recentActivity" class="message">Loading recent activity...</div>
+</section>
+
+<section class="card admin hidden" id="adminBox">
+<h2 class="section-title" id="adminTitle">🛡️ Admin Overview</h2>
+<div class="stats">
+<div class="stat"><strong id="pendingCount">—</strong><span id="pendingLabel">Pending Registrations</span></div>
+<div class="stat"><strong id="adminRecentCount">—</strong><span id="adminRecentLabel">Recent Posts (7 days)</span></div>
+</div>
+<p class="message" id="adminNote">Visible only to Main Admin and Sub Admin.</p>
+</section>
+</main>
+
+<script>
+(async function(){
+"use strict";
+
+const auth = await window.bandelAuth.requireApprovedMember();
+if(!auth)return;
+
+const db = auth.db;
+const profile = auth.profile;
+const $ = id => document.getElementById(id);
+const isAdmin = ["admin","sub_admin"].includes(profile.role);
+
+let language = localStorage.getItem("bandel_language")==="Odia" ? "or" : "en";
+
+const words = {
+en:{
+heading:"📊 Bandel Live Village Dashboard",home:"← Back to Home",logout:"Logout",
+welcome:"Welcome, ",member:"Bandel Member",admin:"Administrator",
+overview:"🏡 Village Overview",search:"🔎 Quick Search",searchPlaceholder:"Search dashboard features...",
+searchNote:"Type to find a feature quickly.",features:"📌 Village Features",
+favourites:"⭐ Favourite Shortcuts",favouritesNote:"Tap ☆ on any feature to add it here.",
+events:"📅 Upcoming Events",activity:"🕒 Recent Village Activity",
+loading:"Loading...",noEvents:"No upcoming events found.",noActivity:"No recent activity found.",
+noFeature:"No matching feature found.",noFav:"No favourite shortcuts yet.",
+overviewNote:"Live totals from available village records.",
+pending:"Pending Registrations",recent:"Recent Posts (7 days)",
+adminTitle:"🛡️ Admin Overview",adminNote:"Visible only to Main Admin and Sub Admin.",
+news:"News",photos:"Photos",videos:"Videos",eventLabel:"Events",jobs:"Jobs",
+market:"Buy & Sell",members:"Members",help:"Help Requests",
+recentNews:"Village News",recentPhoto:"New Photo",recentVideo:"New Video",
+recentEvent:"Village Event",recentJob:"Village Job",recentMarket:"Marketplace Item",
+recentHelp:"Help Desk Request",recentCommunity:"Community Request",recentLost:"Lost & Found Post",
+posted:"Posted",eventDate:"Event date: ",dateUnknown:"Date not announced",
+error:"Some dashboard information could not be loaded."
+},
+or:{
+heading:"📊 ବଣ୍ଡେଲ ଲାଇଭ୍ ଗ୍ରାମ ଡ୍ୟାସବୋର୍ଡ",home:"← ମୁଖ୍ୟ ପୃଷ୍ଠା",
+logout:"ଲଗଆଉଟ୍",welcome:"ସ୍ୱାଗତ, ",member:"ବଣ୍ଡେଲ ସଦସ୍ୟ",
+admin:"ଆଡମିନ୍",overview:"🏡 ଗ୍ରାମର ସ୍ଥିତି",search:"🔎 ଶୀଘ୍ର ଖୋଜନ୍ତୁ",
+searchPlaceholder:"ଫିଚର ଖୋଜନ୍ତୁ...",searchNote:"ଫିଚର ଖୋଜିବା ପାଇଁ ଲେଖନ୍ତୁ।",
+features:"📌 ଗ୍ରାମର ଫିଚର",favourites:"⭐ ପସନ୍ଦର ଶର୍ଟକଟ୍",
+favouritesNote:"☆ ଦବାଇ ଫିଚରକୁ ପସନ୍ଦରେ ଯୋଡନ୍ତୁ।",
+events:"📅 ଆଗାମୀ କାର୍ଯ୍ୟକ୍ରମ",activity:"🕒 ଗ୍ରାମର ସର୍ବଶେଷ କାର୍ଯ୍ୟକଳାପ",
+loading:"ଲୋଡ୍ ହେଉଛି...",noEvents:"ଆଗାମୀ କାର୍ଯ୍ୟକ୍ରମ ନାହିଁ।",
+noActivity:"ନୂଆ କାର୍ଯ୍ୟକଳାପ ନାହିଁ।",noFeature:"କୌଣସି ଫିଚର ମିଳିଲା ନାହିଁ।",
+favouritesNote:"☆ ଦବାଇ ପସନ୍ଦର ଫିଚର ଯୋଡନ୍ତୁ।",noFav:"ଏପର୍ଯ୍ୟନ୍ତ ପସନ୍ଦର ଫିଚର ନାହିଁ।",
+overviewNote:"ଉପଲବ୍ଧ ଗ୍ରାମ ରେକର୍ଡ ଅନୁସାରେ ମୋଟ ସଂଖ୍ୟା।",
+pending:"ଅପେକ୍ଷାରତ ପଞ୍ଜୀକରଣ",recent:"ଗତ ୭ ଦିନର ପୋଷ୍ଟ",
+adminTitle:"🛡️ ଆଡମିନ୍ ସ୍ଥିତି",adminNote:"କେବଳ ମୁଖ୍ୟ ଆଡମିନ୍ ଓ ସବ୍ ଆଡମିନ୍ ଦେଖିପାରିବେ।",
+news:"ଖବର",photos:"ଫଟୋ",videos:"ଭିଡିଓ",eventLabel:"କାର୍ଯ୍ୟକ୍ରମ",
+jobs:"କାମ",market:"କିଣା ଓ ବିକ୍ରି",members:"ସଦସ୍ୟ",help:"ସହାୟତା ଅନୁରୋଧ",
+recentNews:"ଗ୍ରାମ ଖବର",recentPhoto:"ନୂଆ ଫଟୋ",recentVideo:"ନୂଆ ଭିଡିଓ",
+recentEvent:"ଗ୍ରାମ କାର୍ଯ୍ୟକ୍ରମ",recentJob:"ଗ୍ରାମ କାମ",recentMarket:"ବଜାର ଜିନିଷ",
+recentHelp:"ସହାୟତା ଅନୁରୋଧ",recentCommunity:"ସମୁଦାୟ ଅନୁରୋଧ",
+recentLost:"ହଜିଥିବା ଓ ମିଳିଥିବା ପୋଷ୍ଟ",posted:"ପୋଷ୍ଟ ତାରିଖ",
+eventDate:"କାର୍ଯ୍ୟକ୍ରମ ତାରିଖ: ",dateUnknown:"ତାରିଖ ଘୋଷଣା ହୋଇନାହିଁ",
+error:"କିଛି ଡ୍ୟାସବୋର୍ଡ ତଥ୍ୟ ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ।"
+}
+};
+
+const t = key => words[language][key] || words.en[key] || key;
+
+function applyLanguage(){
+document.documentElement.lang=language;
+$("heading").textContent=t("heading");
+$("homeLink").textContent=t("home");
+$("logoutButton").textContent=t("logout");
+$("welcome").textContent=t("welcome")+(profile.full_name||"Bandel Member");
+$("memberRole").textContent=isAdmin?t("admin"):t("member");
+$("overviewTitle").textContent=t("overview");
+$("searchTitle").textContent=t("search");
+$("quickSearch").placeholder=t("searchPlaceholder");
+$("searchNote").textContent=t("searchNote");
+$("featuresTitle").textContent=t("features");
+$("favouritesTitle").textContent=t("favourites");
+$("favouritesNote").textContent=t("favouritesNote");
+$("eventsTitle").textContent=t("events");
+$("activityTitle").textContent=t("activity");
+$("overviewNote").textContent=t("overviewNote");
+$("adminTitle").textContent=t("adminTitle");
+$("pendingLabel").textContent=t("pending");
+$("adminRecentLabel").textContent=t("recent");
+$("adminNote").textContent=t("adminNote");
+$("languageButton").textContent=language==="en"?"ଓଡ଼ିଆ":"English";
+$("newsLabel").textContent=t("news");
+$("photoLabel").textContent=t("photos");
+$("videoLabel").textContent=t("videos");
+$("eventLabel").textContent=t("eventLabel");
+$("jobLabel").textContent=t("jobs");
+$("marketLabel").textContent=t("market");
+$("memberLabel").textContent=t("members");
+$("helpLabel").textContent=t("help");
+document.querySelectorAll("[data-en]").forEach(el=>{
+el.textContent=el.dataset[language];
+});
+renderFavourites();
+}
+
+function dateText(value){
+if(!value)return "";
+const d=new Date(value);
+if(Number.isNaN(d.getTime()))return "";
+return d.toLocaleString(language==="or"?"or-IN":"en-IN",{
+day:"2-digit",month:"short",year:"numeric"
+});
+}
+
+async function countRows(table,configure){
+try{
+let q=db.from(table).select("*",{count:"exact",head:true});
+if(configure)q=configure(q);
+const {count,error}=await q;
+if(error)throw error;
+return count??0;
+}catch(error){
+console.warn("Dashboard count:",table,error);
+return "—";
+}
+}
+
+async function loadOverview(){
+const tasks=[
+countRows("news"),
+countRows("photos"),
+countRows("videos"),
+countRows("events"),
+countRows("village_jobs",q=>q.eq("approval_status","approved")),
+countRows("marketplace_items"),
+countRows("profiles",q=>q.eq("account_status","approved").eq("village","Bandel")),
+countRows("help_desk_requests")
+];
+const results=await Promise.all(tasks);
+["newsCount","photoCount","videoCount","eventCount","jobCount","marketCount","memberCount","helpCount"]
+.forEach((id,i)=>$(id).textContent=results[i]);
+}
+
+const featureLinks=[
+["news.html","recentNews","📰"],
+["photos.html","recentPhoto","📸"],
+["videos.html","recentVideo","🎥"],
+["events.html","recentEvent","🎉"],
+["jobs.html","recentJob","💼"],
+["buy-sell.html","recentMarket","🛒"],
+["help-desk.html","recentHelp","🆘"],
+["community-services.html","recentCommunity","🤝"],
+["lost-found.html","recentLost","🔍"]
+];
+
+async function loadRecent(){
+const activity=[];
+const requests=[
+{table:"news",fields:"id,title,created_at",label:"recentNews",url:"news.html",title:r=>r.title},
+{table:"photos",fields:"id,caption,created_at",label:"recentPhoto",url:"photos.html",title:r=>r.caption||"Photo"},
+{table:"videos",fields:"id,caption,created_at",label:"recentVideo",url:"videos.html",title:r=>r.caption||"Video"},
+{table:"events",fields:"id,title,event_date,created_at",label:"recentEvent",url:"events.html",title:r=>r.title},
+{table:"village_jobs",fields:"id,title,created_at",label:"recentJob",url:"jobs.html",title:r=>r.title,filter:q=>q.eq("approval_status","approved")},
+{table:"marketplace_items",fields:"id,item_name,created_at",label:"recentMarket",url:"buy-sell.html",title:r=>r.item_name},
+{table:"help_desk_requests",fields:"id,title,created_at",label:"recentHelp",url:"help-desk.html",title:r=>r.title},
+{table:"community_service_requests",fields:"id,title,created_at",label:"recentCommunity",url:"community-services.html",title:r=>r.title},
+{table:"lost_found",fields:"id,title,created_at",label:"recentLost",url:"lost-found.html",title:r=>r.title}
+];
+
+await Promise.all(requests.map(async item=>{
+try{
+let q=db.from(item.table).select(item.fields).order("created_at",{ascending:false}).limit(4);
+if(item.filter)q=item.filter(q);
+const {data,error}=await q;
+if(error)throw error;
+(data||[]).forEach(r=>activity.push({
+label:item.label,url:item.url,title:item.title(r)||t(item.label),
+date:r.created_at||r.event_date
+}));
+}catch(error){console.warn("Recent activity:",item.table,error);}
+}));
+
+activity.sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));
+const box=$("recentActivity");
+box.innerHTML="";
+if(!activity.length){box.textContent=t("noActivity");return;}
+
+activity.slice(0,12).forEach(item=>{
+const div=document.createElement("div");
+div.className="activity";
+const link=document.createElement("a");
+link.href=item.url;
+link.textContent=(t(item.label)||item.label)+" — "+item.title;
+const meta=document.createElement("div");
+meta.className="meta";
+meta.textContent=t("posted")+": "+dateText(item.date);
+div.append(link,meta);
+box.appendChild(div);
+});
+
+$("adminRecentCount").textContent=activity.filter(x=>{
+return x.date && Date.now()-new Date(x.date).getTime()<=7*86400000;
+}).length;
+}
+
+async function loadUpcoming(){
+const box=$("upcomingEvents");
+try{
+const today=new Date().toISOString().slice(0,10);
+const {data,error}=await db.from("events")
+.select("id,title,event_date,event_time,location")
+.gte("event_date",today)
+.order("event_date",{ascending:true}).limit(5);
+if(error)throw error;
+box.innerHTML="";
+if(!data||!data.length){box.textContent=t("noEvents");return;}
+data.forEach(event=>{
+const div=document.createElement("div");
+div.className="event";
+const title=document.createElement("strong");
+title.textContent="🎉 "+(event.title||"Event");
+const details=document.createElement("div");
+details.className="meta";
+details.textContent=t("eventDate")+(dateText(event.event_date)||t("dateUnknown"))+
+(event.event_time?" · "+event.event_time:"")+
+(event.location?" · "+event.location:"");
+div.append(title,details);
+box.appendChild(div);
+});
+}catch(error){
+console.warn("Upcoming events:",error);
+box.textContent=t("noEvents");
+}
+}
+
+async function loadAdmin(){
+if(!isAdmin)return;
+$("adminBox").classList.remove("hidden");
+const pending=await countRows("profiles",q=>q.eq("account_status","pending").eq("village","Bandel"));
+$("pendingCount").textContent=pending;
+}
+
+function favouriteIds(){
+try{return JSON.parse(localStorage.getItem("bandel_dashboard_favourites")||"[]");}
+catch(e){return [];}
+}
+
+function renderFavourites(){
+const grid=$("favouritesGrid");
+grid.innerHTML="";
+const selected=favouriteIds();
+document.querySelectorAll("[data-fav]").forEach(button=>{
+const active=selected.includes(button.dataset.fav);
+button.classList.toggle("active",active);
+button.textContent=active?"★ Favourite":"☆ Favourite";
+});
+selected.forEach(id=>{
+const original=document.querySelector('[data-fav="'+id+'"]');
+if(!original)return;
+const source=original.closest("a");
+if(!source)return;
+const copy=document.createElement("a");
+copy.className="feature";
+copy.href=source.href;
+copy.innerHTML=source.innerHTML;
+const remove=copy.querySelector("button");
+if(remove)remove.remove();
+grid.appendChild(copy);
+});
+if(!selected.length){
+const note=document.createElement("p");
+note.className="message";
+note.textContent=t("noFav");
+grid.appendChild(note);
+}
+}
+
+document.querySelectorAll("[data-fav]").forEach(button=>{
+button.addEventListener("click",event=>{
+event.preventDefault();
+event.stopPropagation();
+const id=button.dataset.fav;
+let selected=favouriteIds();
+selected=selected.includes(id)?selected.filter(x=>x!==id):[...selected,id];
+localStorage.setItem("bandel_dashboard_favourites",JSON.stringify(selected));
+renderFavourites();
+});
+});
+
+$("quickSearch").addEventListener("input",()=>{
+const query=$("quickSearch").value.trim().toLowerCase();
+let visible=0;
+document.querySelectorAll("#featureGrid .feature").forEach(card=>{
+const match=!query||card.textContent.toLowerCase().includes(query)||card.dataset.search.includes(query);
+card.classList.toggle("hidden",!match);
+if(match)visible++;
+});
+$("noFeature").hidden=visible!==0;
+});
+
+$("languageButton").addEventListener("click",()=>{
+language=language==="en"?"or":"en";
+localStorage.setItem("bandel_language",language==="or"?"Odia":"English");
+applyLanguage();
+});
+
+$("logoutButton").addEventListener("click",async()=>{
+await db.auth.signOut();
+window.location.replace("login.html");
+});
+
+applyLanguage();
+await Promise.all([loadOverview(),loadRecent(),loadUpcoming(),loadAdmin()]);
+document.documentElement.style.visibility="visible";
+
+})();
+</script>
+</body>
+</html>

@@ -32,10 +32,12 @@ button:disabled{opacity:.5}
 </style>
 </head>
 <body>
+
 <header>
 <h2 id="heading">Notifications</h2>
 <a class="back" href="./index.html" id="back">← Back to Home</a>
 </header>
+
 <main>
 <div class="top">
 <div>
@@ -44,17 +46,20 @@ button:disabled{opacity:.5}
 </div>
 <button id="markAll" onclick="markAllRead()">Mark All Read</button>
 </div>
+
 <div class="filters">
 <button class="active" onclick="setFilter('all',this)" id="allBtn">All</button>
 <button onclick="setFilter('unread',this)" id="unreadBtn">Unread</button>
 <button onclick="setFilter('read',this)" id="readBtn">Read</button>
 </div>
+
 <div id="message"></div>
 <div id="notificationList"></div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./auth.js"></script>
+
 <script>
 "use strict";
 
@@ -68,32 +73,51 @@ const lang=(localStorage.getItem("bandel_language")||"English").toLowerCase();
 const odia=lang==="odia"||lang==="or";
 
 const words=odia?{
-heading:"ବିଜ୍ଞପ୍ତି",back:"← ହୋମ୍ ପେଜ୍",
-welcome:"ଆପଣଙ୍କ ବିଜ୍ଞପ୍ତି",unread:"ଅପଠିତ",
-markAll:"ସବୁ ପଢ଼ା ହୋଇଛି",all:"ସବୁ",
-read:"ପଢ଼ା ହୋଇଛି",empty:"କୌଣସି ବିଜ୍ଞପ୍ତି ନାହିଁ",
-loading:"ଲୋଡ୍ ହେଉଛି...",error:"ବିଜ୍ଞପ୍ତି ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ",
-news:"ଗ୍ରାମ ଖବର",event:"ଗ୍ରାମ କାର୍ଯ୍ୟକ୍ରମ",
-helpdesk:"ଗ୍ରାମ ସହାୟତା",lost_found:"ହଜିଥିବା ଓ ମିଳିଥିବା",
-emergency_alert:"ଜରୁରୀ ସୂଚନା",community_poll:"ଗାଁର ମତଦାନ ପୋଲ୍",
+heading:"ବିଜ୍ଞପ୍ତି",
+back:"← ହୋମ୍ ପେଜ୍",
+welcome:"ଆପଣଙ୍କ ବିଜ୍ଞପ୍ତି",
+unread:"ଅପଠିତ",
+markAll:"ସବୁ ପଢ଼ା ହୋଇଛି",
+all:"ସବୁ",
+read:"ପଢ଼ା ହୋଇଛି",
+empty:"କୌଣସି ବିଜ୍ଞପ୍ତି ନାହିଁ",
+loading:"ଲୋଡ୍ ହେଉଛି...",
+error:"ବିଜ୍ଞପ୍ତି ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ",
+news:"ଗ୍ରାମ ଖବର",
+event:"ଗ୍ରାମ କାର୍ଯ୍ୟକ୍ରମ",
+helpdesk:"ଗ୍ରାମ ସହାୟତା",
+lost_found:"ହଜିଥିବା ଓ ମିଳିଥିବା",
+emergency_alert:"ଜରୁରୀ ସୂଚନା",
+community_poll:"ଗାଁର ମତଦାନ ପୋଲ୍",
 volunteer_team:"ସ୍ୱେଚ୍ଛାସେବୀ କାର୍ଯ୍ୟ",
-volunteer_join:"ନୂଆ ସ୍ୱେଚ୍ଛାସେବୀ",chat:"ଚାଟ୍",
-new:"ନୂଆ",delete:"ଡିଲିଟ୍",
-confirmDelete:"ଏହି ବିଜ୍ଞପ୍ତି ସମସ୍ତଙ୍କ ପାଇଁ ଡିଲିଟ୍ କରିବେ କି?",
-deleteError:"ଡିଲିଟ୍ ହୋଇପାରିଲା ନାହିଁ"
+volunteer_join:"ନୂଆ ସ୍ୱେଚ୍ଛାସେବୀ",
+chat:"ଚାଟ୍",
+new:"ନୂଆ",
+delete:"ଡିଲିଟ୍",
+confirmDelete:"ଏହି ବିଜ୍ଞପ୍ତି ସମସ୍ତଙ୍କ ପାଇଁ ଡିଲିଟ୍ କରିବେ କି?"
 }:{
-heading:"Notifications",back:"← Back to Home",
-welcome:"Your Notifications",unread:"Unread",
-markAll:"Mark All Read",all:"All",read:"Read",
-empty:"No notifications yet",loading:"Loading...",
-error:"Could not load notifications",news:"Village News",
-event:"Village Event",helpdesk:"Village Help Desk",
-lost_found:"Lost & Found",emergency_alert:"Emergency Alert",
-community_poll:"Village Poll",volunteer_team:"Volunteer Activity",
-volunteer_join:"Volunteer Joined",chat:"Chat",new:"NEW",
+heading:"Notifications",
+back:"← Back to Home",
+welcome:"Your Notifications",
+unread:"Unread",
+markAll:"Mark All Read",
+all:"All",
+read:"Read",
+empty:"No notifications yet",
+loading:"Loading...",
+error:"Could not load notifications",
+news:"Village News",
+event:"Village Event",
+helpdesk:"Village Help Desk",
+lost_found:"Lost & Found",
+emergency_alert:"Emergency Alert",
+community_poll:"Village Poll",
+volunteer_team:"Volunteer Activity",
+volunteer_join:"Volunteer Joined",
+chat:"Chat",
+new:"NEW",
 delete:"Delete",
-confirmDelete:"Delete this notification for all members?",
-deleteError:"Could not delete notification."
+confirmDelete:"Delete this notification for all members?"
 };
 
 document.getElementById("heading").textContent=words.heading;
@@ -106,11 +130,17 @@ document.getElementById("readBtn").textContent=words.read;
 
 function escapeHTML(value){
 return String(value??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#039;"
 })[c]);
 }
 
-function typeName(type){return words[type]||type;}
+function typeName(type){
+return words[type]||type;
+}
 
 function dateText(value){
 return new Date(value).toLocaleString(odia?"or-IN":"en-IN");
@@ -124,8 +154,7 @@ let query=db.from("notifications")
 .order("created_at",{ascending:false})
 .limit(isMainAdmin?500:200);
 
-// Admin loads all members' notifications.
-// Other members load only their own.
+// Main Admin loads all members' notifications.
 if(!isMainAdmin){
 query=query.eq("user_id",currentUser.id);
 }
@@ -196,8 +225,6 @@ async function openNotification(id){
 const item=notifications.find(n=>String(n.id)===String(id));
 if(!item)return;
 
-// Members can update only their own notification.
-// Admin must not try to update another member's row.
 if(!item.is_read && String(item.user_id)===String(currentUser.id)){
 const {error}=await db.from("notifications")
 .update({is_read:true})
@@ -232,11 +259,15 @@ return;
 }
 
 notifications.forEach(n=>{
-if(String(n.user_id)===String(currentUser.id))n.is_read=true;
+if(String(n.user_id)===String(currentUser.id)){
+n.is_read=true;
+}
 });
+
 renderNotifications();
 }
 
+// Permanent deletion of all copies through the secure database function.
 async function deleteNotification(id){
 if(!isMainAdmin)return;
 
@@ -245,28 +276,22 @@ if(!item)return;
 
 if(!confirm(words.confirmDelete))return;
 
-// Delete every member's copy of this same notification.
-let query=db.from("notifications")
-.delete()
-.eq("notification_type",item.notification_type);
-
-if(item.related_id!==null && item.related_id!==undefined){
-query=query.eq("related_id",item.related_id);
-}else{
-query=query
-.eq("title",item.title)
-.eq("message",item.message);
+const {data,error}=await db.rpc(
+"admin_delete_notification_for_all_members",
+{
+p_notification_type:item.notification_type,
+p_related_id:item.related_id,
+p_title:item.title,
+p_message:item.message
 }
-
-const {error}=await query;
+);
 
 if(error){
-console.error(error);
-alert(words.deleteError);
+console.error("Notification delete error:",error);
+alert("Delete failed: "+error.message);
 return;
 }
 
-// Remove matching copies from the Admin's screen too.
 notifications=notifications.filter(n=>{
 if(n.notification_type!==item.notification_type)return true;
 
@@ -278,6 +303,7 @@ return n.title!==item.title || n.message!==item.message;
 });
 
 renderNotifications();
+alert("Deleted for all members.");
 }
 
 async function start(){

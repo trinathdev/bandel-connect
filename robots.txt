@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://trinathdev.github.io/bandel-connect/sitemap.xml
+Sitemap: https://bandelconnect.in/sitemap.xml
